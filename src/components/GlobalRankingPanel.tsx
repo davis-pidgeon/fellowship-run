@@ -32,44 +32,105 @@ function Rows({ rows, metric, timeframe, myId, onSelect, week }: {
   );
 }
 
-export function GlobalRankingPanel({ rankings, myFellowshipId, onSelectFellowship }: {
-  rankings: RankingRow[]; myFellowshipId: string | undefined; onSelectFellowship: (id: string) => void;
+// The global-view ranking panel. Deliberately reuses the fellowship StatsPanel's
+// container + collapse chrome (.stats-panel / .panel-top / .panel-details /
+// is-collapsed) so switching between fellowship and global view is a seamless,
+// same-place, same-behavior experience — only the contents change.
+export function GlobalRankingPanel({
+  rankings,
+  myFellowshipId,
+  onSelectFellowship,
+  collapsed: collapsedProp,
+  onCollapsedChange,
+}: {
+  rankings: RankingRow[];
+  myFellowshipId: string | undefined;
+  onSelectFellowship: (id: string) => void;
+  collapsed?: boolean;
+  onCollapsedChange?: (v: boolean) => void;
 }) {
   const [metric, setMetric] = useState<Metric>("pooled");
-  const [expanded, setExpanded] = useState(false);
-  const top3all = [...rankings].sort((a, b) => valueFor(b, metric, "all") - valueFor(a, metric, "all")).slice(0, 3);
-  const top3week = [...rankings].sort((a, b) => valueFor(b, metric, "week") - valueFor(a, metric, "week")).slice(0, 3);
+  const [internalCollapsed, setInternalCollapsed] = useState(false);
+  const collapsed = collapsedProp ?? internalCollapsed;
+  const setCollapsed = onCollapsedChange ?? setInternalCollapsed;
+  const [showAll, setShowAll] = useState(false);
+
+  const byAll = [...rankings].sort((a, b) => valueFor(b, metric, "all") - valueFor(a, metric, "all"));
+  const byWeek = [...rankings].sort((a, b) => valueFor(b, metric, "week") - valueFor(a, metric, "week"));
+  const listAll = showAll ? byAll : byAll.slice(0, 3);
+  const listWeek = showAll ? byWeek : byWeek.slice(0, 3);
+
+  // Collapsed summary uses the progress standings (pooled miles) — same basis as
+  // the 👑 crown — regardless of the metric toggle (hidden while collapsed).
+  const byProgress = [...rankings].sort((a, b) => b.pooledMiles - a.pooledMiles);
+  const leader = byProgress.find((r) => r.isProgressLeader) ?? byProgress[0];
+  const myIdx = byProgress.findIndex((r) => r.id === myFellowshipId);
+  const myRow = myIdx >= 0 ? byProgress[myIdx] : undefined;
+  const iAmLeader = !!leader && leader.id === myFellowshipId;
 
   return (
-    <div className={"global-panel" + (expanded ? " expanded" : "")}>
-      <div className="global-panel-head">🌍 Fellowships</div>
-      <div className="metric-toggle">
-        <button aria-pressed={metric === "pooled"} onClick={() => setMetric("pooled")}>Pooled</button>
-        <button aria-pressed={metric === "percapita"} onClick={() => setMetric("percapita")}>Per-capita</button>
+    <div
+      className={"stats-panel" + (collapsed ? " is-collapsed" : "")}
+      onClick={collapsed ? () => setCollapsed(false) : undefined}
+    >
+      <div className="panel-top">
+        <button
+          className="panel-refresh"
+          onClick={(e) => { e.stopPropagation(); window.location.reload(); }}
+          title="Refresh"
+          aria-label="Refresh page"
+        >
+          ↻
+        </button>
+        <button
+          className="panel-collapse"
+          onClick={(e) => { e.stopPropagation(); setCollapsed(!collapsed); }}
+          title={collapsed ? "Expand" : "Collapse"}
+          aria-label={collapsed ? "Expand panel" : "Collapse panel"}
+        >
+          {collapsed ? "⤢" : "▾"}
+        </button>
       </div>
 
-      {expanded ? (
-        <div className="global-cols">
-          <div>
-            <div className="mini-head">All-time</div>
-            <Rows rows={rankings} metric={metric} timeframe="all" myId={myFellowshipId} onSelect={onSelectFellowship} week={false} />
-          </div>
-          <div>
-            <div className="mini-head">This week</div>
-            <Rows rows={rankings} metric={metric} timeframe="week" myId={myFellowshipId} onSelect={onSelectFellowship} week={true} />
-          </div>
+      <div className="global-panel-head">🌍 Fellowships</div>
+
+      {/* Glanceable standings shown while collapsed (parity with the fellowship
+          panel keeping its headline visible when collapsed). */}
+      {collapsed && (
+        <div className="global-summary">
+          {leader && (
+            <div className="rank-row">
+              <span className="rank-rk">👑</span>
+              <span className="rank-nm">{iAmLeader ? "You're #1!" : leader.name}</span>
+              <span className="rank-val">{Math.round(leader.pooledMiles)}</span>
+            </div>
+          )}
+          {!iAmLeader && myRow && (
+            <div className="rank-row me">
+              <span className="rank-rk">#{myIdx + 1}</span>
+              <span className="rank-nm">{myRow.name}</span>
+              <span className="rank-val">{Math.round(myRow.pooledMiles)}</span>
+            </div>
+          )}
         </div>
-      ) : (
-        <>
-          <Rows rows={top3all} metric={metric} timeframe="all" myId={myFellowshipId} onSelect={onSelectFellowship} week={false} />
-          <div className="mini-head">This week</div>
-          <Rows rows={top3week} metric={metric} timeframe="week" myId={myFellowshipId} onSelect={onSelectFellowship} week={true} />
-        </>
       )}
 
-      <button className="expand-btn" onClick={() => setExpanded((e) => !e)}>
-        {expanded ? "Collapse ▾" : "See full rankings ⤢"}
-      </button>
+      <div className="panel-details">
+        <div className="metric-toggle">
+          <button aria-pressed={metric === "pooled"} onClick={() => setMetric("pooled")}>Pooled</button>
+          <button aria-pressed={metric === "percapita"} onClick={() => setMetric("percapita")}>Per-capita</button>
+        </div>
+
+        <div className={showAll ? "rank-scroll" : undefined}>
+          <Rows rows={listAll} metric={metric} timeframe="all" myId={myFellowshipId} onSelect={onSelectFellowship} week={false} />
+          <div className="mini-head">This week</div>
+          <Rows rows={listWeek} metric={metric} timeframe="week" myId={myFellowshipId} onSelect={onSelectFellowship} week={true} />
+        </div>
+
+        <button className="expand-btn" onClick={() => setShowAll((s) => !s)}>
+          {showAll ? "Show top 3 ▴" : "See full rankings ⤢"}
+        </button>
+      </div>
     </div>
   );
 }

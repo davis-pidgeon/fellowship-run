@@ -137,6 +137,8 @@ export default function Dashboard({
           rankings={globalData.rankings}
           myFellowshipId={fellowshipId}
           onSelectFellowship={(id) => setCardFellowshipId(id)}
+          collapsed={panelCollapsed}
+          onCollapsedChange={setPanelCollapsed}
         />
       )}
       {me && view !== "global" && fellowshipId && (
