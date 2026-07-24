@@ -1,18 +1,64 @@
 import { useState } from "react";
 import { ROUTE } from "../../shared/route";
-import { SIDE_QUESTS, ARCS } from "../../shared/sidequests";
+import { SIDE_QUESTS, ARCS, type QuestArc } from "../../shared/sidequests";
+import { Lightbox, type LightboxContent } from "./Lightbox";
 
-type Filter = "all" | "postcards" | "letters" | "badges";
+type Tab = "all" | "postcards" | "letters" | "badges";
+const TABS: { key: Tab; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "postcards", label: "Postcards" },
+  { key: "letters", label: "Letters" },
+  { key: "badges", label: "Badges" },
+];
 
-interface Item {
-  kind: "postcard" | "letter" | "badge";
-  id: string;
-  title: string;
-  sortKey: number; // higher = more recent; used for recency ordering
-  scene?: string;  // postcard image path
-  lore?: string;   // postcard/letter body
-  arcColor?: string;
-  mi?: number;
+interface Postcard { kind: "postcard"; id: string; title: string; mi: number; scene: string; lore?: string; sortKey: number; }
+interface Letter { kind: "letter"; id: string; title: string; mi: number; story: string; arc: QuestArc; arcColor: string; sortKey: number; }
+interface Badge { kind: "badge"; id: string; week: string; sortKey: number; }
+type Entry = Postcard | Letter | Badge;
+
+function fmtWeek(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+// Every item renders fully open (like the player card) — no tap-to-reveal.
+function PostcardCard({ p }: { p: Postcard }) {
+  return (
+    <div className="journal-postcard">
+      <img src={p.scene} alt={p.title} onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")} />
+      <h4>{p.title} <span className="journal-mi">· {p.mi} mi</span></h4>
+      {p.lore && <p>{p.lore}</p>}
+    </div>
+  );
+}
+function LetterCard({ l }: { l: Letter }) {
+  return (
+    <div className="journal-letter" style={{ borderLeftColor: l.arcColor }}>
+      <h4>{l.title} <span className="journal-mi">· {l.mi} mi</span></h4>
+      <p>{l.story}</p>
+    </div>
+  );
+}
+// Thumbnail image + short label + enlarge content, per entry kind, for the
+// overview grids (All / Badges).
+function thumbFor(e: Entry): string {
+  return e.kind === "postcard" ? e.scene : e.kind === "letter" ? "/envelope.png" : "/badges/member-week.png";
+}
+function labelFor(e: Entry): string {
+  return e.kind === "badge" ? fmtWeek(e.week) : e.title;
+}
+function lightboxFor(e: Entry): LightboxContent {
+  if (e.kind === "postcard") return { src: e.scene, title: e.title, sub: `${e.mi} mi`, body: e.lore };
+  if (e.kind === "letter") return { src: "/envelope.png", title: e.title, sub: `${e.mi} mi`, body: e.story };
+  return { src: "/badges/member-week.png", title: "Member of the Week", sub: `Week of ${fmtWeek(e.week)}` };
+}
+
+function Tile({ e, onOpen }: { e: Entry; onOpen: (e: Entry) => void }) {
+  return (
+    <button className={"journal-tile journal-tile-" + e.kind} onClick={() => onOpen(e)} title={labelFor(e)}>
+      <img src={thumbFor(e)} alt={labelFor(e)} onError={(ev) => ((ev.currentTarget as HTMLImageElement).style.display = "none")} />
+      <small>{labelFor(e)}</small>
+    </button>
+  );
 }
 
 export function Passport({ totalMiles, openedQuestIds, weeklyBadges }: {
@@ -21,29 +67,28 @@ export function Passport({ totalMiles, openedQuestIds, weeklyBadges }: {
   weeklyBadges: { week_start: string }[];
 }) {
   const [open, setOpen] = useState(false);
-  const [filter, setFilter] = useState<Filter>("all");
-  const [reading, setReading] = useState<Item | null>(null);
+  const [tab, setTab] = useState<Tab>("all");
+  const [enlarged, setEnlarged] = useState<LightboxContent | null>(null);
 
-  const postcards: Item[] = ROUTE.filter((w) => w.isLandmark && w.cumulativeMiles <= totalMiles).map((w) => ({
-    kind: "postcard", id: w.landmarkId!, title: w.name, sortKey: w.cumulativeMiles, scene: `/scenes/${w.landmarkId}.png`, lore: w.lore, mi: w.cumulativeMiles,
+  const postcards: Postcard[] = ROUTE.filter((w) => w.isLandmark && w.cumulativeMiles <= totalMiles).map((w) => ({
+    kind: "postcard", id: w.landmarkId!, title: w.name, mi: w.cumulativeMiles, scene: `/scenes/${w.landmarkId}.png`, lore: w.lore, sortKey: w.cumulativeMiles,
   }));
   const openedSet = new Set(openedQuestIds);
-  const letters: Item[] = SIDE_QUESTS.filter((q) => openedSet.has(q.id)).map((q) => ({
-    kind: "letter", id: q.id, title: q.title, sortKey: q.revealMiles, lore: q.story, arcColor: ARCS[q.arc]?.color, mi: q.revealMiles,
+  const letters: Letter[] = SIDE_QUESTS.filter((q) => openedSet.has(q.id)).map((q) => ({
+    kind: "letter", id: q.id, title: q.title, mi: q.revealMiles, story: q.story, arc: q.arc, arcColor: ARCS[q.arc]?.color ?? "#c9a24a", sortKey: q.revealMiles,
   }));
-  const badges: Item[] = weeklyBadges.map((b) => ({
-    kind: "badge", id: `week-${b.week_start}`, title: `Member of the Week`, sortKey: new Date(`${b.week_start}T00:00:00Z`).getTime() / 1e9,
-    lore: `You logged the most miles the week of ${b.week_start}.`,
+  const badges: Badge[] = weeklyBadges.map((b) => ({
+    kind: "badge", id: `week-${b.week_start}`, week: b.week_start, sortKey: new Date(`${b.week_start}T00:00:00Z`).getTime() / 1e9,
   }));
 
-  const all = [...postcards, ...letters, ...badges].sort((a, b) => b.sortKey - a.sortKey);
-  const shown = filter === "all" ? all
-    : filter === "postcards" ? postcards.slice().sort((a, b) => b.sortKey - a.sortKey)
-    : filter === "letters" ? letters.slice().sort((a, b) => b.sortKey - a.sortKey)
-    : badges.slice().sort((a, b) => b.sortKey - a.sortKey);
-  const narrative = filter === "letters" || filter === "postcards";
+  const empty = postcards.length === 0 && letters.length === 0 && badges.length === 0;
+  const allEntries: Entry[] = [...postcards, ...letters, ...badges].sort((a, b) => b.sortKey - a.sortKey);
 
-  const iconFor = (it: Item) => it.kind === "postcard" ? "🖼️" : it.kind === "letter" ? "✉️" : "🏅";
+  // Letters grouped by story arc (organized) for the Letters tab.
+  const arcOrder = Object.keys(ARCS) as QuestArc[];
+  const letterGroups = arcOrder
+    .map((arc) => ({ arc, info: ARCS[arc], items: letters.filter((l) => l.arc === arc).sort((a, b) => a.mi - b.mi) }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <>
@@ -53,49 +98,48 @@ export function Passport({ totalMiles, openedQuestIds, weeklyBadges }: {
 
       {open && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setOpen(false)}>
-          <div className="modal pixel-frame passport" onClick={(e) => e.stopPropagation()}>
+          <div className="profile-detail journal" onClick={(e) => e.stopPropagation()}>
             <button className="passport-close" onClick={() => setOpen(false)} aria-label="Close">✕</button>
-            <h2>Your Journey</h2>
+            <h2 className="pd-name">Your Journey</h2>
 
-            <div className="bp-chips">
-              {(["all", "postcards", "letters", "badges"] as Filter[]).map((f) => (
-                <button key={f} className={"bp-chip" + (filter === f ? " on" : "")} onClick={() => { setFilter(f); setReading(null); }}>
-                  {f[0].toUpperCase() + f.slice(1)}
-                </button>
+            <div className="pd-tabs">
+              {TABS.map((t) => (
+                <button key={t.key} className={"pd-tab" + (tab === t.key ? " active" : "")} onClick={() => setTab(t.key)}>{t.label}</button>
               ))}
             </div>
 
-            {all.length === 0 ? (
-              <p className="lore">No postcards, letters, or badges yet — lace up and reach a landmark, find a letter, or win a week!</p>
-            ) : reading ? (
-              <div className="bp-reader">
-                <button className="bp-back" onClick={() => setReading(null)}>← Back</button>
-                {reading.scene && <img className="postcard-scene" src={reading.scene} alt={reading.title} onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")} />}
-                <h4>{reading.title}{reading.mi != null ? ` · ${reading.mi} mi` : ""}</h4>
-                <p className="lore">{reading.lore}</p>
+            {empty ? (
+              <p className="journal-empty">No postcards, letters, or badges yet — lace up and reach a landmark, find a letter, or win a week!</p>
+            ) : tab === "all" ? (
+              <div className="journal-grid">
+                {allEntries.map((e) => <Tile key={e.id} e={e} onOpen={(x) => setEnlarged(lightboxFor(x))} />)}
               </div>
-            ) : shown.length === 0 ? (
-              <p className="lore">Nothing here yet — try another filter.</p>
-            ) : narrative ? (
-              <div className="bp-reading-list">
-                {shown.map((it) => (
-                  <div key={it.id} className="bp-rl-item" style={{ borderLeftColor: it.arcColor ?? "#c9a24a" }} onClick={() => setReading(it)}>
-                    <span className="bp-rl-ic">{iconFor(it)}</span>
-                    <span className="bp-rl-tt">{it.title}</span>
-                    <span className="bp-rl-mi">{it.mi != null ? `${it.mi} mi` : ""}</span>
-                  </div>
-                ))}
+            ) : tab === "postcards" ? (
+              <div className="journal-body">
+                {postcards.length
+                  ? postcards.slice().sort((a, b) => a.mi - b.mi).map((p) => <PostcardCard key={p.id} p={p} />)
+                  : <p className="journal-empty">No postcards yet — reach a landmark to collect one.</p>}
+              </div>
+            ) : tab === "letters" ? (
+              <div className="journal-body">
+                {letterGroups.length
+                  ? letterGroups.map((g) => (
+                      <div key={g.arc} className="journal-arc">
+                        <div className="journal-arc-head"><span className="collection-dot" style={{ background: g.info.color }} />{g.info.title}</div>
+                        {g.items.map((l) => <LetterCard key={l.id} l={l} />)}
+                      </div>
+                    ))
+                  : <p className="journal-empty">No letters yet — find one along the road.</p>}
               </div>
             ) : (
-              <div className="bp-grid">
-                {shown.map((it) => (
-                  <button key={it.id} className={"bp-tile bp-" + it.kind} onClick={() => setReading(it)} title={it.title}>
-                    <span className="bp-tile-ic">{iconFor(it)}</span>
-                    <span className="bp-tile-tt">{it.title}</span>
-                  </button>
-                ))}
-              </div>
+              badges.length
+                ? <div className="journal-grid journal-grid-big">
+                    {badges.slice().sort((a, b) => b.sortKey - a.sortKey).map((b) => <Tile key={b.id} e={b} onOpen={(x) => setEnlarged(lightboxFor(x))} />)}
+                  </div>
+                : <p className="journal-empty">No badges yet — win a week to earn one.</p>
             )}
+
+            <Lightbox content={enlarged} onClose={() => setEnlarged(null)} />
           </div>
         </div>
       )}

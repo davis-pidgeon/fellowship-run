@@ -142,8 +142,8 @@ export default function Dashboard({
         />
       )}
       {me && view !== "global" && fellowshipId && (
-        <button className="trophy-btn" onClick={() => setCardFellowshipId(fellowshipId)} title="Your trophy case" aria-label="Open your fellowship card">
-          <img src="/trophy.png" alt="Trophy case" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")} />
+        <button className="leaf-btn" onClick={() => setCardFellowshipId(fellowshipId)} title="Your fellowship" aria-label="Open your fellowship card">
+          <img src="/leaf-brooch.png" alt="Fellowship" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")} />
         </button>
       )}
       <CelebrationModal badges={badges} onClose={() => setBadges([])} />

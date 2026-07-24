@@ -318,7 +318,8 @@ body { margin: 0; }
 
 /* Global fellowship ranking panel — reuses .stats-panel container/chrome for
    parity with the fellowship view; only these content styles are specific. */
-.global-panel-head { color: #f0d97a; font-size: 15px; margin-bottom: 8px; }
+.global-panel-head { color: #f0d97a; font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.global-panel-icon { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; }
 .rank-scroll { max-height: 320px; overflow-y: auto; }
 .global-summary { margin-top: 2px; }
 .global-summary .rank-row { cursor: default; }
@@ -328,7 +329,8 @@ body { margin: 0; }
 .metric-toggle button[aria-pressed="true"] { background: #6b5a2e; color: #fff; }
 .rank-row { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.06); cursor: pointer; }
 .rank-row.me { background: rgba(240,217,122,.08); border-radius: 6px; }
-.rank-rk { width: 20px; text-align: center; color: #9a8a5a; }
+.rank-rk { width: 22px; text-align: center; color: #9a8a5a; display: flex; align-items: center; justify-content: center; }
+.rank-icon { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; }
 .rank-nm { flex: 1; }
 .rank-val { color: #f0d97a; font-weight: 600; }
 .mini-head { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #9a8a5a; margin: 8px 0 4px; }
@@ -348,7 +350,9 @@ body { margin: 0; }
 .fc-shelf-head { font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: #9a8a5a; margin: 6px 0 8px; display: flex; justify-content: space-between; }
 .fc-shelf { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 16px; }
 .fc-badge, .fc-medal { aspect-ratio: 1; background: #221a0c; border: 1px solid #4a3c1c; border-radius: 10px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; }
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px;
+  cursor: pointer; color: inherit; font-family: inherit; }
+.fc-badge:hover, .fc-medal:hover { border-color: #6b5a2e; }
 .fc-badge img, .fc-medal img { max-width: 60%; image-rendering: pixelated; }
 .fc-badge small, .fc-medal small { font-size: 7px; color: #9a8a5a; text-align: center; }
 .fc-medal.locked { opacity: .28; filter: grayscale(1); }
@@ -356,7 +360,8 @@ body { margin: 0; }
 .fc-mtile { position: relative; border: 2px solid var(--c); border-radius: 12px; padding: 14px 10px 12px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--c) 16%, #1a1408), #140e05);
   display: flex; flex-direction: column; align-items: center; text-align: center; }
-.fc-mrank { position: absolute; top: 6px; left: 8px; font-size: 10px; color: #9a8a5a; }
+.fc-mrank { position: absolute; top: 6px; left: 6px; display: flex; }
+.fc-mrank-icon { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; }
 .fc-msprite { width: 48px; height: 64px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0 4px var(--c)); }
 .fc-mname { font-size: 15px; color: #f0e2c0; margin: 4px 0 8px; }
 .fc-mstats { display: flex; gap: 10px; width: 100%; justify-content: center; border-top: 1px solid rgba(255,255,255,.08); padding-top: 8px; }
@@ -364,25 +369,57 @@ body { margin: 0; }
 .fc-mv.tot { color: var(--c); }
 .fc-mv.wk { color: #7fc97f; }
 .fc-mk { font-size: 8px; text-transform: uppercase; letter-spacing: .4px; color: #8a7a4a; }
-.trophy-btn { position: absolute; left: 12px; bottom: 12px; width: 48px; height: 48px; border-radius: 50%;
-  background: rgba(42,32,16,0.9); border: 2px solid #6b5a2e; display: flex; align-items: center; justify-content: center;
-  cursor: pointer; z-index: 1000; padding: 0; }
-.trophy-btn img { width: 26px; height: 26px; }
+/* Fellowship-card shortcut (bottom-left) — Elven leaf brooch, same treatment
+   as the gear/backpack icons (transparent, pixelated, soft white glow). */
+.leaf-btn { position: absolute; left: 16px; bottom: 16px; z-index: 1000;
+  width: 52px; height: 52px; padding: 0; border: none; background: transparent;
+  cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6)); transition: transform 0.1s; }
+.leaf-btn:hover { transform: translateY(-2px) scale(1.05); }
+.leaf-btn img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff); }
 
 /* Backpack inventory */
-.bp-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
-.bp-chip { font-size: 11px; padding: 4px 10px; border: 1px solid #4a3c1c; border-radius: 20px; background: transparent; color: #b8a878; cursor: pointer; }
-.bp-chip.on { background: #6b5a2e; color: #fff; border-color: #6b5a2e; }
-.bp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.bp-tile { aspect-ratio: 1; border: 1px solid #4a3c1c; border-radius: 8px; background: #221a0c; color: #e8dcc0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 4px; }
-.bp-tile-ic { font-size: 22px; }
-.bp-tile-tt { font-size: 8px; color: #9a8a5a; text-align: center; line-height: 1.1; }
-.bp-reading-list { display: flex; flex-direction: column; gap: 7px; }
-.bp-rl-item { display: flex; align-items: center; gap: 10px; background: #1c1508; border: 1px solid #3a3018; border-left: 3px solid #c9a24a;
-  border-radius: 8px; padding: 9px 10px; cursor: pointer; }
-.bp-rl-ic { font-size: 18px; }
-.bp-rl-tt { flex: 1; font-size: 13px; color: #f0e2c0; }
-.bp-rl-mi { font-size: 10px; color: #9a8a5a; }
-.bp-reader { text-align: center; }
-.bp-back { background: transparent; border: 0; color: #9a8a5a; cursor: pointer; float: left; }
+/* Backpack "Your Journey" — player-card styling; all items render fully open. */
+.profile-detail.journal { max-width: 620px; }
+.journal-body { text-align: left; max-width: 470px; margin: 8px auto 0; }
+.journal-postcard { margin-bottom: 20px; }
+.journal-postcard img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px;
+  image-rendering: pixelated; border: 1px solid #4a3c1c; display: block; }
+.journal-postcard h4 { margin: 8px 0 4px; color: #f0d97a; font-size: 16px; }
+.journal-letter { border-left: 3px solid #c9a24a; padding-left: 12px; margin-bottom: 16px; }
+.journal-letter h4 { margin: 0 0 4px; color: #f0e2c0; font-size: 15px; font-variant: small-caps; }
+.journal-postcard p, .journal-letter p { margin: 0; color: #cdbf9a; line-height: 1.5; font-style: italic; }
+.journal-mi { color: #9a8a5a; font-weight: normal; font-size: 12px; font-variant: normal; }
+.journal-arc-head { display: flex; align-items: center; gap: 8px; font-size: 12px; text-transform: uppercase;
+  letter-spacing: .5px; color: #d8c88a; margin: 16px 0 10px; }
+.journal-badges { display: flex; flex-direction: column; gap: 10px; }
+.journal-badge { display: flex; align-items: center; gap: 12px; background: #1c1508; border: 1px solid #3a3018;
+  border-radius: 10px; padding: 12px; }
+.journal-badge img { width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; }
+.journal-badge-tt { color: #f0e2c0; font-size: 14px; }
+.journal-badge small { color: #9a8a5a; font-size: 11px; }
+.journal-empty { color: #9a8a5a; text-align: center; padding: 24px; }
+
+/* Overview grids (All / Badges) — bordered tiles like the trophy shelf. */
+.journal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 470px; margin: 8px auto 0; }
+.journal-grid-big { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.journal-tile { aspect-ratio: 1; background: #221a0c; border: 1px solid #4a3c1c; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px;
+  cursor: pointer; color: inherit; font-family: inherit; overflow: hidden; }
+.journal-tile:hover { border-color: #6b5a2e; }
+.journal-tile img { max-width: 66%; max-height: 62%; object-fit: contain; image-rendering: pixelated; }
+.journal-tile-postcard img { max-width: 100%; width: 100%; height: 60%; object-fit: cover; border-radius: 6px; }
+.journal-tile small { font-size: 9px; color: #9a8a5a; text-align: center; line-height: 1.15; }
+.journal-grid-big .journal-tile small { font-size: 11px; }
+
+/* Enlarge lightbox (medal/badge/tile → big view) */
+.lightbox-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex;
+  align-items: center; justify-content: center; z-index: 2600; padding: 20px; }
+.lightbox { position: relative; max-width: 440px; width: 90vw; background: #140e05; border: 2px solid #6b5a2e;
+  border-radius: 14px; padding: 24px; text-align: center; color: #e8dcc0; font-family: Georgia, serif; }
+.lightbox .passport-close { color: #f0e2c0; }
+.lightbox-img { width: 200px; max-width: 62%; image-rendering: pixelated; margin: 6px auto 12px; display: block; }
+.lightbox-img.locked { opacity: .35; filter: grayscale(1); }
+.lightbox-title { margin: 4px 0; color: #f0d97a; font-size: 20px; }
+.lightbox-sub { color: #d8c88a; font-size: 13px; margin-bottom: 10px; }
+.lightbox-body { color: #cdbf9a; line-height: 1.5; font-style: italic; text-align: left; margin: 0; }

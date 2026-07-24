@@ -1,0 +1,31 @@
+export interface LightboxContent {
+  src?: string;
+  title: string;
+  sub?: string;
+  body?: string;
+  locked?: boolean;
+}
+
+// A simple enlarge view: big image + caption on a dark backdrop, click to close.
+// Sits above any other modal (higher z-index).
+export function Lightbox({ content, onClose }: { content: LightboxContent | null; onClose: () => void }) {
+  if (!content) return null;
+  return (
+    <div className="lightbox-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
+      <div className="lightbox" onClick={(e) => e.stopPropagation()}>
+        <button className="passport-close" onClick={onClose} aria-label="Close">✕</button>
+        {content.src && (
+          <img
+            className={"lightbox-img" + (content.locked ? " locked" : "")}
+            src={content.src}
+            alt={content.title}
+            onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")}
+          />
+        )}
+        <h3 className="lightbox-title">{content.title}</h3>
+        {content.sub && <div className="lightbox-sub">{content.sub}</div>}
+        {content.body && <p className="lightbox-body">{content.body}</p>}
+      </div>
+    </div>
+  );
+}

@@ -16,6 +16,8 @@ export const CHARACTERS: CharacterDef[] = [
   { key: "boromir", name: "Boromir (Warrior)", sprite: "/sprites/boromir.png" },
   { key: "merry", name: "Merry (Hobbit)", sprite: "/sprites/merry.png" },
   { key: "pippin", name: "Pippin (Hobbit)", sprite: "/sprites/pippin.png" },
+  { key: "arwen", name: "Arwen (Elf)", sprite: "/sprites/arwen.png" },
+  { key: "eowyn", name: "Éowyn (Shieldmaiden)", sprite: "/sprites/eowyn.png" },
 ];
 
 export interface MarkerColor {

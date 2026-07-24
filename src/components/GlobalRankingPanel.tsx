@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { RankingRow } from "../api-client";
+import { RankIcon } from "./RankIcon";
 
 type Metric = "pooled" | "percapita";
 
@@ -13,7 +14,6 @@ function Rows({ rows, metric, timeframe, myId, onSelect, week }: {
   onSelect: (id: string) => void; week: boolean;
 }) {
   const sorted = [...rows].sort((a, b) => valueFor(b, metric, timeframe) - valueFor(a, metric, timeframe));
-  const medals = ["🥇", "🥈", "🥉"];
   return (
     <>
       {sorted.map((r, i) => (
@@ -23,7 +23,7 @@ function Rows({ rows, metric, timeframe, myId, onSelect, week }: {
           onClick={() => onSelect(r.id)}
           title="Open fellowship card"
         >
-          <span className="rank-rk">{!week && r.isProgressLeader ? "👑" : (medals[i] ?? i + 1)}</span>
+          <span className="rank-rk"><RankIcon i={i} /></span>
           <span className="rank-nm">{r.name}</span>
           <span className="rank-val">{week ? "+" : ""}{Math.round(valueFor(r, metric, timeframe))}</span>
         </div>
@@ -92,7 +92,10 @@ export function GlobalRankingPanel({
         </button>
       </div>
 
-      <div className="global-panel-head">🌍 Fellowships</div>
+      <div className="global-panel-head">
+        <img className="global-panel-icon" src="/global.png" alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")} />
+        Fellowships
+      </div>
 
       {/* Glanceable standings shown while collapsed (parity with the fellowship
           panel keeping its headline visible when collapsed). */}
@@ -100,14 +103,14 @@ export function GlobalRankingPanel({
         <div className="global-summary">
           {leader && (
             <div className="rank-row">
-              <span className="rank-rk">👑</span>
+              <span className="rank-rk"><RankIcon i={0} /></span>
               <span className="rank-nm">{iAmLeader ? "You're #1!" : leader.name}</span>
               <span className="rank-val">{Math.round(leader.pooledMiles)}</span>
             </div>
           )}
           {!iAmLeader && myRow && (
             <div className="rank-row me">
-              <span className="rank-rk">#{myIdx + 1}</span>
+              <span className="rank-rk"><RankIcon i={myIdx} /></span>
               <span className="rank-nm">{myRow.name}</span>
               <span className="rank-val">{Math.round(myRow.pooledMiles)}</span>
             </div>

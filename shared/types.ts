@@ -1,6 +1,6 @@
 export type CharacterKey =
   | "frodo" | "sam" | "aragorn" | "legolas" | "gimli" | "gandalf" | "boromir"
-  | "merry" | "pippin";
+  | "merry" | "pippin" | "arwen" | "eowyn";
 
 export interface Waypoint {
   name: string;
