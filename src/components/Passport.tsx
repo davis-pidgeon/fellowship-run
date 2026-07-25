@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { ROUTE } from "../../shared/route";
 import { SIDE_QUESTS, ARCS, type QuestArc } from "../../shared/sidequests";
 import { Lightbox, type LightboxContent } from "./Lightbox";
@@ -49,13 +49,24 @@ function labelFor(e: Entry): string {
 function lightboxFor(e: Entry): LightboxContent {
   if (e.kind === "postcard") return { src: e.scene, title: e.title, sub: `${e.mi} mi`, body: e.lore };
   if (e.kind === "letter") return { src: "/envelope.png", title: e.title, sub: `${e.mi} mi`, body: e.story };
-  return { src: "/badges/member-week.png", title: "Member of the Week", sub: `Week of ${fmtWeek(e.week)}` };
+  return { src: "/badges/member-week.png", fallbackSrc: "/badges/week-pooled.png", title: "Member of the Week", sub: `Week of ${fmtWeek(e.week)}` };
+}
+
+// Badges use the dedicated member-week art if present, else fall back to an
+// existing week-win badge so the tile is never empty.
+const BADGE_FALLBACK = "/badges/week-pooled.png";
+function onThumbError(fallback?: string) {
+  return (ev: SyntheticEvent<HTMLImageElement>) => {
+    const img = ev.currentTarget;
+    if (fallback && img.dataset.fb !== "1") { img.dataset.fb = "1"; img.src = fallback; }
+    else img.style.display = "none";
+  };
 }
 
 function Tile({ e, onOpen }: { e: Entry; onOpen: (e: Entry) => void }) {
   return (
     <button className={"journal-tile journal-tile-" + e.kind} onClick={() => onOpen(e)} title={labelFor(e)}>
-      <img src={thumbFor(e)} alt={labelFor(e)} onError={(ev) => ((ev.currentTarget as HTMLImageElement).style.display = "none")} />
+      <img src={thumbFor(e)} alt={labelFor(e)} onError={onThumbError(e.kind === "badge" ? BADGE_FALLBACK : undefined)} />
       <small>{labelFor(e)}</small>
     </button>
   );

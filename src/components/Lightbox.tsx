@@ -1,5 +1,6 @@
 export interface LightboxContent {
   src?: string;
+  fallbackSrc?: string;
   title: string;
   sub?: string;
   body?: string;
@@ -19,7 +20,11 @@ export function Lightbox({ content, onClose }: { content: LightboxContent | null
             className={"lightbox-img" + (content.locked ? " locked" : "")}
             src={content.src}
             alt={content.title}
-            onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")}
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (content.fallbackSrc && img.dataset.fb !== "1") { img.dataset.fb = "1"; img.src = content.fallbackSrc; }
+              else img.style.display = "none";
+            }}
           />
         )}
         <h3 className="lightbox-title">{content.title}</h3>

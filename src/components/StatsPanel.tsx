@@ -3,6 +3,7 @@ import type { MeResponse, FellowshipSummary } from "../api-client";
 import { ROUTE, TOTAL_MILES } from "../../shared/route";
 import { percentComplete } from "../../shared/progress";
 import { DEFAULT_COLOR } from "../../shared/characters";
+import { RankIcon } from "./RankIcon";
 
 const FELLOWSHIP_COLOR = "#c0392b";
 
@@ -35,6 +36,7 @@ export function StatsPanel({
   onSelectFellowship: (id: string) => void;
 }) {
   const [lens, setLens] = useState<"me" | "fellowship">("me");
+  const [rankView, setRankView] = useState<"week" | "all">("week");
   const [internalCollapsed, setInternalCollapsed] = useState(false);
   const collapsed = collapsedProp ?? internalCollapsed;
   const setCollapsed = onCollapsedChange ?? setInternalCollapsed;
@@ -45,8 +47,9 @@ export function StatsPanel({
   const lensPct = lens === "me" ? personalPct : fellowshipPct;
   const fillColor = lens === "me" ? me.user.color ?? DEFAULT_COLOR : FELLOWSHIP_COLOR;
   const next = nextLandmark(lensMiles);
-  const leaders = [...me.members].sort((a, b) => b.totalMiles - a.totalMiles);
-  const medals = ["🥇", "🥈", "🥉"];
+  const wk = (m: { thisWeekMiles?: number }) => m.thisWeekMiles ?? 0;
+  const leaders = [...me.members].sort((a, b) =>
+    rankView === "week" ? wk(b) - wk(a) : b.totalMiles - a.totalMiles);
 
   return (
     <div
@@ -132,6 +135,11 @@ export function StatsPanel({
           {next ? `🏅 Next: ${next.name} in ${next.milesAway} mi` : "🏔️ Mount Doom reached!"}
         </div>
 
+        <div className="rank-view-toggle">
+          <button aria-pressed={rankView === "week"} onClick={() => setRankView("week")}>This week</button>
+          <button aria-pressed={rankView === "all"} onClick={() => setRankView("all")}>All-time</button>
+        </div>
+
         <ul className="leaderboard">
           {leaders.map((m, i) => (
             <li
@@ -142,7 +150,9 @@ export function StatsPanel({
               title="Show on map"
             >
               <span className="dot" style={{ background: m.color ?? "#fdd835" }} />
-              {medals[i] ?? "•"} {m.displayName} — {Math.round(m.totalMiles)} mi
+              <RankIcon i={i} />
+              <span className="leader-name">{m.displayName}</span>
+              <span className="leader-mi">{rankView === "week" ? `+${Math.round(m.thisWeekMiles ?? 0)}` : Math.round(m.totalMiles)} mi</span>
             </li>
           ))}
         </ul>

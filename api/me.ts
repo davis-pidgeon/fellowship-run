@@ -181,11 +181,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     rawByUser.set(uid, scoped.map((a) => ({ name: a.name || "Untitled run", date: a.runDate })));
   }
 
+  const thisWeek = weekStart(new Date());
   const memberList = (members ?? []).map((m) => {
     const memberActivities = activitiesByUser.get(m.id) ?? [];
     return {
       id: m.id, displayName: m.display_name, chosenCharacter: m.chosen_character, color: m.color,
       totalMiles: memberTotal(memberActivities, fellowship),
+      thisWeekMiles: weekMiles(memberActivities, fellowship, thisWeek),
       openedQuests: slice(m.opened_quests, fellowship.id),
       stats: computeStats(memberActivities, fellowship),
       activities: (rawByUser.get(m.id) ?? []).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "")),

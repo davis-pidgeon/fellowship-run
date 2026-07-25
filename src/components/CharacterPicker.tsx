@@ -42,15 +42,17 @@ export function CharacterPicker({
             className={"character-card" + (currentCharacter === c.key ? " current" : "")}
             style={{ borderColor: color }}
           >
-            <img
-              src={c.sprite}
-              alt={c.name}
-              className="runner-sprite"
-              width={64}
-              height={96}
-              style={{ filter: `drop-shadow(0 0 3px ${color})` }}
-            />
-            <span>{c.name}</span>
+            <span className="char-sprite-zone">
+              <img
+                src={c.sprite}
+                alt={c.name}
+                className="runner-sprite"
+                width={64}
+                height={96}
+                style={{ filter: `drop-shadow(0 0 3px ${color})` }}
+              />
+            </span>
+            <span className="char-name">{c.name}</span>
           </button>
         ))}
       </div>

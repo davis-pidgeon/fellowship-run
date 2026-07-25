@@ -15,9 +15,14 @@ const WIDTH = 1448;
 const bounds: L.LatLngBoundsExpression = [[0, 0], [HEIGHT, WIDTH]];
 const CHAR_W = 46;
 const CHAR_H = 69; // 2:3, matches the sprite art
-// The sprite art has ~36% empty space below the character's feet; drop the box
-// by that fraction so the feet (not the transparent box bottom) sit on the path.
-const FOOT_FRAC = 0.36;
+// Normalized sprites fill most of their frame so they look big in the UI cards
+// (settings / player card / cluster picker). On the map we want them small, so
+// the sprite box is scaled down by this factor; CHAR_W/CHAR_H stay the reference
+// for stagger, clustering, and the speech-bubble anchor.
+const MAP_SPRITE_SCALE = 0.4;
+// Normalized sprites place the feet at ~92% down the canvas (~8% empty below);
+// drop the box by that fraction so the feet (not the box bottom) sit on the path.
+const FOOT_FRAC = 0.08;
 const QUEST_W = 50;
 const QUEST_H = 28; // envelope aspect
 const ANIM_MS = 4500;
@@ -77,10 +82,13 @@ function RunnerOverlay({ member, miles, offsetX, onSelect, cluster }: { member: 
   const p = positionForMiles(miles, ROUTE_WAYPOINTS);
   const lat = latFor(p.y);
   const lng = p.x + offsetX;
-  const footLat = lat - FOOT_FRAC * CHAR_H; // feet land on the path, not the box
+  // Per-character on-screen size is baked into the sprite (by race); the map box
+  // is a single uniform scale-down of the shared CHAR_W/CHAR_H frame.
+  const w = CHAR_W * MAP_SPRITE_SCALE, h = CHAR_H * MAP_SPRITE_SCALE;
+  const footLat = lat - FOOT_FRAC * h; // feet land on the path, not the box
   const overlayBounds: L.LatLngBoundsExpression = [
-    [footLat, lng - CHAR_W / 2],
-    [footLat + CHAR_H, lng + CHAR_W / 2],
+    [footLat, lng - w / 2],
+    [footLat + h, lng + w / 2],
   ];
   const color = member.color ?? DEFAULT_COLOR;
   return (
@@ -112,8 +120,9 @@ function GhostOverlay({ ghost, onSelectCluster }: { ghost: Ghost; onSelectCluste
   const map = useMap();
   const p = positionForMiles(ghost.totalMiles, ROUTE_WAYPOINTS);
   const lat = latFor(p.y);
-  const footLat = lat - FOOT_FRAC * CHAR_H;
-  const overlayBounds: L.LatLngBoundsExpression = [[footLat, p.x - CHAR_W / 2], [footLat + CHAR_H, p.x + CHAR_W / 2]];
+  const w = CHAR_W * MAP_SPRITE_SCALE, h = CHAR_H * MAP_SPRITE_SCALE;
+  const footLat = lat - FOOT_FRAC * h;
+  const overlayBounds: L.LatLngBoundsExpression = [[footLat, p.x - w / 2], [footLat + h, p.x + w / 2]];
   return (
     <ImageOverlay
       url={spriteFor(ghost.chosenCharacter)}

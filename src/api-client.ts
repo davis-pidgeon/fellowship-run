@@ -18,6 +18,7 @@ export interface Member {
   chosenCharacter: CharacterKey | null;
   color: string | null;
   totalMiles: number;
+  thisWeekMiles?: number; // miles logged in the current week (present for fellowship members)
   openedQuests: string[];
   stats: RunStats;
   activities: RecentActivity[];
