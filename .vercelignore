@@ -1,0 +1,4 @@
+# Vercel turns every api/**/*.ts into a serverless function, which counts against
+# the plan's function limit. Test files are local-only (npm test) — never deploy them.
+**/*.test.ts
+**/*.test.tsx
