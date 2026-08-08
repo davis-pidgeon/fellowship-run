@@ -67,6 +67,7 @@ export interface SyncResponse {
   totalMiles: number;
   fellowshipMiles: number;
   newBadges: FellowshipBadge[];
+  newlyUnlocked: string[]; // collectable keys unlocked this sync (Plan 2 reveals them)
 }
 export interface AdminFellowship {
   id: string;
