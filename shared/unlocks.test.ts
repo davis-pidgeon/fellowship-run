@@ -4,6 +4,7 @@ import {
   type UnlockSnapshot,
 } from "./unlocks";
 import type { Collectable } from "./collectables";
+import { SIDE_QUESTS } from "./sidequests";
 
 const snap = (over: Partial<UnlockSnapshot> = {}): UnlockSnapshot => ({
   lifetimeMiles: 0, longestRunMiles: 0, weeklyScopes: new Set(), distinctSportTypes: new Set(),
@@ -65,6 +66,11 @@ describe("arcsCompleted", () => {
   it("returns an arc only when every quest in it is opened", () => {
     // 'general' arc has many quests; a single opened id must NOT complete it.
     expect(arcsCompleted(["general-1"])).not.toContain("general");
+  });
+  it("marks an arc complete when every quest in it is opened", () => {
+    const arc = SIDE_QUESTS[0].arc;
+    const ids = SIDE_QUESTS.filter((q) => q.arc === arc).map((q) => q.id);
+    expect(arcsCompleted(ids)).toContain(arc);
   });
 });
 

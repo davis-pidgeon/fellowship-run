@@ -183,21 +183,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   const completedArcs = arcsCompleted(openedAll);
 
-  // Group runs: my timed activities vs. co-members across my fellowships.
-  const myFellowshipIds = fellowships.map((f) => f.id);
-  const { data: coRows } = await db
-    .from("fellowship_members").select("user_id").in("fellowship_id", myFellowshipIds);
-  const coMemberIds = [...new Set((coRows ?? []).map((r: { user_id: string }) => r.user_id))].filter((id) => id !== userId);
-  const { data: otherActs } = coMemberIds.length
-    ? await db.from("activities").select("user_id, sport_type, run_date, moving_seconds, athlete_count").in("user_id", coMemberIds)
-    : { data: [] as { user_id: string; sport_type: string; run_date: string; moving_seconds: number | null; athlete_count: number | null }[] };
+  // Group runs: my timed activities.
   const toTimed = (r: { user_id?: string; sport_type: string; run_date: string; moving_seconds: number | null; athlete_count: number | null }, uid: string): TimedActivity => ({
     userId: r.user_id ?? uid, sportType: r.sport_type, start: Date.parse(r.run_date),
     durationSec: r.moving_seconds ?? 0, athleteCount: r.athlete_count ?? 1,
   });
   const mineTimed = lifetime.map((r) => toTimed({ ...r, user_id: userId }, userId));
-  const othersTimed = (otherActs ?? []).map((r) => toTimed(r, r.user_id));
-  const groupRunCount = countGroupRuns(mineTimed, othersTimed).total;
+  // .total ignores the second arg (it counts athleteCount>1); pass [] to avoid fetching co-member activities.
+  // TODO(plan2): confirmed group-runs would need co-member activities.
+  const groupRunCount = countGroupRuns(mineTimed, []).total;
 
   const snapshot = buildSnapshot({
     activities: lifetime.map((r) => ({ distanceMiles: r.distance_miles, sportType: r.sport_type })),

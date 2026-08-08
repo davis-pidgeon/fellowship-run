@@ -24,21 +24,15 @@ async function main() {
       for (const v of Object.values(oq as Record<string, unknown>)) if (Array.isArray(v)) openedAll.push(...(v as string[]));
     }
 
-    const { data: co } = await db.from("fellowship_members").select("fellowship_id").eq("user_id", u.id);
-    const fids = (co ?? []).map((r: { fellowship_id: string }) => r.fellowship_id);
-    const { data: coRows } = fids.length
-      ? await db.from("fellowship_members").select("user_id").in("fellowship_id", fids) : { data: [] };
-    const otherIds = [...new Set((coRows ?? []).map((r: { user_id: string }) => r.user_id))].filter((id) => id !== u.id);
-    const { data: otherActs } = otherIds.length
-      ? await db.from("activities").select("user_id, sport_type, run_date, moving_seconds, athlete_count").in("user_id", otherIds)
-      : { data: [] };
     const timed = (r: any, uid: string): TimedActivity => ({
       userId: r.user_id ?? uid, sportType: r.sport_type, start: Date.parse(r.run_date),
       durationSec: r.moving_seconds ?? 0, athleteCount: r.athlete_count ?? 1,
     });
+    // .total ignores the second arg (it counts athleteCount>1); pass [] to avoid fetching co-member activities.
+    // TODO(plan2): confirmed group-runs would need co-member activities.
     const groupRunCount = countGroupRuns(
       lifetime.map((r) => timed({ ...r, user_id: u.id }, u.id)),
-      (otherActs ?? []).map((r) => timed(r, r.user_id)),
+      [],
     ).total;
 
     const snap = buildSnapshot({

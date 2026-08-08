@@ -42,4 +42,9 @@ describe("collectables catalog", () => {
       }
     }
   });
+  it("every default-tier item is free (guards the free-key-never-stored invariant)", () => {
+    for (const it of COLLECTABLES.filter((c) => c.kind === "item" && c.tier === "default")) {
+      expect(it.unlock.type).toBe("free");
+    }
+  });
 });
