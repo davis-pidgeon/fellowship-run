@@ -61,6 +61,21 @@ model, and every UI surface.
 - **Render model = consistent authoring framework + per-character overlays**
   (see Rendering).
 - **The current 11 will be recreated** in the overlay-ready framework.
+- **Items are universal:** any character can wear any item (Sam in Gandalf's hat
+  wielding Andúril is a valid loadout). Art = 11 heroes × every item.
+- **Two item tiers:**
+  - **Default wardrobe** — the iconic signature gear the 11 come with. *Free,
+    universal, swappable from day one — NOT an unlock* (needs no `user_unlocks`
+    rows). This is the launch batch: a **~14-item Standard wardrobe** across all
+    five slots (see §1a).
+  - **Unlockable items** — special/earned gear via the triggers; authored later
+    (part of #3 content), on top of the same machinery.
+- **Each hero has a default loadout** — the signature look equipped on first pick
+  (Gandalf → staff + hat + cloak), freely swappable thereafter.
+- **Rides deferred:** the `mount` slot is reserved but ships **no ride items at
+  launch**. When added, a ride is a per-`(hero × ride)` **mounted variant base**
+  (horse / Great Eagle / cart), swapped in by the compositor. No mounted-variant
+  art in v1.
 
 ## Definitions
 
@@ -87,21 +102,44 @@ Single source of truth for client + server, in the style of `characters.ts` and
 type Slot = "weapon" | "head" | "body" | "mount" | "accessory";
 
 interface Collectable {
-  key: string;                  // stable id, e.g. "anduril", "brego", "galadriel"
+  key: string;                  // stable id, e.g. "anduril", "gandalf-hat"
   kind: "character" | "item";
   name: string;
-  icon: string;                 // /collectables/*.png — gallery/loadout icon
+  icon: string;                 // /collectables/icons/*.png — gallery/loadout icon
   lore?: string;
-  unlock: UnlockRule;           // "free" for the current 11
+  unlock: UnlockRule;           // "free" for the current 11 + default wardrobe
   // characters:
   characterKey?: CharacterKey;  // links to base sprite + race + rig
+  defaultLoadout?: Partial<Record<Slot, string>>; // signature look on first pick
   // items:
   slot?: Slot;                  // items only
+  tier?: "default" | "unlockable";                // default = free & universal
+  promptDesc?: string;          // art direction: what the item IS (batch script)
+  promptPlacement?: string;     // art direction: where it sits on the character
 }
 ```
 
-The current 11 are represented as `kind: "character"`, `unlock: { type: "free" }`
-so the catalog is the one list the picker and gallery both read.
+The current 11 are `kind: "character"`, `unlock: { type: "free" }`, and every
+default-wardrobe item is `tier: "default"`, `unlock: { type: "free" }` — so the
+catalog is the one list the picker, gallery, loadout, and art script all read.
+**Items are universal:** the compositor can render any item on any character; the
+only gated slot is `mount` (empty at launch).
+
+### 1a. Launch wardrobe (Standard, ~14 items, all `tier: "default"`)
+
+| Slot | Items |
+|---|---|
+| **weapon** | Gandalf's staff · Andúril (Aragorn) · Sting (Frodo) · Legolas's bow · Gimli's axe |
+| **head** | Gandalf's grey hat · Dwarven helm · Rohan helm |
+| **body** | Grey wizard cloak · Lórien elven cloak *(fits all)* · Gondor mail |
+| **accessory** | The One Ring (necklace) · Sam's backpack · Horn of Gondor |
+| **mount** | *(none at launch — slot reserved)* |
+
+Default loadouts pull from this set (e.g. Gandalf → staff + hat + cloak; Aragorn →
+Andúril + Gondor mail; Frodo → Sting + Ring + elven cloak). Exact item list and
+per-hero defaults are finalized during implementation; this is the launch scope,
+not a frozen list. Unlockable items (#3 content) are added later in the same shape
+with a non-`free` `unlock` and `tier: "unlockable"`.
 
 ## 2. Unlock engine
 
@@ -165,21 +203,19 @@ size on the player card and small size on the map marker (same assets, scaled).
 wardrobe overlays. Image cost is per-character (characters × items), accepted in
 exchange for perfect per-character fit.
 
-### 3a. OPEN DECISION — the mount slot
+### 3a. The mount/ride slot — decided: mounted variant, deferred
 
 A ridden mount changes the character's **pose** (sitting, not standing), so it
-cannot be a plain overlay on the standing base. Options, to be decided at review:
+cannot be a plain overlay on the standing base. **Decision:** a ride is a
+per-`(hero × ride)` **mounted variant base** — the hero redrawn seated on the
+horse / Great Eagle / cart — which the compositor swaps in when a ride is equipped
+(`{characterKey}__{rideKey}.png`). "Mountable" is an explicit per-character
+capability, not universal.
 
-- **(A) Mounted variant per hero** — redraw the character sitting; its weapon/
-  head/accessory overlays then target the mounted pose. Best looking; ~doubles
-  art for any mountable hero.
-- **(B) Horse-behind fudge** — horse overlay behind, character stands in front.
-  Cheap; reads as "standing next to a horse," not riding.
-- **(C) Mount on card only** — mount composites on the large player-card figure
-  (variant art) but the map marker stays unmounted.
-
-_Recommendation:_ (A) for heroes we choose to make mountable, treating "mountable"
-as an explicit per-character capability rather than assuming every hero rides.
+**v1 ships no rides.** The `mount` slot exists in the catalog, schema, and
+compositor, but the launch wardrobe has zero ride items, so **no mounted-variant
+art is produced for v1**. Rides are a post-launch addition using the mechanism
+above.
 
 ## 4. `group_run` detection
 
@@ -199,12 +235,17 @@ Requires reading `athlete_count` in `fetchRunsSince` and retaining `start_date` 
 ## 5. Storage
 
 - **`user_unlocks`** (new table): `(id, user_id, collectable_key, unlocked_at)`,
-  unique on `(user_id, collectable_key)`. Append-only ledger; drives ownership,
-  "NEW" state, and reveal events. RLS enabled, service-role only (house pattern).
+  unique on `(user_id, collectable_key)`. Append-only ledger for **earned** items
+  only — unlockable characters + `tier:"unlockable"` items. The **free tier (the
+  11 heroes + the default wardrobe) is NOT stored here** — it's globally available,
+  so ownership of a free item is implicit. RLS enabled, service-role only.
 - **`users.equipped_items`** (new `jsonb`, default `{}`): the loadout, one item
-  key per slot, e.g. `{ "weapon": "anduril", "mount": "brego", "head": null }`.
-- **`chosen_character`** — unchanged, but selection is now validated against
-  ownership (the free 11 always pass).
+  key per slot, e.g. `{ "weapon": "anduril", "head": "gandalf-hat", "body": null }`.
+  Applies to whichever character is chosen (items are universal).
+- **`chosen_character`** — unchanged. Selection is validated against ownership: the
+  free 11 always pass; unlockable heroes require a `user_unlocks` row. On first
+  pick of a character with no prior loadout, seed `equipped_items` from its
+  `defaultLoadout`.
 - **Reveal-seen tracking:** a `seen_at`/`revealed` flag on `user_unlocks` (or a
   parallel account-wide set) so a reveal event fires exactly once, not per
   fellowship.
@@ -280,12 +321,13 @@ per-variation animation frames** — still images only.
 
 ## 9. Dependencies & risks
 
-- **Art is the critical path.** Per-character overlays = characters × items
-  images, all AI-generated (ChatGPT / gpt-image-1, transparent backgrounds).
-  Code runs on placeholders, so art never blocks logic — but the feature only
-  *feels* done with real overlays. Establish the generation + background-remove +
-  frame-registration pipeline early.
-- **Mount pose (§3a)** — the one slot needing a decision + possibly variant art.
+- **Art is the critical path.** Universal per-character overlays = 11 heroes ×
+  ~14 launch items ≈ **~154 overlays + 11 recreated bases + ~14 icons**, all
+  AI-generated (gpt-image-1, transparent backgrounds). **No ride art in v1.** Code
+  runs on placeholders, so art never blocks logic — but the feature only *feels*
+  done with real overlays. See the image-generation playbook for the pipeline.
+- **Mount/ride — deferred (§3a).** No ride art or mounted variants in v1; the
+  mechanism is agreed for later.
 - **Recreating the 11** — a one-time art migration; keep each hero's identity
   while conforming to the standard frame. Existing sprites are the AI reference.
 - **`group_run` looseness** — the fallback can occasionally over-credit; tighten
