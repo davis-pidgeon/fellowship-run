@@ -96,4 +96,22 @@ describe("fetchRunsSince", () => {
     const runs = await fetchRunsSince("acc", 0, FOOT, fetchImpl);
     expect(runs.map((r) => r.stravaActivityId)).toEqual([1]);
   });
+
+  it("maps athlete_count to athleteCount when present", async () => {
+    const page = [
+      { id: 1, type: "Run", distance: 1609.344, start_date: "2026-07-01T00:00:00Z", name: "Group run", athlete_count: 3 },
+    ];
+    const fetchImpl = vi.fn(() => jsonResponse(page)) as unknown as typeof fetch;
+    const runs = await fetchRunsSince("acc", 0, FOOT, fetchImpl);
+    expect(runs[0].athleteCount).toBe(3);
+  });
+
+  it("defaults athleteCount to 1 when athlete_count is absent", async () => {
+    const page = [
+      { id: 1, type: "Run", distance: 1609.344, start_date: "2026-07-01T00:00:00Z", name: "Solo run" },
+    ];
+    const fetchImpl = vi.fn(() => jsonResponse(page)) as unknown as typeof fetch;
+    const runs = await fetchRunsSince("acc", 0, FOOT, fetchImpl);
+    expect(runs[0].athleteCount).toBe(1);
+  });
 });
