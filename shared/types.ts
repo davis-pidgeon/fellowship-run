@@ -20,6 +20,7 @@ export interface RunActivity {
   name: string;
   movingSeconds?: number; // Strava moving_time, for pace; optional for older data
   sportType: string; // Strava's activity type, e.g. "Run", "Walk", "Ride"
+  athleteCount?: number; // Strava group-activity size (1 = solo); absent for old data
 }
 
 export interface Position {

@@ -69,7 +69,7 @@ export async function fetchRunsSince(
     if (res.status === 429) throw new Error("Strava rate limit reached");
     if (!res.ok) throw new Error(`Strava activities request failed: ${res.status}`);
     const batch = (await res.json()) as Array<{
-      id: number; type: string; sport_type?: string; distance: number; start_date: string; name: string; moving_time?: number;
+      id: number; type: string; sport_type?: string; distance: number; start_date: string; name: string; moving_time?: number; athlete_count?: number;
     }>;
     for (const a of batch) {
       const sportType = a.sport_type ?? a.type;
@@ -81,6 +81,7 @@ export async function fetchRunsSince(
           name: a.name,
           movingSeconds: a.moving_time,
           sportType,
+          athleteCount: a.athlete_count ?? 1,
         });
       }
     }
