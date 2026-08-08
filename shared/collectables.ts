@@ -1,0 +1,105 @@
+import type { CharacterKey } from "./types.js";
+import { CHARACTERS } from "./characters.js";
+
+export type Slot = "weapon" | "head" | "body" | "mount" | "accessory";
+export const SLOTS: Slot[] = ["weapon", "head", "body", "mount", "accessory"];
+
+export type UnlockRule =
+  | { type: "free" }
+  | { type: "distance"; miles: number }
+  | { type: "single_run"; miles: number }
+  | { type: "weekly_placement"; scope: "member" | "global_pooled" | "global_percapita" }
+  | { type: "activity_type"; sportType: string; miles?: number }
+  | { type: "activity_variety"; count: number }
+  | { type: "quest_arc"; arc: string }
+  | { type: "group_run"; count?: number };
+
+export interface Collectable {
+  key: string;
+  kind: "character" | "item";
+  name: string;
+  icon: string;                                   // /collectables/icons/*.png
+  lore?: string;
+  unlock: UnlockRule;
+  // characters:
+  characterKey?: CharacterKey;
+  defaultLoadout?: Partial<Record<Slot, string>>;
+  // items:
+  slot?: Slot;
+  tier?: "default" | "unlockable";
+  promptDesc?: string;                            // art direction (Plan 2 script)
+  promptPlacement?: string;
+}
+
+// The 11 current heroes, mirrored from CHARACTERS as free collectables with a
+// signature default loadout each.
+const DEFAULT_LOADOUTS: Record<string, Partial<Record<Slot, string>>> = {
+  frodo: { weapon: "sting", body: "elven-cloak", accessory: "one-ring" },
+  sam: { body: "elven-cloak", accessory: "sam-backpack" },
+  aragorn: { weapon: "anduril", body: "gondor-mail" },
+  legolas: { weapon: "legolas-bow", body: "elven-cloak" },
+  gimli: { weapon: "gimli-axe", head: "dwarven-helm" },
+  gandalf: { weapon: "gandalf-staff", head: "gandalf-hat", body: "grey-cloak" },
+  boromir: { body: "gondor-mail", accessory: "horn-of-gondor" },
+  merry: { body: "elven-cloak" },
+  pippin: { body: "elven-cloak" },
+  arwen: { body: "elven-cloak" },
+  eowyn: { head: "rohan-helm" },
+};
+
+const HERO_COLLECTABLES: Collectable[] = CHARACTERS.map((c) => ({
+  key: c.key,
+  kind: "character" as const,
+  name: c.name,
+  icon: c.sprite,
+  unlock: { type: "free" as const },
+  characterKey: c.key,
+  defaultLoadout: DEFAULT_LOADOUTS[c.key] ?? {},
+}));
+
+// Launch wardrobe — all free & universal (tier: "default"). promptDesc /
+// promptPlacement feed the Plan 2 art-generation script.
+function item(
+  key: string, name: string, slot: Slot, promptDesc: string, promptPlacement: string,
+): Collectable {
+  return { key, kind: "item", name, slot, tier: "default", unlock: { type: "free" },
+    icon: `/collectables/icons/${key}.png`, promptDesc, promptPlacement };
+}
+
+const ITEM_COLLECTABLES: Collectable[] = [
+  // weapon
+  item("gandalf-staff", "Gandalf's Staff", "weapon", "a tall gnarled wooden wizard's staff", "held upright in the character's right hand, butt near the ground"),
+  item("anduril", "Andúril", "weapon", "a long straight steel longsword with a crossguard", "held point-up in the character's right hand, angled along the forearm"),
+  item("sting", "Sting", "weapon", "a short elvish sword glowing faint blue", "held in the character's right hand, angled forward"),
+  item("legolas-bow", "Elven Bow", "weapon", "a slender curved elven longbow", "held in the character's left hand at their side"),
+  item("gimli-axe", "Dwarven Axe", "weapon", "a broad double-bladed battle axe", "held in the character's right hand, head near the ground"),
+  // head
+  item("gandalf-hat", "Grey Wizard Hat", "head", "a wide-brimmed pointed grey wizard hat", "resting on the character's head, tilted to match"),
+  item("dwarven-helm", "Dwarven Helm", "head", "an ornate iron dwarven helmet", "worn on the character's head"),
+  item("rohan-helm", "Rohan Helm", "head", "a horsehair-crested helm of Rohan", "worn on the character's head"),
+  // body
+  item("grey-cloak", "Grey Wizard Cloak", "body", "a long flowing grey cloak", "draped over the character's shoulders and body"),
+  item("elven-cloak", "Lórien Elven Cloak", "body", "a grey-green elven travelling cloak with a leaf brooch", "draped over the character's shoulders and body"),
+  item("gondor-mail", "Gondor Mail", "body", "a steel chainmail hauberk with a white-tree tabard", "worn over the character's torso"),
+  // accessory
+  item("one-ring", "The One Ring", "accessory", "a plain gold ring on a fine chain necklace", "hanging on a chain around the character's neck"),
+  item("sam-backpack", "Sam's Pack", "accessory", "a bulky travelling backpack with a bedroll", "worn on the character's back, straps over the shoulders"),
+  item("horn-of-gondor", "Horn of Gondor", "accessory", "a great curved ivory war-horn banded with silver", "slung at the character's hip on a baldric"),
+];
+
+export const COLLECTABLES: Collectable[] = [...HERO_COLLECTABLES, ...ITEM_COLLECTABLES];
+
+const BY_KEY = new Map(COLLECTABLES.map((c) => [c.key, c]));
+
+export function collectableByKey(key: string): Collectable | undefined {
+  return BY_KEY.get(key);
+}
+export function itemsInSlot(slot: Slot): Collectable[] {
+  return COLLECTABLES.filter((c) => c.kind === "item" && c.slot === slot);
+}
+export function defaultLoadoutFor(characterKey: string): Partial<Record<Slot, string>> {
+  return BY_KEY.get(characterKey)?.defaultLoadout ?? {};
+}
+export function isFreeCollectable(key: string): boolean {
+  return BY_KEY.get(key)?.unlock.type === "free";
+}
