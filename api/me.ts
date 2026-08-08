@@ -81,9 +81,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const db = getServiceClient();
   const { data: user } = await db
     .from("users")
-    .select("id, display_name, avatar_url, chosen_character, color, is_admin, opened_quests, notified_achievements")
+    .select("id, display_name, avatar_url, chosen_character, color, is_admin, opened_quests, notified_achievements, equipped_items")
     .eq("id", userId).maybeSingle();
   if (!user) return res.status(401).json({ error: "unauthenticated" });
+
+  const { data: myUnlockRows } = await db.from("user_unlocks").select("collectable_key").eq("user_id", userId);
+  const myUnlocks = (myUnlockRows ?? []).map((r: { collectable_key: string }) => r.collectable_key);
+  const equippedOf = (u: { equipped_items?: unknown }): Record<string, string> =>
+    (u.equipped_items && typeof u.equipped_items === "object" && !Array.isArray(u.equipped_items))
+      ? (u.equipped_items as Record<string, string>) : {};
 
   const { data: memberships } = await db
     .from("fellowship_members")
@@ -105,13 +111,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const { data: allMemberships } = await db
       .from("fellowship_members")
       .select("user_id, fellowship:fellowship_id(id, name, start_date, allowed_activity_types, activity_multipliers)");
-    const { data: allUsers } = await db.from("users").select("id, display_name, chosen_character, color, opened_quests");
+    const { data: allUsers } = await db.from("users").select("id, display_name, chosen_character, color, opened_quests, equipped_items");
     const usersById = new Map((allUsers ?? []).map((u) => [u.id, u]));
 
     const ghosts: {
       userId: string; fellowshipId: string; fellowshipName: string; displayName: string;
       chosenCharacter: string | null; color: string | null; totalMiles: number;
-      stats: ReturnType<typeof computeStats>; openedQuests: string[];
+      stats: ReturnType<typeof computeStats>; openedQuests: string[]; equippedItems: Record<string, string>;
     }[] = [];
     const inputsByF = new Map<string, FellowshipInput>();
     for (const m of allMemberships ?? []) {
@@ -136,6 +142,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         totalMiles: memberTotal(activities, fellowship),
         stats: computeStats(scoped, fellowship),
         openedQuests: slice(u.opened_quests, f.id),
+        equippedItems: equippedOf(u),
       });
       const existing = inputsByF.get(f.id) ?? { fellowship, members: [] };
       existing.members.push({ userId: u.id, activities });
@@ -143,8 +150,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     const rankings = buildRankingRows([...inputsByF.values()], weekStart(new Date()));
     return res.status(200).json({
-      user: { id: user.id, displayName: user.display_name, avatarUrl: user.avatar_url, chosenCharacter: user.chosen_character, color: user.color },
-      isAdmin: user.is_admin, fellowships: fellowshipsSummary, global: true, ghosts, rankings,
+      user: {
+        id: user.id, displayName: user.display_name, avatarUrl: user.avatar_url, chosenCharacter: user.chosen_character,
+        color: user.color, equippedItems: equippedOf(user),
+      },
+      isAdmin: user.is_admin, fellowships: fellowshipsSummary, global: true, ghosts, rankings, unlocks: myUnlocks,
     });
   }
 
@@ -154,7 +164,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { data: memberRows } = await db.from("fellowship_members").select("user_id").eq("fellowship_id", fellowship.id);
   const memberIds = (memberRows ?? []).map((m: { user_id: string }) => m.user_id);
   const { data: members } = await db
-    .from("users").select("id, display_name, chosen_character, color, opened_quests")
+    .from("users").select("id, display_name, chosen_character, color, opened_quests, equipped_items")
     .in("id", memberIds.length ? memberIds : ["00000000-0000-0000-0000-000000000000"]);
 
   const { data: acts } = await db
@@ -191,6 +201,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       openedQuests: slice(m.opened_quests, fellowship.id),
       stats: computeStats(memberActivities, fellowship),
       activities: (rawByUser.get(m.id) ?? []).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "")),
+      equippedItems: equippedOf(m),
     };
   });
   const fellowshipMiles = memberList.reduce((s, m) => s + m.totalMiles, 0);
@@ -208,6 +219,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     user: {
       id: user.id, displayName: user.display_name, avatarUrl: user.avatar_url,
       chosenCharacter: user.chosen_character, color: user.color, totalMiles: me?.totalMiles ?? 0,
+      equippedItems: equippedOf(user),
     },
     isAdmin: user.is_admin,
     fellowships: fellowshipsSummary,
@@ -217,5 +229,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     openedQuests: slice(user.opened_quests, fellowship.id),
     notifiedAchievements: slice(user.notified_achievements, fellowship.id),
     weeklyBadges: weeklyBadgeRows ?? [],
+    unlocks: myUnlocks,
   });
 }

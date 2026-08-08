@@ -12,6 +12,7 @@ export interface RecentActivity {
   name: string;
   date: string;
 }
+export type EquippedItems = Record<string, string>; // slot -> collectable key
 export interface Member {
   id: string;
   displayName: string;
@@ -23,13 +24,14 @@ export interface Member {
   stats: RunStats;
   activities: RecentActivity[];
   fellowshipName?: string; // shown on the player card; the fellowship the card is viewed within
+  equippedItems: EquippedItems;
 }
 export interface FellowshipSummary {
   id: string;
   name: string;
 }
 export interface MeResponse {
-  user: { id: string; displayName: string; avatarUrl: string | null; chosenCharacter: CharacterKey | null; color: string | null; totalMiles: number };
+  user: { id: string; displayName: string; avatarUrl: string | null; chosenCharacter: CharacterKey | null; color: string | null; totalMiles: number; equippedItems: EquippedItems };
   isAdmin: boolean;
   fellowships: FellowshipSummary[];
   fellowship: FellowshipSummary;
@@ -38,6 +40,7 @@ export interface MeResponse {
   openedQuests: string[];
   notifiedAchievements: string[];
   weeklyBadges: { week_start: string }[];
+  unlocks: string[];
 }
 export interface Ghost {
   userId: string;
@@ -49,6 +52,7 @@ export interface Ghost {
   totalMiles: number;
   stats: Member["stats"];
   openedQuests: string[];
+  equippedItems: EquippedItems;
 }
 export interface RankingRow {
   id: string; name: string; pooledMiles: number; memberCount: number;
@@ -61,6 +65,7 @@ export interface GlobalResponse {
   global: true;
   ghosts: Ghost[];
   rankings: RankingRow[];
+  unlocks: string[];
 }
 export interface SyncResponse {
   importedCount: number;

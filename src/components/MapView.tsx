@@ -47,7 +47,8 @@ function spriteFor(character: string | null): string {
 // (Intentional local copy of the identical helper in Dashboard.tsx — not shared.)
 function ghostToMember(ghost: Ghost): Member {
   return { id: ghost.userId, displayName: ghost.displayName, chosenCharacter: ghost.chosenCharacter, color: ghost.color,
-    totalMiles: ghost.totalMiles, openedQuests: ghost.openedQuests, stats: ghost.stats, activities: [], fellowshipName: ghost.fellowshipName };
+    totalMiles: ghost.totalMiles, openedQuests: ghost.openedQuests, stats: ghost.stats, activities: [], fellowshipName: ghost.fellowshipName,
+    equippedItems: ghost.equippedItems };
 }
 
 // CRS.Simple counts latitude UPWARD; image pixels count y DOWNWARD.
