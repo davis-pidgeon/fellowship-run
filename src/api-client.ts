@@ -165,4 +165,11 @@ export const api = {
 
   fellowship: (fellowshipId: string) =>
     fetch(`/api/fellowship?fellowshipId=${encodeURIComponent(fellowshipId)}`, { credentials: "include" }).then(json<FellowshipCardData>),
+
+  setLoadout: (equippedItems: EquippedItems) =>
+    fetch("/api/loadout", {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ equippedItems }),
+    }).then(json<{ equippedItems: EquippedItems }>),
 };
