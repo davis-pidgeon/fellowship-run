@@ -6,9 +6,11 @@ import type { Member } from "../api-client";
 import type { Ghost } from "../api-client";
 import { positionForMiles } from "../../shared/progress";
 import { ROUTE as ROUTE_WAYPOINTS } from "../../shared/route";
-import { CHARACTERS, DEFAULT_COLOR } from "../../shared/characters";
+import { DEFAULT_COLOR } from "../../shared/characters";
 import { SIDE_QUESTS, ARCS, type SideQuest } from "../../shared/sidequests";
 import mapUrl from "../assets/map.png";
+import { baseSpriteFor } from "../lib/figure";
+import { composeFigure } from "../lib/composeFigure";
 
 const HEIGHT = 1086;
 const WIDTH = 1448;
@@ -35,10 +37,6 @@ const STAGGER = 11;
 export interface MapFocus {
   id: string;
   nonce: number;
-}
-
-function spriteFor(character: string | null): string {
-  return CHARACTERS.find((c) => c.key === character)?.sprite ?? "/sprites/frodo.png";
 }
 
 // Ghosts carry everything the player card needs, minus a recent-activity list
@@ -92,9 +90,17 @@ function RunnerOverlay({ member, miles, offsetX, onSelect, cluster }: { member: 
     [footLat + h, lng + w / 2],
   ];
   const color = member.color ?? DEFAULT_COLOR;
+  // ImageOverlay takes a single image, so equipped gear is flattened to one
+  // canvas-composited PNG (see lib/composeFigure); base sprite shows until ready.
+  const [figUrl, setFigUrl] = useState(baseSpriteFor(member.chosenCharacter));
+  useEffect(() => {
+    let alive = true;
+    composeFigure(member.chosenCharacter, member.equippedItems).then((u) => { if (alive) setFigUrl(u); });
+    return () => { alive = false; };
+  }, [member.chosenCharacter, member.equippedItems]);
   return (
     <ImageOverlay
-      url={spriteFor(member.chosenCharacter)}
+      url={figUrl}
       bounds={overlayBounds}
       zIndex={650}
       interactive
@@ -124,9 +130,17 @@ function GhostOverlay({ ghost, onSelectCluster }: { ghost: Ghost; onSelectCluste
   const w = CHAR_W * MAP_SPRITE_SCALE, h = CHAR_H * MAP_SPRITE_SCALE;
   const footLat = lat - FOOT_FRAC * h;
   const overlayBounds: L.LatLngBoundsExpression = [[footLat, p.x - w / 2], [footLat + h, p.x + w / 2]];
+  // Same single-image constraint as RunnerOverlay — composite the ghost's
+  // equipped gear onto its base sprite before handing it to the ImageOverlay.
+  const [figUrl, setFigUrl] = useState(baseSpriteFor(ghost.chosenCharacter));
+  useEffect(() => {
+    let alive = true;
+    composeFigure(ghost.chosenCharacter, ghost.equippedItems).then((u) => { if (alive) setFigUrl(u); });
+    return () => { alive = false; };
+  }, [ghost.chosenCharacter, ghost.equippedItems]);
   return (
     <ImageOverlay
-      url={spriteFor(ghost.chosenCharacter)}
+      url={figUrl}
       bounds={overlayBounds}
       zIndex={600}
       interactive
