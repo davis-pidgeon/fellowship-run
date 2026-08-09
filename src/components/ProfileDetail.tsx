@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import type { Member, RecentActivity } from "../api-client";
-import { CHARACTERS } from "../../shared/characters";
 import { ROUTE, TOTAL_MILES } from "../../shared/route";
 import { percentComplete } from "../../shared/progress";
 import { SIDE_QUESTS, ARCS, type QuestArc } from "../../shared/sidequests";
 import { fmtPace, latestLandmark, latestNoteTitle } from "./ProfilePopover";
 import { computeAchievements } from "../achievements";
+import { CharacterFigure } from "./CharacterFigure";
 
 type Tab = "stats" | "achievements" | "collection" | "sayings";
 const TABS: { key: Tab; label: string }[] = [
@@ -15,9 +15,6 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "sayings", label: "Sayings" },
 ];
 
-function spriteFor(character: string | null): string {
-  return CHARACTERS.find((c) => c.key === character)?.sprite ?? "/sprites/frodo.png";
-}
 function fmtDate(iso: string): string {
   const d = new Date(iso);
   return isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -99,7 +96,8 @@ export function ProfileDetail({ member, onClose }: { member: Member | null; onCl
             <div className="pd-col">{left.map(([l, v]) => <StatCard key={l} label={l} value={v} />)}</div>
             <div className="pd-center">
               <StatSpeechBubble activities={member.activities} />
-              <img className="pd-sprite" src={spriteFor(member.chosenCharacter)} alt={member.displayName}
+              <CharacterFigure characterKey={member.chosenCharacter} equipped={member.equippedItems}
+                className="pd-sprite" alt={member.displayName}
                 style={{ filter: `drop-shadow(0 0 3px ${color}) drop-shadow(0 0 6px ${color})` }} />
               {member.fellowshipName && <div className="pd-fellowship">{member.fellowshipName}</div>}
               <div className="pd-progress"><div className="pd-progress-fill" style={{ width: `${pct}%`, background: color }} /></div>

@@ -1,5 +1,6 @@
 import { CHARACTERS, MARKER_COLORS } from "../../shared/characters.js";
 import type { CharacterKey } from "../../shared/types.js";
+import { CharacterFigure } from "./CharacterFigure";
 
 // Shared character + color picker used by first-time select and Settings.
 export function CharacterPicker({
@@ -43,12 +44,10 @@ export function CharacterPicker({
             style={{ borderColor: color }}
           >
             <span className="char-sprite-zone">
-              <img
-                src={c.sprite}
+              <CharacterFigure
+                characterKey={c.key}
                 alt={c.name}
                 className="runner-sprite"
-                width={64}
-                height={96}
                 style={{ filter: `drop-shadow(0 0 3px ${color})` }}
               />
             </span>
