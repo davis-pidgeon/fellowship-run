@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import type { MeResponse, GlobalResponse } from "../api-client";
+import type { MeResponse, GlobalResponse, EquippedItems } from "../api-client";
 import { api } from "../api-client";
 import { computeAchievements, type EarnedAchievement } from "../achievements";
 import { AchievementToasts } from "../components/AchievementToasts";
@@ -38,6 +38,7 @@ export default function Dashboard({
   const [cluster, setCluster] = useState<ClusterTarget | null>(null);
   const [profileDetail, setProfileDetail] = useState<Member | null>(null);
   const [cardFellowshipId, setCardFellowshipId] = useState<string | null>(null);
+  const [savingLoadout, setSavingLoadout] = useState(false);
 
   const onSelectRunner = (members: Member[], pt: { x: number; y: number }) => {
     if (members.length <= 1) setProfile({ member: members[0], pt });
@@ -171,7 +172,25 @@ export default function Dashboard({
         onClose={() => setCluster(null)}
         onPick={(m) => setCluster((c) => { setProfile({ member: m, pt: c!.pt }); return null; })}
       />
-      <ProfileDetail member={profileDetail} onClose={() => setProfileDetail(null)} />
+      <ProfileDetail
+        member={profileDetail}
+        onClose={() => setProfileDetail(null)}
+        isSelf={profileDetail?.id === me?.user.id}
+        unlocks={me?.unlocks ?? []}
+        savingLoadout={savingLoadout}
+        onSaveLoadout={async (next: EquippedItems) => {
+          setProfileDetail((p) => (p ? { ...p, equippedItems: next } : p));
+          setSavingLoadout(true);
+          try {
+            await api.setLoadout(next);
+            refresh();
+          } catch {
+            refresh(); // revert on failure
+          } finally {
+            setSavingLoadout(false);
+          }
+        }}
+      />
       <FellowshipCard
         fellowshipId={cardFellowshipId}
         isLeader={!!globalData?.rankings.find((r) => r.id === cardFellowshipId)?.isProgressLeader}

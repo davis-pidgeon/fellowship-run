@@ -1,19 +1,21 @@
 import { useState, useEffect } from "react";
-import type { Member, RecentActivity } from "../api-client";
+import type { Member, RecentActivity, EquippedItems } from "../api-client";
 import { ROUTE, TOTAL_MILES } from "../../shared/route";
 import { percentComplete } from "../../shared/progress";
 import { SIDE_QUESTS, ARCS, type QuestArc } from "../../shared/sidequests";
 import { fmtPace, latestLandmark, latestNoteTitle } from "./ProfilePopover";
 import { computeAchievements } from "../achievements";
 import { CharacterFigure } from "./CharacterFigure";
+import { Loadout } from "./Loadout";
 
-type Tab = "stats" | "achievements" | "collection" | "sayings";
+type Tab = "stats" | "achievements" | "collection" | "sayings" | "wearables";
 const TABS: { key: Tab; label: string }[] = [
   { key: "stats", label: "Stats" },
   { key: "achievements", label: "Achievements" },
   { key: "collection", label: "Collection" },
   { key: "sayings", label: "Sayings" },
 ];
+const WEARABLES_TAB: { key: Tab; label: string } = { key: "wearables", label: "Wearables" };
 
 function fmtDate(iso: string): string {
   const d = new Date(iso);
@@ -43,9 +45,19 @@ function StatCard({ label, value }: { label: string; value: string }) {
 
 // Full-screen character profile: sprite centered, stats radiating around it,
 // with tabs for Stats / Achievements / Collection / Sayings.
-export function ProfileDetail({ member, onClose }: { member: Member | null; onClose: () => void }) {
+export function ProfileDetail({
+  member, onClose, isSelf, unlocks, onSaveLoadout, savingLoadout,
+}: {
+  member: Member | null;
+  onClose: () => void;
+  isSelf?: boolean;
+  unlocks?: string[];
+  onSaveLoadout?: (next: EquippedItems) => void;
+  savingLoadout?: boolean;
+}) {
   const [tab, setTab] = useState<Tab>("stats");
   if (!member) return null;
+  const tabs = isSelf ? [...TABS, WEARABLES_TAB] : TABS;
   const s = member.stats;
   const color = member.color ?? "#fdd835";
   const pct = percentComplete(member.totalMiles, ROUTE);
@@ -79,7 +91,7 @@ export function ProfileDetail({ member, onClose }: { member: Member | null; onCl
         <h2 className="pd-name" style={{ color }}>{member.displayName}</h2>
 
         <div className="pd-tabs">
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <button
               key={t.key}
               className={"pd-tab" + (tab === t.key ? " active" : "")}
@@ -156,6 +168,15 @@ export function ProfileDetail({ member, onClose }: { member: Member | null; onCl
               ))}
             </div>
           )
+        )}
+        {tab === "wearables" && isSelf && (
+          <Loadout
+            characterKey={member.chosenCharacter}
+            equipped={member.equippedItems}
+            unlocks={unlocks ?? []}
+            saving={!!savingLoadout}
+            onChange={onSaveLoadout!}
+          />
         )}
       </div>
     </div>

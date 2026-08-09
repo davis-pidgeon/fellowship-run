@@ -206,6 +206,16 @@ body { margin: 0; }
 .pd-badge-name { font-size: 12.5px; font-weight: bold; color: #f0e2c0; }
 .pd-badge.earned .pd-badge-name { color: #f4d98b; }
 .pd-badge-desc { font-size: 10px; opacity: 0.7; line-height: 1.25; }
+.loadout { display: flex; flex-direction: column; gap: 8px; max-width: 440px; margin: 0 auto; }
+.loadout-row { display: flex; align-items: center; gap: 10px; padding: 9px 4px;
+  border-bottom: 1px solid #3a2e1c; font-size: 14px; flex-wrap: wrap; }
+.loadout-slot-label { flex: 0 0 90px; text-transform: uppercase; letter-spacing: 1px; font-size: 11px; opacity: 0.6; }
+.loadout-current { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 100px; }
+.loadout-icon { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.loadout-select { background: rgba(0,0,0,0.28); border: 1px solid #6b4a2b; border-radius: 6px;
+  color: #f0e2c0; font-family: Georgia, serif; font-size: 13px; padding: 5px 8px; }
+.loadout-select:disabled { opacity: 0.5; }
+.loadout-empty { flex: 1; opacity: 0.6; font-style: italic; }
 
 /* Cluster picker — fans out overlapping characters to choose one */
 .cluster-pick { position: fixed; transform: translate(-50%, calc(-100% - 20px)); z-index: 1501;
