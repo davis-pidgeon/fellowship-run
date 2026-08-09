@@ -57,6 +57,10 @@ body { margin: 0; }
 .char-sprite-zone { flex: 1; min-height: 0; width: 100%;
   display: flex; align-items: center; justify-content: center; }
 .char-sprite-zone .runner-sprite { max-height: 100%; width: auto; height: auto; }
+/* CharacterFigure renders a <span class="char-figure runner-sprite"> whose base
+   layer is 100%×100%, so the figure needs a DEFINITE size to resolve against.
+   Fill the sprite zone height at the hero 2:3 ratio (matches the old <img>). */
+.char-sprite-zone .char-figure.runner-sprite { height: 100%; width: auto; aspect-ratio: 2 / 3; }
 .char-name { flex: 0 0 auto; text-align: center; padding-top: 6px; line-height: 1.15; }
 .character-card:disabled { opacity: 0.5; cursor: default; }
 .character-card .runner-sprite { image-rendering: pixelated; object-fit: contain; }
@@ -439,6 +443,7 @@ body { margin: 0; }
 .lightbox-sub { color: #d8c88a; font-size: 13px; margin-bottom: 10px; }
 .lightbox-body { color: #cdbf9a; line-height: 1.5; font-style: italic; text-align: left; margin: 0; }
 
+/* Consumers must give the figure a definite size (the base layer is 100%×100%). */
 .char-figure { position: relative; display: inline-block; }
 .char-figure-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .char-figure-base { position: relative; } /* base defines the box size */
