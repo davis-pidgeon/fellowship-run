@@ -2,13 +2,16 @@ import { useState, type SyntheticEvent } from "react";
 import { ROUTE } from "../../shared/route";
 import { SIDE_QUESTS, ARCS, type QuestArc } from "../../shared/sidequests";
 import { Lightbox, type LightboxContent } from "./Lightbox";
+import { Collection } from "./Collection";
 
-type Tab = "all" | "postcards" | "letters" | "badges";
+type Tab = "all" | "postcards" | "letters" | "badges" | "heroes" | "armory";
 const TABS: { key: Tab; label: string }[] = [
   { key: "all", label: "All" },
   { key: "postcards", label: "Postcards" },
   { key: "letters", label: "Letters" },
   { key: "badges", label: "Badges" },
+  { key: "heroes", label: "Heroes" },
+  { key: "armory", label: "Armory" },
 ];
 
 interface Postcard { kind: "postcard"; id: string; title: string; mi: number; scene: string; lore?: string; sortKey: number; }
@@ -72,10 +75,11 @@ function Tile({ e, onOpen }: { e: Entry; onOpen: (e: Entry) => void }) {
   );
 }
 
-export function Passport({ totalMiles, openedQuestIds, weeklyBadges }: {
+export function Passport({ totalMiles, openedQuestIds, weeklyBadges, unlocks }: {
   totalMiles: number;
   openedQuestIds: string[];
   weeklyBadges: { week_start: string }[];
+  unlocks: string[];
 }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("all");
@@ -119,7 +123,11 @@ export function Passport({ totalMiles, openedQuestIds, weeklyBadges }: {
               ))}
             </div>
 
-            {empty ? (
+            {tab === "heroes" ? (
+              <Collection kind="character" unlocks={unlocks} />
+            ) : tab === "armory" ? (
+              <Collection kind="item" unlocks={unlocks} />
+            ) : empty ? (
               <p className="journal-empty">No postcards, letters, or badges yet — lace up and reach a landmark, find a letter, or win a week!</p>
             ) : tab === "all" ? (
               <div className="journal-grid">
