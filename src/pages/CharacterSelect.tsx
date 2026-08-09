@@ -23,7 +23,7 @@ export default function CharacterSelect({ onChosen }: { onChosen: () => void }) 
   return (
     <div className="centered">
       <h1>Choose your character</h1>
-      <CharacterPicker color={color} onColor={setColor} onPick={choose} saving={saving} />
+      <CharacterPicker color={color} onColor={setColor} onPick={choose} saving={saving} unlocks={[]} />
     </div>
   );
 }

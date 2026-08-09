@@ -103,3 +103,15 @@ export function defaultLoadoutFor(characterKey: string): Partial<Record<Slot, st
 export function isFreeCollectable(key: string): boolean {
   return BY_KEY.get(key)?.unlock.type === "free";
 }
+export function unlockHint(rule: UnlockRule): string {
+  switch (rule.type) {
+    case "free": return "";
+    case "distance": return `Reach ${rule.miles} lifetime miles`;
+    case "single_run": return `Finish a ${rule.miles}-mile run`;
+    case "weekly_placement": return "Win a week";
+    case "activity_type": return rule.miles != null ? `Log ${rule.miles} miles of ${rule.sportType}` : `Log a ${rule.sportType}`;
+    case "activity_variety": return `Try ${rule.count} activity types`;
+    case "quest_arc": return `Complete the ${rule.arc} story`;
+    case "group_run": return "Run with a fellowship-mate";
+  }
+}

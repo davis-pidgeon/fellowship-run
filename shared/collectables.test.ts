@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  COLLECTABLES, collectableByKey, itemsInSlot, defaultLoadoutFor, isFreeCollectable, SLOTS,
+  COLLECTABLES, collectableByKey, itemsInSlot, defaultLoadoutFor, isFreeCollectable, unlockHint, SLOTS,
 } from "./collectables.js";
 
 describe("collectables catalog", () => {
@@ -46,5 +46,21 @@ describe("collectables catalog", () => {
     for (const it of COLLECTABLES.filter((c) => c.kind === "item" && c.tier === "default")) {
       expect(it.unlock.type).toBe("free");
     }
+  });
+});
+
+describe("unlockHint", () => {
+  it("describes a distance unlock", () => {
+    expect(unlockHint({ type: "distance", miles: 250 })).toBe("Reach 250 lifetime miles");
+  });
+  it("describes a weekly_placement unlock", () => {
+    expect(unlockHint({ type: "weekly_placement", scope: "member" })).toBe("Win a week");
+  });
+  it("describes a free unlock as empty", () => {
+    expect(unlockHint({ type: "free" })).toBe("");
+  });
+  it("describes activity_type with and without a mile threshold", () => {
+    expect(unlockHint({ type: "activity_type", sportType: "Ride" })).toBe("Log a Ride");
+    expect(unlockHint({ type: "activity_type", sportType: "Ride", miles: 50 })).toBe("Log 50 miles of Ride");
   });
 });

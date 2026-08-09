@@ -42,6 +42,7 @@ export function Settings({ me, refresh }: { me: MeResponse; refresh: () => void 
               onPick={choose}
               saving={saving}
               currentCharacter={me.user.chosenCharacter}
+              unlocks={me.unlocks}
             />
             {me.isAdmin && (
               <button
