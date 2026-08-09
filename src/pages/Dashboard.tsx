@@ -182,13 +182,16 @@ export default function Dashboard({
         unlocks={me?.unlocks ?? []}
         savingLoadout={savingLoadout}
         onSaveLoadout={async (next: EquippedItems) => {
+          const prev = profileDetail?.equippedItems ?? {};
           setProfileDetail((p) => (p ? { ...p, equippedItems: next } : p));
           setSavingLoadout(true);
           try {
             await api.setLoadout(next);
             refresh();
           } catch {
-            refresh(); // revert on failure
+            // revert the optimistic update on the open card; also reconcile from server
+            setProfileDetail((p) => (p ? { ...p, equippedItems: prev } : p));
+            refresh();
           } finally {
             setSavingLoadout(false);
           }

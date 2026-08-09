@@ -57,7 +57,8 @@ export function ProfileDetail({
 }) {
   const [tab, setTab] = useState<Tab>("stats");
   if (!member) return null;
-  const tabs = isSelf ? [...TABS, WEARABLES_TAB] : TABS;
+  const canEditLoadout = isSelf && !!onSaveLoadout;
+  const tabs = canEditLoadout ? [...TABS, WEARABLES_TAB] : TABS;
   const s = member.stats;
   const color = member.color ?? "#fdd835";
   const pct = percentComplete(member.totalMiles, ROUTE);
@@ -169,13 +170,13 @@ export function ProfileDetail({
             </div>
           )
         )}
-        {tab === "wearables" && isSelf && (
+        {tab === "wearables" && isSelf && onSaveLoadout && (
           <Loadout
             characterKey={member.chosenCharacter}
             equipped={member.equippedItems}
             unlocks={unlocks ?? []}
             saving={!!savingLoadout}
-            onChange={onSaveLoadout!}
+            onChange={onSaveLoadout}
           />
         )}
       </div>

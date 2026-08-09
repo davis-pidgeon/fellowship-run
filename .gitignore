@@ -10,3 +10,4 @@ tsconfig.tsbuildinfo
 .vercel
 .env*
 .mcp.json
+public/collectables/contact-sheet.html
