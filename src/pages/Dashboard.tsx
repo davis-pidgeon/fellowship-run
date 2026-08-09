@@ -3,6 +3,7 @@ import type { MeResponse, GlobalResponse, EquippedItems } from "../api-client";
 import { api } from "../api-client";
 import { computeAchievements, type EarnedAchievement } from "../achievements";
 import { AchievementToasts } from "../components/AchievementToasts";
+import { UnlockReveal } from "../components/UnlockReveal";
 import type { FellowshipBadge } from "../../shared/types";
 import { MapView, type MapFocus } from "../components/MapView";
 import { StatsPanel } from "../components/StatsPanel";
@@ -31,6 +32,7 @@ export default function Dashboard({
 }) {
   const [syncing, setSyncing] = useState(false);
   const [badges, setBadges] = useState<FellowshipBadge[]>([]);
+  const [reveals, setReveals] = useState<string[]>([]);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [quest, setQuest] = useState<SideQuest | null>(null);
   const [panelCollapsed, setPanelCollapsed] = useState(true);
@@ -97,6 +99,7 @@ export default function Dashboard({
     try {
       const res = await api.sync(fellowshipId);
       if (res.newBadges.length) setBadges(res.newBadges);
+      if (res.newlyUnlocked?.length) setReveals((q) => [...q, ...res.newlyUnlocked]);
       refresh();
     } catch (e) {
       if (e instanceof Error && e.message === "409") alert("Please reconnect Strava.");
@@ -197,6 +200,7 @@ export default function Dashboard({
         onClose={() => setCardFellowshipId(null)}
       />
       <AchievementToasts toasts={toasts} onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))} />
+      <UnlockReveal queue={reveals} onDone={(key) => setReveals((q) => q.filter((k) => k !== key))} />
     </div>
   );
 }
