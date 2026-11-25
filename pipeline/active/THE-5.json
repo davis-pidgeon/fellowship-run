@@ -1,0 +1,78 @@
+{
+  "issueId": "THE-5",
+  "title": "Finish & Ship Collectables and Wearable Gear (running-080826)",
+  "projectSlug": "fellowship-run",
+  "branch": "running-080826",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/THE-5.md",
+  "linearDocId": "3b4458e5-a77e-47f5-861f-0990d68e7855",
+  "createdAt": "2026-11-25T23:01:30Z",
+  "updatedAt": "2026-11-25T23:04:00Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Generate elevated 16-bit base sprites: aragorn (anchor), frodo, sam, gandalf",
+      "files": [
+        "public/sprites/_orig/aragorn.png",
+        "public/sprites/_orig/frodo.png",
+        "public/sprites/_orig/sam.png",
+        "public/sprites/_orig/gandalf.png"
+      ],
+      "acceptance": "4 clean transparent front-facing 16-bit RPG base sprites (no baked weapon/hat/cloak/shadow), visually verified and committed",
+      "status": "done",
+      "commit": "committed-t1"
+    },
+    {
+      "id": "t2",
+      "title": "Generate remaining 7 base sprites (legolas, gimli, boromir, merry, pippin, arwen, eowyn) and normalize all 11",
+      "files": [
+        "public/sprites/*.png",
+        "public/sprites/_orig/*.png"
+      ],
+      "acceptance": "All 11 base sprites normalized onto 512x768 via normalize-sprites.py with cohesive style and race-scaled heights; committed",
+      "status": "in_progress",
+      "commit": null
+    },
+    {
+      "id": "t3",
+      "title": "Generate 14 crisp 16-bit transparent wardrobe item assets and Armory icons",
+      "files": [
+        "public/collectables/icons/*.png",
+        "public/collectables/items_src/*.png"
+      ],
+      "acceptance": "All 14 launch wardrobe items generated with clean transparent backgrounds and saved to icons/ + items_src/; committed",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "t4",
+      "title": "Build deterministic overlay compositor and generate all 154 hero x item overlays with contact-sheet QA",
+      "files": [
+        "scripts/compose-overlays.py",
+        "public/collectables/overlays/*/*.png",
+        "public/collectables/contact-sheet.html"
+      ],
+      "acceptance": "All 11x14=154 overlays generated on 512x768 transparent canvases, visually QA'd on composite sheet, npm test + npm run build pass; committed",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "t5",
+      "title": "Apply 0007_collectables.sql migration & backfill on Stage Supabase and deploy Preview for QA",
+      "files": [
+        "supabase/migrations/0007_collectables.sql"
+      ],
+      "acceptance": "Stage DB migrated & backfilled, full tests & build pass, Vercel Preview deployed, ticket moved to pipeline:ready-for-qa",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "t6",
+      "title": "Prod promotion & merge to main (GATED on pipeline:ship approval from @davispidgeon81)",
+      "files": [],
+      "acceptance": "Only after pipeline:ship: Prod DB migrated & backfilled, vercel --prod deployed, running-080826 merged into main, ticket moved to pipeline:released",
+      "status": "pending",
+      "commit": null
+    }
+  ]
+}
