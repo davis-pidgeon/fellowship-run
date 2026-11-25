@@ -1,10 +1,10 @@
 {
-  "issueId": "THE-5",
+  "issueId": "PIDG-5",
   "title": "Finish & Ship Collectables and Wearable Gear (running-080826)",
   "projectSlug": "fellowship-run",
   "branch": "running-080826",
   "baseBranch": "main",
-  "specPath": "pipeline/specs/THE-5.md",
+  "specPath": "pipeline/specs/PIDG-5.md",
   "linearDocId": "3b4458e5-a77e-47f5-861f-0990d68e7855",
   "styleAnchorPath": "public/sprites/_orig/aragorn.png",
   "createdAt": "2026-11-25T23:01:30Z",

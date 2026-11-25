@@ -2,8 +2,8 @@
   "slug": "fellowship-run",
   "name": "Fellowship Run",
   "linear": {
-    "team": "THE",
-    "projectId": "P-THE-1",
+    "team": "PIDG",
+    "projectId": "P-PIDG-1",
     "projectName": "Fellowship Run"
   },
   "defaultBranch": "main",
