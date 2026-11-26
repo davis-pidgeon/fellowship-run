@@ -45,13 +45,13 @@ HEROES = [
 #   - back: anchored peeking over shoulders/back (bx0 + bw*0.5, by0 + bh*0.44)
 ITEM_SPECS: dict[str, dict] = {
     # Weapons
-    "gandalf-staff": {"slot": "weapon", "anchor": "weapon_right", "h_frac": 1.12, "dx": -0.04, "dy": -0.02},
+    "gandalf-staff": {"slot": "weapon", "anchor": "weapon_right", "h_frac": 1.02, "dx": -0.04, "dy": -0.09},
     "anduril":       {"slot": "weapon", "anchor": "weapon_right", "h_frac": 0.68, "dx": -0.05, "dy": -0.18},
     "sting":         {"slot": "weapon", "anchor": "weapon_right", "h_frac": 0.44, "dx": -0.04, "dy": -0.08},
     "legolas-bow":   {"slot": "weapon", "anchor": "weapon_left",  "h_frac": 0.78, "dx": 0.04,  "dy": -0.04},
     "gimli-axe":     {"slot": "weapon", "anchor": "weapon_right", "h_frac": 0.66, "dx": -0.06, "dy": 0.04},
     # Head
-    "gandalf-hat":   {"slot": "head",   "anchor": "head",         "w_frac": 1.05, "dx": 0.0,   "dy": -0.10},
+    "gandalf-hat":   {"slot": "head",   "anchor": "head",         "w_frac": 1.05, "dx": 0.0,   "dy": 0.01},
     "dwarven-helm":  {"slot": "head",   "anchor": "head",         "w_frac": 0.64, "dx": 0.0,   "dy": 0.05},
     "rohan-helm":    {"slot": "head",   "anchor": "head",         "w_frac": 0.68, "dx": 0.0,   "dy": -0.03},
     # Body
@@ -59,9 +59,9 @@ ITEM_SPECS: dict[str, dict] = {
     "elven-cloak":   {"slot": "body",   "anchor": "body",         "w_frac": 1.04, "dx": 0.0,   "dy": 0.01},
     "gondor-mail":   {"slot": "body",   "anchor": "body",         "w_frac": 0.78, "dx": 0.0,   "dy": -0.01},
     # Accessories
-    "one-ring":      {"slot": "accessory", "anchor": "neck",      "w_frac": 0.24, "dx": 0.0,   "dy": 0.04},
-    "sam-backpack":  {"slot": "accessory", "anchor": "back",      "w_frac": 0.96, "dx": 0.0,   "dy": 0.00},
-    "horn-of-gondor":{"slot": "accessory", "anchor": "hip",       "w_frac": 0.36, "dx": 0.04,  "dy": 0.03},
+    "one-ring":      {"slot": "accessory", "anchor": "neck",      "w_frac": 0.25, "dx": 0.0,   "dy": -0.04},
+    "sam-backpack":  {"slot": "accessory", "anchor": "back",      "w_frac": 1.06, "dx": 0.0,   "dy": -0.04},
+    "horn-of-gondor":{"slot": "accessory", "anchor": "hip",       "w_frac": 0.34, "dx": -0.03, "dy": 0.00},
 }
 
 
@@ -84,7 +84,7 @@ def make_icon(item_im: Image.Image, out_path: pathlib.Path, size: int = 128) -> 
     canvas.save(out_path, "PNG")
 
 
-def place_item(hero_bb: tuple[int, int, int, int], item_im: Image.Image, spec: dict) -> Image.Image:
+def place_item(hero_im: Image.Image, hero_bb: tuple[int, int, int, int], item_im: Image.Image, spec: dict) -> Image.Image:
     bx0, by0, bx1, by1 = hero_bb
     bw = bx1 - bx0
     bh = by1 - by0
@@ -121,6 +121,9 @@ def place_item(hero_bb: tuple[int, int, int, int], item_im: Image.Image, spec: d
         cy = by0 + round(bh * 0.62) + dy
         px = cx - nw // 2
         py = cy - nh // 2
+        # Keep tall weapons (e.g. Gandalf's staff) from clipping off the bottom edge
+        if py + nh > CH - 16:
+            py = CH - 16 - nh
     elif anchor == "weapon_left":
         cx = bx1 - round(bw * 0.08) + dx
         cy = by0 + round(bh * 0.56) + dy
@@ -147,6 +150,28 @@ def place_item(hero_bb: tuple[int, int, int, int], item_im: Image.Image, spec: d
 
     canvas = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
     canvas.paste(resized, (px, py), resized)
+
+    # For back-mounted gear (e.g. backpack + bedroll), occlude the bedroll & lower frame
+    # behind the hero's head/neck/torso while keeping shoulder straps & side pouches in front.
+    if anchor == "back":
+        hero_px = hero_im.load()
+        ov_px = canvas.load()
+        hcx = (bx0 + bx1) // 2
+        bedroll_y_end = py + round(nh * 0.31)
+        bottom_bar_y_start = py + round(nh * 0.88)
+        for y in range(max(0, py), min(CH, py + nh)):
+            in_bedroll = y < bedroll_y_end
+            in_bottom_bar = y >= bottom_bar_y_start
+            if not (in_bedroll or in_bottom_bar):
+                continue
+            for x in range(max(0, px), min(CW, px + nw)):
+                if ov_px[x, y][3] == 0:
+                    continue
+                if hero_px[x, y][3] > 64:
+                    # Also keep a 1px dark rim clean by clearing inside the hero silhouette
+                    if in_bedroll or (in_bottom_bar and abs(x - hcx) < round(bw * 0.38)):
+                        ov_px[x, y] = (0, 0, 0, 0)
+
     return canvas
 
 
@@ -155,7 +180,7 @@ def main() -> None:
     generated_items = 0
     generated_overlays = 0
 
-    hero_boxes: dict[str, tuple[int, int, int, int]] = {}
+    hero_data: dict[str, tuple[Image.Image, tuple[int, int, int, int]]] = {}
     for hero in HEROES:
         p = SPRITES_DIR / f"{hero}.png"
         if not p.exists():
@@ -163,7 +188,7 @@ def main() -> None:
         im = Image.open(p).convert("RGBA")
         bb = im.getbbox()
         if bb:
-            hero_boxes[hero] = bb
+            hero_data[hero] = (im, bb)
 
     for item_key, spec in ITEM_SPECS.items():
         src_path = ITEMS_SRC_DIR / f"{item_key}.png"
@@ -174,10 +199,10 @@ def main() -> None:
         generated_items += 1
 
         slot = spec["slot"]
-        for hero, bb in hero_boxes.items():
+        for hero, (hero_im, bb) in hero_data.items():
             out = OVERLAYS_DIR / hero / f"{slot}__{item_key}.png"
             out.parent.mkdir(parents=True, exist_ok=True)
-            overlay = place_item(bb, item_im, spec)
+            overlay = place_item(hero_im, bb, item_im, spec)
             overlay.save(out, "PNG")
             generated_overlays += 1
 
