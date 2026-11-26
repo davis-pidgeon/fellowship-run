@@ -1,0 +1,119 @@
+{
+  "issueId": "PIDG-7",
+  "title": "Upgrade Fellowship Run to Tier 1 Standalone PWA (App-Like Experience)",
+  "projectSlug": "fellowship-run",
+  "branch": "running-080826",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-7.md",
+  "createdAt": "2026-11-26T23:21:00Z",
+  "updatedAt": "2026-11-26T23:23:45Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Manifest, 192x192 icon, index.html viewport-fit=cover & touch/safe-area CSS polish",
+      "files": [
+        "public/icon-192.png",
+        "public/manifest.webmanifest",
+        "index.html",
+        "src/styles.css"
+      ],
+      "acceptance": "public/icon-192.png (192x192) generated from public/icon-512.png; manifest has id, scope, orientation, 180/192/512 icons; index.html has viewport-fit=cover; styles.css handles env(safe-area-inset-*), touch-action: manipulation, and chrome user-select: none; tests & build green.",
+      "status": "done",
+      "commit": "798e3c2",
+      "completedAt": "2026-11-26T23:22:25Z"
+    },
+    {
+      "id": "t2",
+      "title": "Web-only Install App button & iOS Safari guide (useInstallPrompt + InstallPrompt)",
+      "files": [
+        "src/lib/useInstallPrompt.ts",
+        "src/components/InstallPrompt.tsx",
+        "src/components/InstallPrompt.test.tsx",
+        "src/App.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "Shows dismissible Install App pill only when not in standalone mode; captures beforeinstallprompt on Chromium; shows 2-step Share -> Add to Home Screen modal on iOS Safari; persists dismissal in localStorage; unit tests & build green.",
+      "status": "done",
+      "commit": "350d682",
+      "completedAt": "2026-11-26T23:23:13Z"
+    },
+    {
+      "id": "t3",
+      "title": "iPhone standalone Strava OAuth handoff",
+      "files": [
+        "shared/oauth-state.ts",
+        "api/_lib/handoff.ts",
+        "api/_lib/handoff.test.ts",
+        "api/auth/strava-callback.ts",
+        "api/me.ts",
+        "src/api-client.ts",
+        "src/api-client.test.ts",
+        "src/components/StravaConnectButton.tsx",
+        "src/components/StravaConnectButton.test.tsx",
+        "src/pages/Login.tsx",
+        "src/pages/Join.tsx",
+        "src/App.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "Standalone OAuth launch tags state safely alongside optional inviteToken; strava-callback issues a short-lived signed handoff token & renders friendly return/claim page when launched from standalone iOS; standalone PWA claims session cleanly via /api/me?kind=claim; unit tests & build green.",
+      "status": "done",
+      "commit": "01ec91b",
+      "completedAt": "2026-11-26T23:24:56Z"
+    },
+    {
+      "id": "t4",
+      "title": "Supabase 0008_push_notifications migration & Web Push backend (0 new api files)",
+      "files": [
+        "supabase/migrations/0008_push_notifications.sql",
+        "package.json",
+        "package-lock.json",
+        "api/_lib/push.ts",
+        "api/_lib/push.test.ts",
+        "api/me.ts",
+        "api/sync.ts",
+        "api/cron/finalize-weeks.ts"
+      ],
+      "acceptance": "0008_push_notifications.sql adds push_subscriptions + users.push_enabled with RLS; web-push + @types/web-push installed; api/_lib/push.ts sends Web Push notifications cleanly; api/me.ts handles GET/POST/DELETE ?kind=push; sync.ts dispatches run-synced & milestone pushes; finalize-weeks.ts dispatches weekly winner pushes; stays at 12/12 Vercel functions; unit tests & build green.",
+      "status": "done",
+      "commit": "026e2f6",
+      "completedAt": "2026-11-26T23:27:05Z"
+    },
+    {
+      "id": "t5",
+      "title": "Service Worker (public/sw.js) & Settings notification toggle",
+      "files": [
+        "public/sw.js",
+        "src/lib/pushClient.ts",
+        "src/lib/pushClient.test.ts",
+        "src/api-client.ts",
+        "src/components/Settings.tsx",
+        "src/components/Settings.test.tsx",
+        "src/main.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "public/sw.js handles push and notificationclick events; Settings.tsx renders per-user push notifications toggle with browser permission/SW subscription, iOS non-standalone install hint, and unsupported state; unit tests & build green.",
+      "status": "done",
+      "commit": "8998c1b",
+      "completedAt": "2026-11-26T23:28:11Z"
+    },
+    {
+      "id": "t6",
+      "title": "Stage DB migration, VAPID key generation, full verification & push running-080826",
+      "files": [
+        ".env.local"
+      ],
+      "acceptance": "0008_push_notifications.sql applied to Stage Supabase (plnfdfszuzomoumowasz); VAPID keys generated and added to .env.local (not committed); full npm test and npm run build green; running-080826 pushed to origin.",
+      "status": "done",
+      "commit": "stage-verified",
+      "completedAt": "2026-11-26T23:28:58Z"
+    },
+    {
+      "id": "t7",
+      "title": "Prod promotion & merge to main (GATED on pipeline:ship approval from @davispidgeon81)",
+      "files": [],
+      "acceptance": "Only after pipeline:ship: apply 0008_push_notifications.sql to Prod (qdwuzvztnzxtouowjmjx), configure Prod VAPID env vars, vercel --prod, merge running-080826 into main, move PIDG-7 to pipeline:released.",
+      "status": "waiting_approval",
+      "commit": null
+    }
+  ]
+}
