@@ -181,4 +181,21 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ equippedItems }),
     }).then(json<{ equippedItems: EquippedItems }>),
+
+  pushStatus: () =>
+    fetch("/api/me?kind=push", { credentials: "include" }).then(json<{ enabled: boolean; subscriptionCount: number }>),
+  savePushSubscription: (subscription: PushSubscriptionJSON | null, enabled = true) =>
+    fetch("/api/me?kind=push", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(subscription ? { subscription, enabled } : { enabled }),
+    }).then(json<{ enabled: boolean; subscriptionCount: number }>),
+  removePushSubscription: (endpoint?: string) =>
+    fetch("/api/me?kind=push", {
+      method: "DELETE",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(endpoint ? { endpoint } : {}),
+    }).then(json<{ enabled: boolean; subscriptionCount: number }>),
 };
