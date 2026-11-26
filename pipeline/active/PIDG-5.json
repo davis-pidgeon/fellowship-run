@@ -16,7 +16,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes (no white cartoon sclera, no eyebrow/nose/mouth clutter), snug grounded shoulders, moody muted Tolkien earth tones with rich pixel-by-pixel dithering, NO cloak/weapon/hat/shadow on bare bases, pure solid white bg -> cutout-white-bg.py -> normalize-sprites.py. ALL overlays MUST be real AI image-edits of that hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping!)."
   },
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-11-26T14:33:00Z",
+  "updatedAt": "2026-11-26T19:12:04Z",
   "tasks": [
     {
       "id": "gs0",
@@ -58,9 +58,9 @@
         "public/sprites/*.png"
       ],
       "acceptance": "All 11 Golden-Standard bare hero bases normalized on 512x768, lineup preview uploaded to PIDG-5, committed",
-      "status": "pending",
-      "commit": null,
-      "resumeAfter": "2026-11-26T19:05:00Z"
+      "status": "done",
+      "commit": "d046c87",
+      "completedAt": "2026-11-26T19:12:04Z"
     },
     {
       "id": "gs3",
@@ -69,7 +69,7 @@
         "public/collectables/icons/*.png"
       ],
       "acceptance": "14 crisp Octopath/FF6 16-bit transparent Armory icons matching the golden standard; committed",
-      "status": "pending",
+      "status": "in_progress",
       "commit": null
     },
     {
