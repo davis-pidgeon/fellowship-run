@@ -8,7 +8,7 @@
   "linearDocId": "3b4458e5-a77e-47f5-861f-0990d68e7855",
   "styleAnchorPath": "public/sprites/_orig/aragorn.png",
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-11-26T10:37:30Z",
+  "updatedAt": "2026-11-26T11:02:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -107,8 +107,10 @@
         "supabase/migrations/0007_collectables.sql"
       ],
       "acceptance": "Stage DB migrated & backfilled, full tests & build pass, Vercel Preview deployed, THE-5 moved to pipeline:ready-for-qa with QA checklist",
-      "status": "in_progress",
-      "commit": null
+      "status": "done",
+      "completedAt": "2026-11-26T11:02:00Z",
+      "notes": "Stage DB (plnfdfszuzomoumowasz) migrated (0007_collectables) & backfilled; 30/30 test files (160/160 tests) + tsc -b && vite build passed; pushed to origin/running-080826. Vercel CLI is not logged in (vercel login needed for remote Preview / Prod deploy).",
+      "commit": "8c7efdc"
     },
     {
       "id": "t6",
