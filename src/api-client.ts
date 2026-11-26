@@ -167,7 +167,7 @@ export const api = {
     fetch(`/api/fellowship?fellowshipId=${encodeURIComponent(fellowshipId)}`, { credentials: "include" }).then(json<FellowshipCardData>),
 
   setLoadout: (equippedItems: EquippedItems) =>
-    fetch("/api/loadout", {
+    fetch("/api/character?kind=loadout", {
       method: "POST", credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ equippedItems }),

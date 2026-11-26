@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getServiceClient } from "./_lib/supabase.js";
 import { readSessionUserId } from "./_lib/http.js";
+import { handleLoadout } from "./_lib/loadout.js";
 import { CHARACTERS, MARKER_COLORS } from "../shared/characters.js";
 import type { CharacterKey } from "../shared/types.js";
 import { collectableByKey, type Collectable } from "../shared/collectables.js";
@@ -26,15 +27,19 @@ export function characterSelectable(
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).end();
+  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body ?? {};
+  if (req.query?.kind === "loadout" || body?.equippedItems !== undefined) {
+    return handleLoadout(req, res);
+  }
   const userId = await readSessionUserId(req);
   if (!userId) return res.status(401).json({ error: "unauthenticated" });
 
-  const character = req.body?.character as string | undefined;
+  const character = body?.character as string | undefined;
   if (!character || !isValidCharacter(character)) {
     return res.status(400).json({ error: "invalid character" });
   }
 
-  const color = req.body?.color as string | undefined;
+  const color = body?.color as string | undefined;
   if (!color || !isValidColor(color)) {
     return res.status(400).json({ error: "invalid color" });
   }

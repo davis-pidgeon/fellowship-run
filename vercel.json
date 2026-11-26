@@ -1,4 +1,7 @@
 {
   "crons": [{ "path": "/api/cron/finalize-weeks", "schedule": "10 0 * * 1" }],
-  "rewrites": [{ "source": "/((?!api/|@|src/|node_modules/|.*\\.).*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/api/loadout", "destination": "/api/character?kind=loadout" },
+    { "source": "/((?!api/|@|src/|node_modules/|.*\\.).*)", "destination": "/index.html" }
+  ]
 }

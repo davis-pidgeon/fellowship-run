@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateLoadout } from "./loadout";
+import { validateLoadout } from "./_lib/loadout";
 import { collectableByKey, type Collectable } from "../shared/collectables";
 
 describe("validateLoadout", () => {

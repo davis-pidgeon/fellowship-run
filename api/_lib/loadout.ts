@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { getServiceClient } from "./_lib/supabase.js";
-import { readSessionUserId } from "./_lib/http.js";
-import { SLOTS, collectableByKey, isFreeCollectable, type Slot, type Collectable } from "../shared/collectables.js";
+import { getServiceClient } from "./supabase.js";
+import { readSessionUserId } from "./http.js";
+import { SLOTS, collectableByKey, isFreeCollectable, type Slot, type Collectable } from "../../shared/collectables.js";
 
 export function validateLoadout(
   loadout: Record<string, string>,
@@ -22,12 +22,13 @@ export function validateLoadout(
   return { ok: true, clean };
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export async function handleLoadout(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).end();
   const userId = await readSessionUserId(req);
   if (!userId) return res.status(401).json({ error: "unauthenticated" });
 
-  const equippedItems = req.body?.equippedItems;
+  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body ?? {};
+  const equippedItems = body?.equippedItems;
   if (!equippedItems || typeof equippedItems !== "object" || Array.isArray(equippedItems)) {
     return res.status(400).json({ error: "invalid loadout" });
   }
