@@ -8,6 +8,7 @@
   "linearDocId": "3b4458e5-a77e-47f5-861f-0990d68e7855",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
+    "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
     "goldenStandardRefs": [
       "git show main:public/sprites/aragorn.png",
       "git show main:public/sprites/gandalf.png"
