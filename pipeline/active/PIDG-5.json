@@ -6,117 +6,14 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-5.md",
   "linearDocId": "3b4458e5-a77e-47f5-861f-0990d68e7855",
-  "styleAnchorPath": "public/sprites/_orig/aragorn.png",
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-11-26T11:02:00Z",
+  "updatedAt": "2026-11-26T13:39:15Z",
   "tasks": [
     {
-      "id": "t1",
-      "title": "Generate elevated 16-bit base sprites: aragorn (anchor), frodo, sam, gandalf",
-      "files": [
-        "scripts/cutout-white-bg.py",
-        "public/sprites/_orig/aragorn.png",
-        "public/sprites/_orig/frodo.png",
-        "public/sprites/_orig/sam.png",
-        "public/sprites/_orig/gandalf.png"
-      ],
-      "acceptance": "4 clean transparent front-facing 16-bit RPG base sprites (no baked weapon/hat/cloak/shadow), visually verified and committed",
-      "status": "done",
-      "commit": "7ee3dc4"
-    },
-    {
-      "id": "t2a",
-      "title": "Generate 6 more elevated 16-bit base sprites (legolas, gimli, boromir, merry, pippin, arwen), normalize sprites, and build compose-overlays.py",
-      "files": [
-        "public/sprites/_orig/legolas.png",
-        "public/sprites/_orig/gimli.png",
-        "public/sprites/_orig/boromir.png",
-        "public/sprites/_orig/merry.png",
-        "public/sprites/_orig/pippin.png",
-        "public/sprites/_orig/arwen.png",
-        "public/sprites/*.png",
-        "scripts/compose-overlays.py"
-      ],
-      "acceptance": "10/11 hero sprites generated, cut out cleanly, race-height normalized onto 512x768, and deterministic overlay compositor script written",
-      "status": "done",
-      "commit": "committed-t2a"
-    },
-    {
-      "id": "t2b",
-      "title": "Generate final hero sprite (eowyn) matching Aragorn style anchor and re-run normalize-sprites.py",
-      "files": [
-        "public/sprites/_orig/eowyn.png",
-        "public/sprites/eowyn.png"
-      ],
-      "acceptance": "Elevated 16-bit front-facing Éowyn sprite (golden-blond hair uncovered, ivory-and-forest-green Rohan riding tunic, empty hands, pure white bg -> cutout -> normalized 512x768) matches the other 10 heroes; committed",
-      "status": "done",
-      "completedAt": "2026-11-26T04:12:00Z",
-      "commit": "d567903"
-    },
-    {
-      "id": "t3a",
-      "title": "Generate 11/14 crisp 16-bit transparent wardrobe item assets in public/collectables/items_src/",
-      "files": [
-        "public/collectables/items_src/gandalf-staff.png",
-        "public/collectables/items_src/anduril.png",
-        "public/collectables/items_src/sting.png",
-        "public/collectables/items_src/legolas-bow.png",
-        "public/collectables/items_src/gimli-axe.png",
-        "public/collectables/items_src/gandalf-hat.png",
-        "public/collectables/items_src/dwarven-helm.png",
-        "public/collectables/items_src/rohan-helm.png",
-        "public/collectables/items_src/grey-cloak.png",
-        "public/collectables/items_src/elven-cloak.png",
-        "public/collectables/items_src/gondor-mail.png"
-      ],
-      "acceptance": "11/14 launch wardrobe items generated in matching 16-bit pixel style (pure white bg -> cutout-white-bg.py), visually verified and committed",
-      "status": "done",
-      "completedAt": "2026-11-26T04:16:00Z",
-      "commit": "committed-t3a"
-    },
-    {
-      "id": "t3b",
-      "title": "Generate remaining 3 wardrobe accessory assets (one-ring, sam-backpack, horn-of-gondor)",
-      "files": [
-        "public/collectables/items_src/one-ring.png",
-        "public/collectables/items_src/sam-backpack.png",
-        "public/collectables/items_src/horn-of-gondor.png"
-      ],
-      "acceptance": "Remaining 3 launch accessory items generated in matching 16-bit pixel style (pure white bg -> cutout-white-bg.py), visually verified and committed",
-      "status": "done",
-      "completedAt": "2026-11-26T09:47:55Z",
-      "commit": "5bd06d1"
-    },
-    {
-      "id": "t4",
-      "title": "Run compose-overlays.py to generate 14 icons + all 154 hero x item overlays, visually QA composite grid, and tune offsets if needed",
-      "files": [
-        "public/collectables/icons/*.png",
-        "public/collectables/overlays/*/*.png",
-        "public/collectables/contact-sheet.html"
-      ],
-      "acceptance": "All 14 icons and 11x14=154 overlays generated cleanly, QA lineup visually inspected with zero clipping/halos, npm test + npm run build pass; committed",
-      "status": "done",
-      "completedAt": "2026-11-26T10:37:14Z",
-      "commit": "7c26626"
-    },
-    {
-      "id": "t5",
-      "title": "Apply 0007_collectables.sql migration & backfill on Stage Supabase (plnfdfszuzomoumowasz) and deploy Vercel Preview for QA",
-      "files": [
-        "supabase/migrations/0007_collectables.sql"
-      ],
-      "acceptance": "Stage DB migrated & backfilled, full tests & build pass, Vercel Preview deployed, THE-5 moved to pipeline:ready-for-qa with QA checklist",
-      "status": "done",
-      "completedAt": "2026-11-26T11:02:00Z",
-      "notes": "Stage DB (plnfdfszuzomoumowasz) migrated (0007_collectables) & backfilled; 30/30 test files (160/160 tests) + tsc -b && vite build passed; pushed to origin/running-080826. Vercel CLI is not logged in (vercel login needed for remote Preview / Prod deploy).",
-      "commit": "8c7efdc"
-    },
-    {
-      "id": "t6",
-      "title": "Prod promotion & merge to main (GATED on pipeline:ship approval from @davispidgeon81)",
+      "id": "proto1",
+      "title": "Visual style-anchor sign-off: chunky chibi 16-bit Aragorn base + 2 real AI-edited overlays (cloak + weapon + hat)",
       "files": [],
-      "acceptance": "Only after pipeline:ship: Prod DB (qdwuzvztnzxtouowjmjx) migrated & backfilled, vercel --prod deployed, running-080826 merged into main, THE-5 moved to pipeline:released",
+      "acceptance": "@davispidgeon81 explicitly approves the chunky chibi 16-bit Aragorn prototype and AI-edited overlay quality before any batch generation starts",
       "status": "waiting_approval",
       "commit": null
     }
