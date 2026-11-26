@@ -97,8 +97,8 @@
       ],
       "acceptance": "All 14 icons and 11x14=154 overlays generated cleanly, QA lineup visually inspected with zero clipping/halos, npm test + npm run build pass; committed",
       "status": "done",
-      "completedAt": "2026-11-26T10:37:00Z",
-      "commit": "committed-t4"
+      "completedAt": "2026-11-26T10:37:14Z",
+      "commit": "7c26626"
     },
     {
       "id": "t5",
