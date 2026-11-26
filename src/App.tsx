@@ -1,5 +1,8 @@
+import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useSession } from "./useSession";
+import { api } from "./api-client";
+import { OAUTH_PENDING_KEY } from "./components/StravaConnectButton";
 import Login from "./pages/Login";
 import Join from "./pages/Join";
 import CharacterSelect from "./pages/CharacterSelect";
@@ -29,6 +32,26 @@ function AdminRoute() {
 }
 
 export default function App() {
+  const [handoffToken] = useState<string | null>(() => {
+    const t = new URLSearchParams(window.location.search).get("handoff");
+    return t ? t.trim() : null;
+  });
+  const [claiming, setClaiming] = useState<boolean>(Boolean(handoffToken));
+
+  useEffect(() => {
+    if (!handoffToken) return;
+    api
+      .claimHandoff(handoffToken)
+      .catch(() => {})
+      .finally(() => {
+        try { localStorage.removeItem(OAUTH_PENDING_KEY); } catch { /* ignore */ }
+        window.history.replaceState({}, "", "/");
+        setClaiming(false);
+      });
+  }, [handoffToken]);
+
+  if (claiming) return <LoadingRing label="Completing Strava sign-in…" />;
+
   return (
     <BrowserRouter>
       <Routes>

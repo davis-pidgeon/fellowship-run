@@ -18,6 +18,29 @@ describe("stravaAuthUrl", () => {
     const url = stravaAuthUrl("fellowship-client-id");
     expect(url).toContain("client_id=fellowship-client-id");
   });
+  it("tags OAuth state when launched from standalone PWA", () => {
+    expect(stravaAuthUrl(null, undefined, true)).toContain("state=standalone");
+    expect(stravaAuthUrl(null, "inv-abc", true)).toContain("state=standalone%3Ainv-abc");
+  });
+});
+
+describe("api.claimHandoff", () => {
+  it("POSTs the handoff token to /api/me?kind=claim", async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }))
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await api.claimHandoff("tok-123");
+    expect(res).toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/me?kind=claim",
+      expect.objectContaining({
+        method: "POST",
+        credentials: "include",
+        body: JSON.stringify({ token: "tok-123" }),
+      })
+    );
+  });
 });
 
 describe("api.sync", () => {

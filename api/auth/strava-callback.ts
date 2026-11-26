@@ -5,10 +5,12 @@ import { signSession } from "../_lib/session.js";
 import { sessionCookie } from "../_lib/http.js";
 import { getServiceClient } from "../_lib/supabase.js";
 import { getEnv } from "../_lib/env.js";
+import { decodeOAuthState } from "../../shared/oauth-state.js";
+import { signHandoffToken, renderStandaloneHandoffHtml } from "../_lib/handoff.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const code = req.query.code as string | undefined;
-  const inviteToken = req.query.state as string | undefined;
+  const { standalone, inviteToken } = decodeOAuthState(req.query.state as string | undefined);
   if (!code) return res.redirect("/?error=oauth");
 
   const db = getServiceClient();
@@ -78,7 +80,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     await db.from("fellowship_members").insert({ user_id: userId, fellowship_id: fellowshipId });
   }
 
-  const session = await signSession(userId, getEnv("SESSION_SECRET"));
+  const secret = getEnv("SESSION_SECRET");
+  const session = await signSession(userId, secret);
   res.setHeader("Set-Cookie", sessionCookie(session));
+  if (standalone) {
+    const handoffToken = await signHandoffToken(userId, secret);
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).send(renderStandaloneHandoffHtml(handoffToken));
+  }
   return res.redirect("/");
 }

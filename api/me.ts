@@ -1,6 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getServiceClient } from "./_lib/supabase.js";
-import { readSessionUserId } from "./_lib/http.js";
+import { readSessionUserId, sessionCookie } from "./_lib/http.js";
+import { signSession } from "./_lib/session.js";
+import { getEnv } from "./_lib/env.js";
+import { verifyHandoffToken } from "./_lib/handoff.js";
 import { memberTotal, activitiesForFellowship, multiplierFor } from "../shared/fellowship-sync.js";
 import type { Fellowship, RunActivity } from "../shared/types.js";
 import { weekStart } from "../shared/weeks.js";
@@ -69,7 +72,26 @@ function computeStats(activities: RunActivity[], fellowship: Fellowship) {
   };
 }
 
+export async function handleClaimHandoff(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== "POST") return res.status(405).end();
+  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body ?? {});
+  const token = typeof body?.token === "string" ? body.token.trim() : "";
+  const secret = getEnv("SESSION_SECRET");
+  const claimed = await verifyHandoffToken(token, secret);
+  if (!claimed) return res.status(401).json({ error: "invalid_handoff" });
+
+  const db = getServiceClient();
+  const { data: user } = await db.from("users").select("id").eq("id", claimed.userId).maybeSingle();
+  if (!user) return res.status(401).json({ error: "invalid_handoff" });
+
+  const session = await signSession(user.id, secret);
+  res.setHeader("Set-Cookie", sessionCookie(session));
+  return res.status(200).json({ ok: true });
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.query?.kind === "claim") return handleClaimHandoff(req, res);
+
   const userId = await readSessionUserId(req);
   if (!userId) return res.status(401).json({ error: "unauthenticated" });
 

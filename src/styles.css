@@ -606,3 +606,39 @@ input, textarea, select {
 .install-guide-actions { display: flex; flex-direction: column; gap: 8px; }
 .install-guide-done { margin-top: 0; font-family: Georgia, serif; font-size: 14px; font-weight: 600; cursor: pointer; }
 .install-guide-hide { background: transparent; border: none; color: #9a8a5a; font-family: inherit; font-size: 12px; cursor: pointer; padding: 4px; }
+
+/* iPhone standalone Strava OAuth handoff card */
+.handoff-card {
+  width: min(340px, 90vw);
+  margin-top: 12px;
+  background: #1d1710;
+  border: 1.5px solid #8a6b42;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+.handoff-hint { margin: 0; font-size: 13px; color: #cdbf9a; line-height: 1.45; }
+.handoff-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: #0f0b04;
+  color: #f0e2c0;
+  border: 1px solid #6b5a2e;
+  border-radius: 6px;
+  padding: 9px 10px;
+  font-family: monospace;
+  font-size: 13px;
+}
+.handoff-error { margin: 0; font-size: 12px; color: #e57373; }
+.handoff-reset {
+  background: transparent;
+  border: none;
+  color: #9a8a5a;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px;
+}

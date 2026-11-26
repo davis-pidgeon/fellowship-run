@@ -1,4 +1,5 @@
 import type { CharacterKey, FellowshipBadge } from "../shared/types";
+import { encodeOAuthState } from "../shared/oauth-state";
 
 export interface RunStats {
   runs: number;
@@ -102,7 +103,7 @@ async function json<T>(res: Response): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export function stravaAuthUrl(clientId?: string | null, inviteToken?: string): string {
+export function stravaAuthUrl(clientId?: string | null, inviteToken?: string, standalone = false): string {
   const params = new URLSearchParams({
     client_id: clientId ?? import.meta.env.VITE_STRAVA_CLIENT_ID,
     redirect_uri: import.meta.env.VITE_STRAVA_REDIRECT_URI,
@@ -110,7 +111,8 @@ export function stravaAuthUrl(clientId?: string | null, inviteToken?: string): s
     scope: "activity:read",
     approval_prompt: "auto",
   });
-  if (inviteToken) params.set("state", inviteToken);
+  const state = encodeOAuthState(inviteToken, standalone);
+  if (state) params.set("state", state);
   return `https://www.strava.com/oauth/authorize?${params.toString()}`;
 }
 
@@ -143,6 +145,13 @@ export const api = {
   checkInvite: (token: string) =>
     fetch(`/api/invite?token=${encodeURIComponent(token)}`).then(json<{ valid: boolean; fellowshipName?: string; stravaClientId: string | null }>),
   logout: () => fetch("/api/auth/logout", { method: "POST", credentials: "include" }),
+  claimHandoff: (token: string) =>
+    fetch("/api/me?kind=claim", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    }).then(json<{ ok: true }>),
 
   adminListFellowships: () => fetch("/api/admin/fellowships", { credentials: "include" }).then(json<{ fellowships: AdminFellowship[] }>),
   adminCreateFellowship: (body: { name: string; startDate: string; allowedActivityTypes: string[]; activityMultipliers?: Record<string, number>; stravaClientId?: string; stravaClientSecret?: string }) =>

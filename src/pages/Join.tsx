@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { api, stravaAuthUrl } from "../api-client";
+import { api } from "../api-client";
 import { LoadingRing } from "../components/LoadingRing";
+import { StravaConnectButton } from "../components/StravaConnectButton";
 
 export default function Join() {
   const token = new URLSearchParams(window.location.search).get("token") ?? "";
@@ -18,7 +19,7 @@ export default function Join() {
     <div className="centered">
       <h1>Join {state.name}</h1>
       <p>Connect Strava to join the fellowship.</p>
-      <a className="sync-btn" href={stravaAuthUrl(state.stravaClientId ?? null, token)}>Join with Strava</a>
+      <StravaConnectButton label="Join with Strava" clientId={state.stravaClientId ?? null} inviteToken={token} />
     </div>
   );
 }
