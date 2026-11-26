@@ -8,7 +8,7 @@
   "linearDocId": "3b4458e5-a77e-47f5-861f-0990d68e7855",
   "styleAnchorPath": "public/sprites/_orig/aragorn.png",
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-11-26T04:16:00Z",
+  "updatedAt": "2026-11-26T10:02:45Z",
   "tasks": [
     {
       "id": "t1",
@@ -83,10 +83,9 @@
         "public/collectables/items_src/horn-of-gondor.png"
       ],
       "acceptance": "Remaining 3 launch accessory items generated in matching 16-bit pixel style (pure white bg -> cutout-white-bg.py), visually verified and committed",
-      "status": "pending",
-      "resumeAfter": "2026-11-26T09:05:00Z",
-      "resumeReason": "image-generator HTTP 429 quota resets after ~4h47m (~4:02 AM ET)",
-      "commit": null
+      "status": "done",
+      "completedAt": "2026-11-26T10:02:45Z",
+      "commit": "committed-t3b"
     },
     {
       "id": "t4",
