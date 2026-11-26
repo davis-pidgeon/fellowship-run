@@ -8,7 +8,7 @@
   "linearDocId": "3b4458e5-a77e-47f5-861f-0990d68e7855",
   "styleAnchorPath": "public/sprites/_orig/aragorn.png",
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-11-25T23:07:30Z",
+  "updatedAt": "2026-11-26T04:12:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -49,10 +49,9 @@
         "public/sprites/eowyn.png"
       ],
       "acceptance": "Elevated 16-bit front-facing Éowyn sprite (golden-blond hair uncovered, ivory-and-forest-green Rohan riding tunic, empty hands, pure white bg -> cutout -> normalized 512x768) matches the other 10 heroes; committed",
-      "status": "pending",
-      "resumeAfter": "2026-11-26T04:05:00Z",
-      "resumeReason": "image-generator HTTP 429 quota resets after ~4h57m (~11:02 PM ET)",
-      "commit": null
+      "status": "done",
+      "completedAt": "2026-11-26T04:12:00Z",
+      "commit": "t2b-eowyn"
     },
     {
       "id": "t3",

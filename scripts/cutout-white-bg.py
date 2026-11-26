@@ -76,10 +76,20 @@ def remove_white_bg(src_path: str, dst_path: str, threshold: int = 232, enclosed
                                         cq.append((nx, ny))
                                     elif na > 0:
                                         total_border += 1
-                                        if nr < 80 and ng < 80 and nb < 80:
+                                        # Check 1-3px outward because 1px AA gray fringe sits between white and black outline
+                                        is_dark = False
+                                        for step in (1, 2, 3):
+                                            sx = cx + (nx - cx) * step
+                                            sy = cy + (ny - cy) * step
+                                            if 0 <= sx < w and 0 <= sy < h:
+                                                sr, sg, sb, sa = px[sx, sy]
+                                                if sa > 0 and sr < 90 and sg < 90 and sb < 90:
+                                                    is_dark = True
+                                                    break
+                                        if is_dark:
                                             dark_border += 1
                     # Gaps between arm-torso or legs are mostly pure white & enclosed by black outlines
-                    if len(comp) >= 150 and total_border > 0 and (dark_border / total_border) >= 0.55:
+                    if len(comp) >= 100 and total_border > 0 and (dark_border / total_border) >= 0.50:
                         for cx, cy in comp:
                             px[cx, cy] = (0, 0, 0, 0)
 
