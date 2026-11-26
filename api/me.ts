@@ -4,6 +4,7 @@ import { readSessionUserId, sessionCookie } from "./_lib/http.js";
 import { signSession } from "./_lib/session.js";
 import { getEnv } from "./_lib/env.js";
 import { verifyHandoffToken } from "./_lib/handoff.js";
+import { handlePushEndpoint } from "./_lib/push.js";
 import { memberTotal, activitiesForFellowship, multiplierFor } from "../shared/fellowship-sync.js";
 import type { Fellowship, RunActivity } from "../shared/types.js";
 import { weekStart } from "../shared/weeks.js";
@@ -103,9 +104,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const db = getServiceClient();
   const { data: user } = await db
     .from("users")
-    .select("id, display_name, avatar_url, chosen_character, color, is_admin, opened_quests, notified_achievements, equipped_items")
+    .select("id, display_name, avatar_url, chosen_character, color, is_admin, opened_quests, notified_achievements, equipped_items, push_enabled")
     .eq("id", userId).maybeSingle();
   if (!user) return res.status(401).json({ error: "unauthenticated" });
+
+  if (req.query?.kind === "push") {
+    return handlePushEndpoint(req, res, user.id, Boolean(user.push_enabled), db);
+  }
 
   const { data: myUnlockRows } = await db.from("user_unlocks").select("collectable_key").eq("user_id", userId);
   const myUnlocks = (myUnlockRows ?? []).map((r: { collectable_key: string }) => r.collectable_key);
@@ -174,7 +179,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({
       user: {
         id: user.id, displayName: user.display_name, avatarUrl: user.avatar_url, chosenCharacter: user.chosen_character,
-        color: user.color, equippedItems: equippedOf(user),
+        color: user.color, equippedItems: equippedOf(user), pushEnabled: Boolean(user.push_enabled),
       },
       isAdmin: user.is_admin, fellowships: fellowshipsSummary, global: true, ghosts, rankings, unlocks: myUnlocks,
     });
@@ -241,7 +246,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     user: {
       id: user.id, displayName: user.display_name, avatarUrl: user.avatar_url,
       chosenCharacter: user.chosen_character, color: user.color, totalMiles: me?.totalMiles ?? 0,
-      equippedItems: equippedOf(user),
+      equippedItems: equippedOf(user), pushEnabled: Boolean(user.push_enabled),
     },
     isAdmin: user.is_admin,
     fellowships: fellowshipsSummary,

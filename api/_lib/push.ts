@@ -1,0 +1,327 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import webpush from "web-push";
+import type { getServiceClient } from "./supabase.js";
+
+type DbClient = ReturnType<typeof getServiceClient>;
+
+export interface PushPayload {
+  title: string;
+  body: string;
+  url?: string;
+  tag?: string;
+}
+
+export interface VapidConfig {
+  publicKey: string;
+  privateKey: string;
+  subject: string;
+}
+
+export interface PushSubscriptionInput {
+  endpoint: string;
+  keys: {
+    p256dh: string;
+    auth: string;
+  };
+}
+
+export interface WeeklyAwardPushRow {
+  week_start: string;
+  scope: "global_pooled" | "global_percapita" | "member";
+  fellowship_id: string;
+  user_id: string | null;
+  metric_value: number;
+}
+
+export interface PushMessageTarget {
+  userIds: string[];
+  payload: PushPayload;
+}
+
+export function getVapidConfig(): VapidConfig | null {
+  const publicKey = process.env.VAPID_PUBLIC_KEY?.trim();
+  const privateKey = process.env.VAPID_PRIVATE_KEY?.trim();
+  if (!publicKey || !privateKey) return null;
+  const subject = process.env.VAPID_SUBJECT?.trim() || "mailto:davispidgeon81@gmail.com";
+  return { publicKey, privateKey, subject };
+}
+
+export function validatePushSubscription(raw: unknown): PushSubscriptionInput | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  const endpoint = typeof obj.endpoint === "string" ? obj.endpoint.trim() : "";
+  const keys = obj.keys && typeof obj.keys === "object" ? (obj.keys as Record<string, unknown>) : null;
+  const p256dh = typeof keys?.p256dh === "string" ? keys.p256dh.trim() : "";
+  const auth = typeof keys?.auth === "string" ? keys.auth.trim() : "";
+  if (!endpoint || !p256dh || !auth) return null;
+  if (!/^https?:\/\//i.test(endpoint)) return null;
+  return { endpoint, keys: { p256dh, auth } };
+}
+
+/**
+ * Handles GET / POST / DELETE /api/me?kind=push for per-user Web Push preferences
+ * and browser subscription storage (consolidated into api/me.ts for Vercel's 12-function cap).
+ */
+export async function handlePushEndpoint(
+  req: VercelRequest,
+  res: VercelResponse,
+  userId: string,
+  currentPushEnabled: boolean,
+  db: DbClient
+) {
+  if (req.method === "GET") {
+    const { data: subs } = await db.from("push_subscriptions").select("id").eq("user_id", userId);
+    return res.status(200).json({
+      enabled: currentPushEnabled,
+      subscriptionCount: (subs ?? []).length,
+    });
+  }
+
+  if (req.method === "POST") {
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body ?? {});
+    const enabled = typeof body?.enabled === "boolean" ? body.enabled : true;
+
+    if (body?.subscription !== undefined) {
+      const sub = validatePushSubscription(body.subscription);
+      if (!sub) return res.status(400).json({ error: "invalid subscription" });
+      const uaHeader = req.headers?.["user-agent"];
+      const userAgent = Array.isArray(uaHeader) ? uaHeader[0] : uaHeader ?? null;
+      const { error: upsertErr } = await db.from("push_subscriptions").upsert(
+        {
+          user_id: userId,
+          endpoint: sub.endpoint,
+          p256dh: sub.keys.p256dh,
+          auth: sub.keys.auth,
+          user_agent: userAgent,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "endpoint" }
+      );
+      if (upsertErr) return res.status(500).json({ error: upsertErr.message });
+    }
+
+    const { error: userErr } = await db
+      .from("users")
+      .update({ push_enabled: enabled })
+      .eq("id", userId);
+    if (userErr) return res.status(500).json({ error: userErr.message });
+
+    const { data: subs } = await db.from("push_subscriptions").select("id").eq("user_id", userId);
+    return res.status(200).json({
+      enabled,
+      subscriptionCount: (subs ?? []).length,
+    });
+  }
+
+  if (req.method === "DELETE") {
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body ?? {});
+    const endpoint =
+      typeof body?.endpoint === "string"
+        ? body.endpoint.trim()
+        : typeof req.query?.endpoint === "string"
+          ? req.query.endpoint.trim()
+          : "";
+
+    if (endpoint) {
+      await db.from("push_subscriptions").delete().eq("user_id", userId).eq("endpoint", endpoint);
+    } else {
+      await db.from("push_subscriptions").delete().eq("user_id", userId);
+    }
+    await db.from("users").update({ push_enabled: false }).eq("id", userId);
+
+    const { data: subs } = await db.from("push_subscriptions").select("id").eq("user_id", userId);
+    return res.status(200).json({
+      enabled: false,
+      subscriptionCount: (subs ?? []).length,
+    });
+  }
+
+  return res.status(405).end();
+}
+
+export type PushSenderFn = (
+  subscription: { endpoint: string; keys: { p256dh: string; auth: string } },
+  payload: string,
+  vapid: VapidConfig
+) => Promise<unknown>;
+
+const defaultSender: PushSenderFn = async (subscription, payload, vapid) => {
+  webpush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
+  return webpush.sendNotification(subscription, payload);
+};
+
+/**
+ * Sends a Web Push notification to all active subscriptions of opted-in users in `userIds`.
+ * Automatically prunes 404/410 expired subscriptions and never throws on delivery errors.
+ */
+export async function sendPushToUsers(
+  db: DbClient,
+  userIds: string[],
+  payload: PushPayload,
+  options?: { vapid?: VapidConfig | null; sender?: PushSenderFn }
+): Promise<{ sent: number; pruned: number }> {
+  const uniqueIds = [...new Set(userIds.filter(Boolean))];
+  if (uniqueIds.length === 0) return { sent: 0, pruned: 0 };
+
+  const vapid = options?.vapid !== undefined ? options.vapid : getVapidConfig();
+  if (!vapid) return { sent: 0, pruned: 0 };
+  const sender = options?.sender ?? defaultSender;
+
+  const { data: enabledUsers } = await db
+    .from("users")
+    .select("id")
+    .in("id", uniqueIds)
+    .eq("push_enabled", true);
+  const enabledIds = (enabledUsers ?? []).map((u: { id: string }) => u.id);
+  if (enabledIds.length === 0) return { sent: 0, pruned: 0 };
+
+  const { data: subs } = await db
+    .from("push_subscriptions")
+    .select("id, endpoint, p256dh, auth")
+    .in("user_id", enabledIds);
+  const rows = (subs ?? []) as { id: string; endpoint: string; p256dh: string; auth: string }[];
+  if (rows.length === 0) return { sent: 0, pruned: 0 };
+
+  const encoded = JSON.stringify(payload);
+  let sent = 0;
+  const expiredIds: string[] = [];
+
+  await Promise.all(
+    rows.map(async (sub) => {
+      try {
+        await sender(
+          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+          encoded,
+          vapid
+        );
+        sent++;
+      } catch (err: unknown) {
+        const statusCode =
+          err && typeof err === "object" && "statusCode" in err
+            ? (err as { statusCode?: number }).statusCode
+            : undefined;
+        if (statusCode === 404 || statusCode === 410) {
+          expiredIds.push(sub.id);
+        }
+      }
+    })
+  );
+
+  if (expiredIds.length > 0) {
+    await db.from("push_subscriptions").delete().in("id", expiredIds);
+  }
+
+  return { sent, pruned: expiredIds.length };
+}
+
+/**
+ * Pure planner for run-synced and landmark-milestone Web Push notifications.
+ */
+export function planSyncPushMessages(args: {
+  syncerId: string;
+  syncerName: string;
+  newActivityCount: number;
+  fellowshipRuns: { fellowshipId: string; fellowshipName: string; addedMiles: number; memberIds: string[] }[];
+  fellowshipMilestones: { fellowshipId: string; fellowshipName: string; landmarkName: string; memberIds: string[] }[];
+  userMilestones: { fellowshipId: string; fellowshipName: string; landmarkName: string }[];
+}): PushMessageTarget[] {
+  const messages: PushMessageTarget[] = [];
+
+  if (args.newActivityCount > 0) {
+    // Deduplicate co-members across multiple shared fellowships so they get one clean alert per sync.
+    const coMemberRun = new Map<string, { fellowshipName: string; addedMiles: number }>();
+    for (const f of args.fellowshipRuns) {
+      if (f.addedMiles <= 0) continue;
+      for (const uid of f.memberIds) {
+        if (uid !== args.syncerId && !coMemberRun.has(uid)) {
+          coMemberRun.set(uid, { fellowshipName: f.fellowshipName, addedMiles: f.addedMiles });
+        }
+      }
+    }
+    // Group recipients who share the same message payload.
+    const byKey = new Map<string, { userIds: string[]; fellowshipName: string; addedMiles: number }>();
+    for (const [uid, info] of coMemberRun) {
+      const k = `${info.fellowshipName}::${info.addedMiles.toFixed(1)}`;
+      const entry = byKey.get(k) ?? { userIds: [], ...info };
+      entry.userIds.push(uid);
+      byKey.set(k, entry);
+    }
+    for (const group of byKey.values()) {
+      const runWord = args.newActivityCount === 1 ? "a run" : `${args.newActivityCount} runs`;
+      messages.push({
+        userIds: group.userIds,
+        payload: {
+          title: `${args.syncerName} logged ${runWord}!`,
+          body: `+${group.addedMiles.toFixed(1)} mi in ${group.fellowshipName}`,
+          url: "/",
+          tag: `run-sync-${args.syncerId}`,
+        },
+      });
+    }
+  }
+
+  for (const fm of args.fellowshipMilestones) {
+    messages.push({
+      userIds: fm.memberIds,
+      payload: {
+        title: `${fm.fellowshipName} reached ${fm.landmarkName}!`,
+        body: "Open Fellowship Run to claim your new milestone postcard.",
+        url: "/",
+        tag: `milestone-f-${fm.fellowshipId}-${fm.landmarkName}`,
+      },
+    });
+  }
+
+  for (const um of args.userMilestones) {
+    messages.push({
+      userIds: [args.syncerId],
+      payload: {
+        title: `You reached ${um.landmarkName}!`,
+        body: `Personal journey milestone in ${um.fellowshipName}.`,
+        url: "/",
+        tag: `milestone-u-${um.fellowshipId}-${um.landmarkName}`,
+      },
+    });
+  }
+
+  return messages;
+}
+
+/**
+ * Pure planner for weekly award Web Push notifications emitted by /api/cron/finalize-weeks.
+ */
+export function planWeeklyAwardPushes(
+  rows: WeeklyAwardPushRow[],
+  fellowshipNames: Map<string, string>,
+  membersByFellowship: Map<string, string[]>
+): PushMessageTarget[] {
+  const messages: PushMessageTarget[] = [];
+  for (const r of rows) {
+    const fName = fellowshipNames.get(r.fellowship_id) ?? "Your Fellowship";
+    if (r.scope === "member" && r.user_id) {
+      messages.push({
+        userIds: [r.user_id],
+        payload: {
+          title: "Member of the Week!",
+          body: `You led ${fName} with ${r.metric_value.toFixed(1)} mi (week of ${r.week_start}).`,
+          url: "/",
+          tag: `weekly-member-${r.week_start}-${r.fellowship_id}`,
+        },
+      });
+    } else if (r.scope === "global_pooled" || r.scope === "global_percapita") {
+      const members = membersByFellowship.get(r.fellowship_id) ?? [];
+      if (members.length === 0) continue;
+      const category = r.scope === "global_pooled" ? "Most Pooled Miles" : "Most Miles Per Runner";
+      messages.push({
+        userIds: members,
+        payload: {
+          title: `${fName} won Weekly Fellowship Gold!`,
+          body: `${category} for the week of ${r.week_start} (${r.metric_value.toFixed(1)} mi).`,
+          url: "/",
+          tag: `weekly-${r.scope}-${r.week_start}-${r.fellowship_id}`,
+        },
+      });
+    }
+  }
+  return messages;
+}

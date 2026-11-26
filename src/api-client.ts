@@ -32,7 +32,7 @@ export interface FellowshipSummary {
   name: string;
 }
 export interface MeResponse {
-  user: { id: string; displayName: string; avatarUrl: string | null; chosenCharacter: CharacterKey | null; color: string | null; totalMiles: number; equippedItems: EquippedItems };
+  user: { id: string; displayName: string; avatarUrl: string | null; chosenCharacter: CharacterKey | null; color: string | null; totalMiles: number; equippedItems: EquippedItems; pushEnabled?: boolean };
   isAdmin: boolean;
   fellowships: FellowshipSummary[];
   fellowship: FellowshipSummary;

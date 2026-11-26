@@ -4,6 +4,7 @@ import { getEnv } from "../_lib/env.js";
 import { weekStart, weekStartsBetween, isCompletedWeek } from "../../shared/weeks.js";
 import { computeWeekWinners, type FellowshipInput } from "../../shared/weekly.js";
 import type { Fellowship, RunActivity } from "../../shared/types.js";
+import { planWeeklyAwardPushes, sendPushToUsers } from "../_lib/push.js";
 
 export interface AwardRow {
   week_start: string;
@@ -38,7 +39,12 @@ export function planFinalization(args: {
 }
 
 // Load every fellowship + its members' activities into FellowshipInput[].
-async function loadInputs(db: ReturnType<typeof getServiceClient>): Promise<{ inputs: FellowshipInput[]; earliest: string | null }> {
+async function loadInputs(db: ReturnType<typeof getServiceClient>): Promise<{
+  inputs: FellowshipInput[];
+  earliest: string | null;
+  fellowshipNames: Map<string, string>;
+  membersByFellowship: Map<string, string[]>;
+}> {
   const { data: fships } = await db.from("fellowship").select("id, name, start_date, allowed_activity_types, activity_multipliers");
   const { data: memberships } = await db.from("fellowship_members").select("user_id, fellowship_id");
   const { data: acts } = await db.from("activities").select("user_id, distance_miles, run_date, sport_type");
@@ -57,12 +63,14 @@ async function loadInputs(db: ReturnType<typeof getServiceClient>): Promise<{ in
     list.push(m.user_id);
     membersByF.set(m.fellowship_id, list);
   }
+  const fellowshipNames = new Map<string, string>();
   const inputs: FellowshipInput[] = (fships ?? []).map((f) => {
+    fellowshipNames.set(f.id, f.name);
     const fellowship: Fellowship = { id: f.id, name: f.name, startDate: f.start_date, allowedActivityTypes: f.allowed_activity_types, activityMultipliers: (f.activity_multipliers as Record<string, number>) ?? {} };
     const members = (membersByF.get(f.id) ?? []).map((uid) => ({ userId: uid, activities: actsByUser.get(uid) ?? [] }));
     return { fellowship, members };
   });
-  return { inputs, earliest };
+  return { inputs, earliest, fellowshipNames, membersByFellowship: membersByF };
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -71,7 +79,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: "unauthorized" });
 
   const db = getServiceClient();
-  const { inputs, earliest } = await loadInputs(db);
+  const { inputs, earliest, fellowshipNames, membersByFellowship } = await loadInputs(db);
   const { data: recorded } = await db.from("weekly_awards").select("week_start");
   const recordedWeeks = new Set((recorded ?? []).map((r: { week_start: string }) => r.week_start));
 
@@ -81,6 +89,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // 23505 = unique_violation: a concurrent run already recorded these weeks; safe to ignore
     // (the partial unique indexes are the backstop). Any other error should surface.
     if (error && error.code !== "23505") return res.status(500).json({ error: error.message });
+    if (!error) {
+      const pushTargets = planWeeklyAwardPushes(rows, fellowshipNames, membersByFellowship);
+      if (pushTargets.length > 0) {
+        await Promise.allSettled(pushTargets.map((t) => sendPushToUsers(db, t.userIds, t.payload)));
+      }
+    }
   }
   return res.status(200).json({ finalized: rows.length });
 }

@@ -12,6 +12,7 @@ import { ROUTE } from "../shared/route.js";
 import type { Fellowship, RunActivity } from "../shared/types.js";
 import { buildSnapshot, computeNewUnlocks, arcsCompleted } from "../shared/unlocks.js";
 import { countGroupRuns, type TimedActivity } from "../shared/group-run.js";
+import { planSyncPushMessages, sendPushToUsers } from "./_lib/push.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).end();
@@ -24,7 +25,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const { data: user } = await db
     .from("users")
-    .select("id, strava_access_token, strava_refresh_token, token_expires_at, strava_client_id, strava_client_secret")
+    .select("id, display_name, strava_access_token, strava_refresh_token, token_expires_at, strava_client_id, strava_client_secret")
     .eq("id", userId).single();
   if (!user) return res.status(401).json({ error: "unauthenticated" });
 
@@ -117,6 +118,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const perFellowship = computeFellowshipTotals(fellowships, activitiesBefore, activitiesAfter, ROUTE);
 
   const newBadges: { fellowshipId: string; fellowshipName: string; milestone: (typeof perFellowship)[number]["crossed"][number] }[] = [];
+  const fellowshipRunsForPush: { fellowshipId: string; fellowshipName: string; addedMiles: number; memberIds: string[] }[] = [];
+  const fellowshipMilestonesForPush: { fellowshipId: string; fellowshipName: string; landmarkName: string; memberIds: string[] }[] = [];
+  const userMilestonesForPush: { fellowshipId: string; fellowshipName: string; landmarkName: string }[] = [];
   let responseTotalMiles = 0;
   let responseFellowshipMiles = 0;
 
@@ -130,6 +134,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         { onConflict: "scope,user_id,fellowship_id,landmark_id", ignoreDuplicates: true }
       );
       newBadges.push({ fellowshipId: fellowship.id, fellowshipName: fellowship.name, milestone: m });
+      userMilestonesForPush.push({ fellowshipId: fellowship.id, fellowshipName: fellowship.name, landmarkName: m.name });
     }
 
     // Fellowship-wide pooled total and crossings.
@@ -149,6 +154,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const addedPooled = memberTotal(newActivities, fellowship);
     const pooledBefore = pooledAfter - addedPooled;
     if (fellowship.id === viewFellowshipId) responseFellowshipMiles = pooledAfter;
+    fellowshipRunsForPush.push({ fellowshipId: fellowship.id, fellowshipName: fellowship.name, addedMiles: addedPooled, memberIds });
 
     for (const m of crossedLandmarks(pooledBefore, pooledAfter, ROUTE)) {
       const { data: existingAward } = await db
@@ -157,6 +163,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!existingAward) {
         await db.from("milestone_awards").insert({ scope: "fellowship", user_id: null, fellowship_id: fellowship.id, landmark_id: m.landmarkId });
         newBadges.push({ fellowshipId: fellowship.id, fellowshipName: fellowship.name, milestone: m });
+        fellowshipMilestonesForPush.push({
+          fellowshipId: fellowship.id,
+          fellowshipName: fellowship.name,
+          landmarkName: m.name,
+          memberIds,
+        });
       }
     }
   }
@@ -206,6 +218,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       newlyUnlocked.map((key) => ({ user_id: userId, collectable_key: key })),
       { onConflict: "user_id,collectable_key", ignoreDuplicates: true }
     );
+  }
+
+  const pushTargets = planSyncPushMessages({
+    syncerId: userId,
+    syncerName: user.display_name ?? "A Fellowship member",
+    newActivityCount: newActivities.length,
+    fellowshipRuns: fellowshipRunsForPush,
+    fellowshipMilestones: fellowshipMilestonesForPush,
+    userMilestones: userMilestonesForPush,
+  });
+  if (pushTargets.length > 0) {
+    await Promise.allSettled(pushTargets.map((t) => sendPushToUsers(db, t.userIds, t.payload)));
   }
 
   return res.status(200).json({
