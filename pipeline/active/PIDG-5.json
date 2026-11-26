@@ -95,9 +95,11 @@
       "id": "gs4",
       "title": "Generate real AI image-edited default-loadout overlays for all 11 heroes via extract-overlay-diff.py",
       "files": [
-        "public/collectables/overlays/*/*.png"
+        "public/collectables/overlays/*/*.png",
+        "docs/wearables-qa.md",
+        "docs/qa-previews/*/*.png"
       ],
-      "acceptance": "Every hero's signature default loadout items generated via real AI image-edit on that hero's bare base + extracted with scripts/extract-overlay-diff.py, visually verified, showcase uploaded to PIDG-5, committed",
+      "acceptance": "Every hero's signature default loadout items generated via real AI image-edit on that hero's bare base + extracted with scripts/extract-overlay-diff.py, visually verified, python3 scripts/make-qa-md.py run, showcase uploaded to PIDG-5, committed",
       "status": "pending",
       "commit": null
     },
@@ -105,9 +107,11 @@
       "id": "gs5",
       "title": "Generate remaining universal AI image-edited overlays in checkpointed hero batches (respecting 429 quota cooldowns via resumeAfter)",
       "files": [
-        "public/collectables/overlays/*/*.png"
+        "public/collectables/overlays/*/*.png",
+        "docs/wearables-qa.md",
+        "docs/qa-previews/*/*.png"
       ],
-      "acceptance": "All remaining hero x item overlays generated via real AI image-edit + extract-overlay-diff.py, visually verified, full QA sheet uploaded to PIDG-5, committed",
+      "acceptance": "All remaining hero x item overlays generated via real AI image-edit + extract-overlay-diff.py, visually verified, python3 scripts/make-qa-md.py run, full QA sheet uploaded to PIDG-5, committed",
       "status": "pending",
       "commit": null
     },

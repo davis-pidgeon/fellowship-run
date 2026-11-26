@@ -54,7 +54,7 @@ After generating each AI-edited image:
 1. Cut out white background: `python3 scripts/cutout-white-bg.py <edited.jpg> /tmp/edit_<hero>_<item>.png`
 2. Extract pixel-locked transparent 512×768 overlay diff:
    `python3 scripts/extract-overlay-diff.py public/sprites/_orig/<hero>.png /tmp/edit_<hero>_<item>.png <race> public/collectables/overlays/<hero>/<slot>__<item>.png`
-3. Visually verify on a composite preview sheet (base + overlay) and upload batch QA sheets directly into a Linear comment on `PIDG-5` via `prepare_file_upload` + `upload_linear_image.py`!
+3. Visually verify on a composite preview sheet (base + overlay), run `python3 scripts/make-qa-md.py` to refresh `docs/wearables-qa.md` + `docs/qa-previews/`, and upload batch QA sheets directly into a Linear comment on `PIDG-5` via `prepare_file_upload` + `upload_linear_image.py`!
 
 ---
 

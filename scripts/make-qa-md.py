@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Generate docs/wearables-qa.md and composite PNG previews for PIDG-5 QA.
+
+For every Fellowship hero (11) and every wearable item (14):
+- Composites `public/sprites/{hero}.png` + `public/collectables/overlays/{hero}/{slot}__{item}.png`
+  on a subtle dark-parchment checkerboard card into `docs/qa-previews/{hero}/{slot}__{item}.png`
+  whenever the overlay exists.
+- Composites each hero's signature default loadout into
+  `docs/qa-previews/{hero}/default-loadout.png` when all default overlays exist.
+- Renders a combined per-hero QA strip `docs/qa-previews/{hero}/strip.png` when overlays exist.
+- Writes `docs/wearables-qa.md` with every character's bare base, default loadout,
+  and full 14-item matrix (showing live composite previews where ready and clear
+  pending status for items waiting on gs3/gs4/gs5).
+
+Safe to run at any time — read-only with respect to sprites/overlays.
+Run: python3 scripts/make-qa-md.py
+"""
+from __future__ import annotations
+
+import pathlib
+from PIL import Image, ImageDraw
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SPRITES_DIR = ROOT / "public" / "sprites"
+ICONS_DIR = ROOT / "public" / "collectables" / "icons"
+OVERLAYS_DIR = ROOT / "public" / "collectables" / "overlays"
+PREVIEWS_DIR = ROOT / "docs" / "qa-previews"
+OUT_MD = ROOT / "docs" / "wearables-qa.md"
+
+# Mirrors shared/characters.ts
+CHARACTERS = [
+    ("frodo", "Frodo (Hobbit)", "hobbit"),
+    ("sam", "Sam (Hobbit)", "hobbit"),
+    ("aragorn", "Aragorn (Ranger)", "man"),
+    ("legolas", "Legolas (Elf)", "elf"),
+    ("gimli", "Gimli (Dwarf)", "dwarf"),
+    ("gandalf", "Gandalf (Wizard)", "wizard"),
+    ("boromir", "Boromir (Warrior)", "man"),
+    ("merry", "Merry (Hobbit)", "hobbit"),
+    ("pippin", "Pippin (Hobbit)", "hobbit"),
+    ("arwen", "Arwen (Elf)", "elf"),
+    ("eowyn", "Éowyn (Shieldmaiden)", "man"),
+]
+
+# Mirrors shared/collectables.ts DEFAULT_LOADOUTS
+DEFAULT_LOADOUTS: dict[str, dict[str, str]] = {
+    "frodo": {"weapon": "sting", "body": "elven-cloak", "accessory": "one-ring"},
+    "sam": {"body": "elven-cloak", "accessory": "sam-backpack"},
+    "aragorn": {"weapon": "anduril", "body": "gondor-mail"},
+    "legolas": {"weapon": "legolas-bow", "body": "elven-cloak"},
+    "gimli": {"weapon": "gimli-axe", "head": "dwarven-helm"},
+    "gandalf": {"weapon": "gandalf-staff", "head": "gandalf-hat", "body": "grey-cloak"},
+    "boromir": {"body": "gondor-mail", "accessory": "horn-of-gondor"},
+    "merry": {"body": "elven-cloak"},
+    "pippin": {"body": "elven-cloak"},
+    "arwen": {"body": "elven-cloak"},
+    "eowyn": {"head": "rohan-helm"},
+}
+
+# Mirrors shared/collectables.ts ITEM_COLLECTABLES (z-order: body, head, weapon, accessory)
+ITEMS = [
+    ("gandalf-staff", "Gandalf's Staff", "weapon"),
+    ("anduril", "Andúril", "weapon"),
+    ("sting", "Sting", "weapon"),
+    ("legolas-bow", "Elven Bow", "weapon"),
+    ("gimli-axe", "Dwarven Axe", "weapon"),
+    ("gandalf-hat", "Grey Wizard Hat", "head"),
+    ("dwarven-helm", "Dwarven Helm", "head"),
+    ("rohan-helm", "Rohan Helm", "head"),
+    ("grey-cloak", "Grey Wizard Cloak", "body"),
+    ("elven-cloak", "Lórien Elven Cloak", "body"),
+    ("gondor-mail", "Gondor Mail", "body"),
+    ("one-ring", "The One Ring", "accessory"),
+    ("sam-backpack", "Sam's Pack", "accessory"),
+    ("horn-of-gondor", "Horn of Gondor", "accessory"),
+]
+
+Z_ORDER = ["body", "head", "weapon", "accessory"]
+PREVIEW_SIZE = (192, 288)
+
+
+def make_checkerboard(width: int, height: int, cell: int = 12) -> Image.Image:
+    bg = Image.new("RGBA", (width, height), (42, 36, 28, 255))
+    draw = ImageDraw.Draw(bg)
+    for y in range(0, height, cell):
+        for x in range(0, width, cell):
+            if ((x // cell) + (y // cell)) % 2 == 0:
+                draw.rectangle([x, y, x + cell - 1, y + cell - 1], fill=(56, 48, 38, 255))
+    return bg
+
+
+def composite_layers(base_path: pathlib.Path, overlay_paths: list[pathlib.Path]) -> Image.Image:
+    base = Image.open(base_path).convert("RGBA")
+    canvas = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    canvas.alpha_composite(base)
+    for ov_path in overlay_paths:
+        ov = Image.open(ov_path).convert("RGBA")
+        if ov.size != base.size:
+            ov = ov.resize(base.size, Image.NEAREST)
+        canvas.alpha_composite(ov)
+    thumb = canvas.resize(PREVIEW_SIZE, Image.NEAREST)
+    framed = make_checkerboard(*PREVIEW_SIZE)
+    framed.alpha_composite(thumb)
+    return framed
+
+
+def render_hero_strip(cards: list[tuple[str, Image.Image]]) -> Image.Image:
+    pad = 10
+    label_h = 24
+    cols = min(len(cards), 8)
+    rows = (len(cards) + cols - 1) // cols
+    cell_w, cell_h = PREVIEW_SIZE[0], PREVIEW_SIZE[1] + label_h
+    sheet = Image.new("RGBA", (pad + cols * (cell_w + pad), pad + rows * (cell_h + pad)), (27, 22, 16, 255))
+    draw = ImageDraw.Draw(sheet)
+    for idx, (label, img) in enumerate(cards):
+        r, c = divmod(idx, cols)
+        x = pad + c * (cell_w + pad)
+        y = pad + r * (cell_h + pad)
+        sheet.alpha_composite(img, (x, y))
+        draw.text((x + 4, y + PREVIEW_SIZE[1] + 5), label[:26], fill=(232, 220, 192, 255))
+    return sheet
+
+
+def main() -> None:
+    PREVIEWS_DIR.mkdir(parents=True, exist_ok=True)
+
+    icon_count = sum(1 for key, _, _ in ITEMS if (ICONS_DIR / f"{key}.png").exists())
+    base_count = sum(1 for key, _, _ in CHARACTERS if (SPRITES_DIR / f"{key}.png").exists())
+
+    total_combos = len(CHARACTERS) * len(ITEMS)
+    ready_overlays = 0
+
+    hero_sections: list[str] = []
+    toc_rows: list[str] = []
+
+    for hero_key, hero_name, race in CHARACTERS:
+        base_path = SPRITES_DIR / f"{hero_key}.png"
+        hero_prev_dir = PREVIEWS_DIR / hero_key
+        defaults = DEFAULT_LOADOUTS.get(hero_key, {})
+        default_labels = ", ".join(f"`{slot}: {item}`" for slot, item in defaults.items()) or "_None_"
+
+        hero_ready = 0
+        strip_cards: list[tuple[str, Image.Image]] = []
+        if base_path.exists():
+            strip_cards.append(("bare-base", composite_layers(base_path, [])))
+
+        # Default loadout composite if all default overlays exist
+        default_ov_paths: list[pathlib.Path] = []
+        for slot in Z_ORDER:
+            item_key = defaults.get(slot)
+            if item_key:
+                ov_path = OVERLAYS_DIR / hero_key / f"{slot}__{item_key}.png"
+                if ov_path.exists():
+                    default_ov_paths.append(ov_path)
+
+        default_preview_md = "⏳ Pending `gs4` (waiting on image-gen quota reset)"
+        if defaults and len(default_ov_paths) == len(defaults) and base_path.exists():
+            hero_prev_dir.mkdir(parents=True, exist_ok=True)
+            def_img = composite_layers(base_path, default_ov_paths)
+            def_out = hero_prev_dir / "default-loadout.png"
+            def_img.save(def_out, "PNG")
+            strip_cards.append(("default-loadout", def_img))
+            default_preview_md = f"![{hero_key} default loadout](qa-previews/{hero_key}/default-loadout.png)"
+
+        item_rows: list[str] = []
+        for item_key, item_name, slot in ITEMS:
+            icon_path = ICONS_DIR / f"{item_key}.png"
+            icon_cell = (
+                f"![{item_key}](../public/collectables/icons/{item_key}.png)"
+                if icon_path.exists()
+                else f"⏳ Pending (`gs3`)"
+            )
+            is_default = defaults.get(slot) == item_key
+            role_cell = "⭐ **Default**" if is_default else "Universal"
+
+            ov_path = OVERLAYS_DIR / hero_key / f"{slot}__{item_key}.png"
+            if ov_path.exists() and base_path.exists():
+                hero_prev_dir.mkdir(parents=True, exist_ok=True)
+                prev_img = composite_layers(base_path, [ov_path])
+                prev_out = hero_prev_dir / f"{slot}__{item_key}.png"
+                prev_img.save(prev_out, "PNG")
+                strip_cards.append((item_key, prev_img))
+                preview_cell = f"![{hero_key} + {item_key}](qa-previews/{hero_key}/{slot}__{item_key}.png)"
+                status_cell = "✅ Ready"
+                ready_overlays += 1
+                hero_ready += 1
+            else:
+                stage = "`gs4`" if is_default else "`gs5`"
+                preview_cell = f"_Overlay not generated yet ({stage})_"
+                status_cell = f"⏳ Pending {stage}"
+
+            item_rows.append(
+                f"| `{slot}` | **{item_name}** (`{item_key}`) | {role_cell} | {icon_cell} | {preview_cell} | {status_cell} |"
+            )
+
+        strip_md = ""
+        if len(strip_cards) > 1:
+            hero_prev_dir.mkdir(parents=True, exist_ok=True)
+            strip_out = hero_prev_dir / "strip.png"
+            render_hero_strip(strip_cards).save(strip_out, "PNG")
+            strip_md = f"\n**Full Hero QA Strip:**\n\n![{hero_name} QA Strip](qa-previews/{hero_key}/strip.png)\n"
+
+        anchor = hero_key
+        toc_rows.append(
+            f"| [{hero_name}](#{anchor}) | `{race}` | {default_labels} | {hero_ready}/{len(ITEMS)} |"
+        )
+
+        base_img_md = (
+            f"![{hero_name} bare base](../public/sprites/{hero_key}.png)"
+            if base_path.exists()
+            else "_Missing base sprite_"
+        )
+
+        hero_sections.append(
+            f"""<a id="{anchor}"></a>
+## {hero_name}
+
+- **Race:** `{race}`
+- **Default Loadout:** {default_labels}
+- **Overlays Ready:** `{hero_ready}/{len(ITEMS)}`
+
+| Bare Base Sprite | Signature Default Loadout |
+| :---: | :---: |
+| {base_img_md} | {default_preview_md} |
+{strip_md}
+| Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+{chr(10).join(item_rows)}
+"""
+        )
+
+    md = f"""# PIDG-5 Wearables Quality Check — Characters × Items Matrix
+
+> Auto-generated by `scripts/make-qa-md.py`. Re-run `python3 scripts/make-qa-md.py` after each overlay batch (`gs4` / `gs5`) to refresh composite previews.
+
+## Current Asset Progress
+- **Golden-Standard Bare Hero Bases (`gs1` + `gs2`):** `{base_count}/{len(CHARACTERS)}` complete
+- **Armory Icons (`gs3`):** `{icon_count}/{len(ITEMS)}` complete *(8 remaining icons paused on image-gen 429 quota cooldown until ~`2026-12-02T23:05:00Z`)*
+- **Wearable Hero × Item Overlays (`gs4` + `gs5`):** `{ready_overlays}/{total_combos}` complete
+
+## Hero Summary
+| Character | Race | Signature Default Loadout | Overlays Ready |
+| :--- | :--- | :--- | :---: |
+{chr(10).join(toc_rows)}
+
+---
+
+{chr(10).join(hero_sections)}"""
+
+    OUT_MD.parent.mkdir(parents=True, exist_ok=True)
+    OUT_MD.write_text(md, encoding="utf-8")
+    print(f"Wrote {OUT_MD} ({base_count}/{len(CHARACTERS)} bases, {icon_count}/{len(ITEMS)} icons, {ready_overlays}/{total_combos} overlays)")
+
+
+if __name__ == "__main__":
+    main()
