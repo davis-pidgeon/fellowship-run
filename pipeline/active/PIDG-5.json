@@ -6,14 +6,102 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-5.md",
   "linearDocId": "3b4458e5-a77e-47f5-861f-0990d68e7855",
+  "styleAnchor": {
+    "bareBase": "public/sprites/_orig/aragorn.png",
+    "goldenStandardRefs": [
+      "git show main:public/sprites/aragorn.png",
+      "git show main:public/sprites/gandalf.png"
+    ],
+    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes (no white cartoon sclera, no eyebrow/nose/mouth clutter), snug grounded shoulders, moody muted Tolkien earth tones with rich pixel-by-pixel dithering, NO cloak/weapon/hat/shadow on bare bases, pure solid white bg -> cutout-white-bg.py -> normalize-sprites.py. ALL overlays MUST be real AI image-edits of that hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping!)."
+  },
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-11-26T13:39:15Z",
+  "updatedAt": "2026-11-26T14:23:00Z",
   "tasks": [
     {
-      "id": "proto1",
-      "title": "Visual style-anchor sign-off: chunky chibi 16-bit Aragorn base + 2 real AI-edited overlays (cloak + weapon + hat)",
+      "id": "gs0",
+      "title": "Visual Sign-Off: Golden-Standard Octopath/FF6 Aragorn bare base + 3 AI-edited gear iterations approved by @davispidgeon81",
+      "files": [
+        "public/sprites/_orig/aragorn.png",
+        "public/sprites/aragorn.png",
+        "scripts/extract-overlay-diff.py"
+      ],
+      "acceptance": "Approved Golden-Standard Aragorn base saved & normalized, pixel-diff extractor script ready, @davispidgeon81 signed off on PIDG-5",
+      "status": "done",
+      "commit": "handoff-gs0"
+    },
+    {
+      "id": "gs1",
+      "title": "Generate 5 Golden-Standard bare hero bases (frodo, sam, gandalf, gimli, legolas) matching Aragorn anchor & normalize",
+      "files": [
+        "public/sprites/_orig/frodo.png",
+        "public/sprites/_orig/sam.png",
+        "public/sprites/_orig/gandalf.png",
+        "public/sprites/_orig/gimli.png",
+        "public/sprites/_orig/legolas.png",
+        "public/sprites/*.png"
+      ],
+      "acceptance": "5 bare Golden-Standard Octopath/FF6 hero bases (no cloak/hat/weapon/shadow) cut out, normalized via normalize-sprites.py, visually verified, committed",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "gs2",
+      "title": "Generate remaining 5 Golden-Standard bare hero bases (boromir, merry, pippin, arwen, eowyn) & normalize all 11",
+      "files": [
+        "public/sprites/_orig/boromir.png",
+        "public/sprites/_orig/merry.png",
+        "public/sprites/_orig/pippin.png",
+        "public/sprites/_orig/arwen.png",
+        "public/sprites/_orig/eowyn.png",
+        "public/sprites/*.png"
+      ],
+      "acceptance": "All 11 Golden-Standard bare hero bases normalized on 512x768, lineup preview uploaded to PIDG-5, committed",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "gs3",
+      "title": "Generate 14 Golden-Standard Armory item icons (public/collectables/icons/*.png)",
+      "files": [
+        "public/collectables/icons/*.png"
+      ],
+      "acceptance": "14 crisp Octopath/FF6 16-bit transparent Armory icons matching the golden standard; committed",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "gs4",
+      "title": "Generate real AI image-edited default-loadout overlays for all 11 heroes via extract-overlay-diff.py",
+      "files": [
+        "public/collectables/overlays/*/*.png"
+      ],
+      "acceptance": "Every hero's signature default loadout items generated via real AI image-edit on that hero's bare base + extracted with scripts/extract-overlay-diff.py, visually verified, showcase uploaded to PIDG-5, committed",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "gs5",
+      "title": "Generate remaining universal AI image-edited overlays in checkpointed hero batches (respecting 429 quota cooldowns via resumeAfter)",
+      "files": [
+        "public/collectables/overlays/*/*.png"
+      ],
+      "acceptance": "All remaining hero x item overlays generated via real AI image-edit + extract-overlay-diff.py, visually verified, full QA sheet uploaded to PIDG-5, committed",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "gs6",
+      "title": "Full verification (npm test + npm run build), Stage push & upload final QA sheet to PIDG-5 -> pipeline:ready-for-qa",
       "files": [],
-      "acceptance": "@davispidgeon81 explicitly approves the chunky chibi 16-bit Aragorn prototype and AI-edited overlay quality before any batch generation starts",
+      "acceptance": "All tests & build green, pushed to origin/running-080826, final QA gallery uploaded to PIDG-5, moved to pipeline:ready-for-qa",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "gs7",
+      "title": "Prod promotion & merge to main (GATED on pipeline:ship approval from @davispidgeon81)",
+      "files": [],
+      "acceptance": "Only after pipeline:ship: Prod DB migrated & backfilled, deployed to Prod, running-080826 merged to main, PIDG-5 moved to pipeline:released",
       "status": "waiting_approval",
       "commit": null
     }
