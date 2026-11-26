@@ -8,7 +8,7 @@
   "linearDocId": "3b4458e5-a77e-47f5-861f-0990d68e7855",
   "styleAnchorPath": "public/sprites/_orig/aragorn.png",
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-11-26T04:12:00Z",
+  "updatedAt": "2026-11-26T04:16:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -51,11 +51,11 @@
       "acceptance": "Elevated 16-bit front-facing Éowyn sprite (golden-blond hair uncovered, ivory-and-forest-green Rohan riding tunic, empty hands, pure white bg -> cutout -> normalized 512x768) matches the other 10 heroes; committed",
       "status": "done",
       "completedAt": "2026-11-26T04:12:00Z",
-      "commit": "t2b-eowyn"
+      "commit": "d567903"
     },
     {
-      "id": "t3",
-      "title": "Generate 14 crisp 16-bit transparent wardrobe item assets in public/collectables/items_src/",
+      "id": "t3a",
+      "title": "Generate 11/14 crisp 16-bit transparent wardrobe item assets in public/collectables/items_src/",
       "files": [
         "public/collectables/items_src/gandalf-staff.png",
         "public/collectables/items_src/anduril.png",
@@ -67,14 +67,25 @@
         "public/collectables/items_src/rohan-helm.png",
         "public/collectables/items_src/grey-cloak.png",
         "public/collectables/items_src/elven-cloak.png",
-        "public/collectables/items_src/gondor-mail.png",
+        "public/collectables/items_src/gondor-mail.png"
+      ],
+      "acceptance": "11/14 launch wardrobe items generated in matching 16-bit pixel style (pure white bg -> cutout-white-bg.py), visually verified and committed",
+      "status": "done",
+      "completedAt": "2026-11-26T04:16:00Z",
+      "commit": "committed-t3a"
+    },
+    {
+      "id": "t3b",
+      "title": "Generate remaining 3 wardrobe accessory assets (one-ring, sam-backpack, horn-of-gondor)",
+      "files": [
         "public/collectables/items_src/one-ring.png",
         "public/collectables/items_src/sam-backpack.png",
         "public/collectables/items_src/horn-of-gondor.png"
       ],
-      "acceptance": "All 14 launch wardrobe items generated in matching 16-bit pixel style (pure white bg -> cutout-white-bg.py), visually verified and committed",
+      "acceptance": "Remaining 3 launch accessory items generated in matching 16-bit pixel style (pure white bg -> cutout-white-bg.py), visually verified and committed",
       "status": "pending",
-      "resumeAfter": "2026-11-26T04:05:00Z",
+      "resumeAfter": "2026-11-26T09:05:00Z",
+      "resumeReason": "image-generator HTTP 429 quota resets after ~4h47m (~4:02 AM ET)",
       "commit": null
     },
     {
