@@ -2,7 +2,8 @@
 .leaflet-image-layer { image-rendering: pixelated; }
 .runner-sprite { image-rendering: pixelated; filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 2px 2px rgba(0,0,0,0.55)); }
 .fellowship-ring { image-rendering: pixelated; filter: drop-shadow(0 0 3px rgba(0,0,0,0.65)) drop-shadow(0 0 5px rgba(255,200,60,0.5)); }
-.stats-panel { position: absolute; top: 12px; right: 12px; width: 264px;
+.stats-panel { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); width: 264px;
+  max-width: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   background: rgba(30,22,14,0.88); color: #f0e2c0; border: 2px solid #8a6b42;
   border-radius: 8px; padding: 12px; font-family: Georgia, serif; z-index: 1000; }
 .headline { display: flex; justify-content: space-between; }
@@ -25,16 +26,19 @@
 .sync-btn { width: 100%; margin-top: 10px; background: #c0392b; color: #fff;
   border: none; border-radius: 6px; padding: 8px; }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6);
-  display: flex; align-items: center; justify-content: center; z-index: 2000; }
+  display: flex; align-items: center; justify-content: center; z-index: 2000;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+  overscroll-behavior: contain; }
 .pixel-frame { image-rendering: pixelated; background: #efe0bd; padding: 20px;
   border: 4px solid #6b4a2b; max-width: 480px; text-align: center; }
 
 /* Login / Join / Character-select pages */
-body { margin: 0; }
-.centered { min-height: 100vh; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 6px;
+html, body { margin: 0; background: #14100a; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+.centered { min-height: 100dvh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
   background: #14100a; color: #f0e2c0; font-family: Georgia, serif;
-  padding: 24px; text-align: center; }
+  padding: calc(24px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
+  text-align: center; }
 .centered h1 { color: #e8c96a; margin: 0 0 8px; }
 .subtitle { opacity: 0.8; margin: 14px 0 6px; letter-spacing: 0.5px; }
 .centered a.sync-btn { display: inline-block; width: auto; padding: 10px 22px;
@@ -103,7 +107,7 @@ body { margin: 0; }
 }
 
 /* Backpack / journey-log button (bottom-right) */
-.backpack-btn { position: absolute; right: 16px; bottom: 16px; z-index: 1000;
+.backpack-btn { position: absolute; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 1000;
   width: 72px; height: 72px; padding: 0; border: none; background: transparent;
   cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6)); transition: transform 0.1s; }
 .backpack-btn:hover { transform: translateY(-2px) scale(1.05); }
@@ -231,7 +235,7 @@ body { margin: 0; }
 .cluster-chip span { font-size: 10px; line-height: 1.1; text-align: center; }
 
 /* "Achievement unlocked" toasts */
-.ach-toasts { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 2500;
+.ach-toasts { position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 2500;
   display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
 .ach-toast { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 12px;
   min-width: 240px; max-width: 340px; padding: 10px 16px; border-radius: 10px;
@@ -271,7 +275,7 @@ body { margin: 0; }
 }
 
 /* Settings gear button (stacked above the backpack) */
-.gear-btn { position: absolute; right: 22px; bottom: 100px; z-index: 1000;
+.gear-btn { position: absolute; right: calc(22px + env(safe-area-inset-right, 0px)); bottom: calc(100px + env(safe-area-inset-bottom, 0px)); z-index: 1000;
   width: 58px; height: 58px; padding: 0; border: none; background: transparent;
   cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6)); transition: transform 0.1s; }
 .gear-btn:hover { transform: translateY(-2px) rotate(20deg) scale(1.05); }
@@ -332,7 +336,7 @@ body { margin: 0; }
 
 /* Globe toggle for Global view — sits just above the settings gear.
    White glow like the gear/backpack; turns gold when Global view is active. */
-.globe-btn { position: absolute; right: 22px; bottom: 166px; z-index: 1000; width: 58px; height: 58px;
+.globe-btn { position: absolute; right: calc(22px + env(safe-area-inset-right, 0px)); bottom: calc(166px + env(safe-area-inset-bottom, 0px)); z-index: 1000; width: 58px; height: 58px;
   padding: 0; border: none; background: transparent; cursor: pointer; transition: transform 0.1s;
   display: flex; align-items: center; justify-content: center; }
 .globe-btn:hover { transform: translateY(-2px) scale(1.05); }
@@ -402,7 +406,7 @@ body { margin: 0; }
 .fc-mk { font-size: 8px; text-transform: uppercase; letter-spacing: .4px; color: #8a7a4a; }
 /* Fellowship-card shortcut (bottom-left) — Elven leaf brooch, same treatment
    as the gear/backpack icons (transparent, pixelated, soft white glow). */
-.leaf-btn { position: absolute; left: 16px; bottom: 16px; z-index: 1000;
+.leaf-btn { position: absolute; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 1000;
   width: 52px; height: 52px; padding: 0; border: none; background: transparent;
   cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6)); transition: transform 0.1s; }
 .leaf-btn:hover { transform: translateY(-2px) scale(1.05); }
@@ -508,4 +512,35 @@ body { margin: 0; }
 @keyframes reveal-text-in {
   0%, 60% { opacity: 0; transform: translateY(6px); }
   100% { opacity: 1; transform: none; }
+}
+
+/* Tier 1 Standalone PWA safe areas & mobile touch ergonomics */
+.dashboard { position: relative; width: 100%; height: 100dvh; overflow: hidden; }
+.leaflet-top { top: env(safe-area-inset-top, 0px); }
+.leaflet-left { left: env(safe-area-inset-left, 0px); }
+.leaflet-right { right: env(safe-area-inset-right, 0px); }
+.leaflet-bottom { bottom: env(safe-area-inset-bottom, 0px); }
+.admin-page {
+  padding: calc(24px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(60px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+.lightbox-backdrop, .reveal-backdrop {
+  padding: calc(20px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
+  overscroll-behavior: contain;
+}
+.passport-scroll, .profile-detail, .fellowship-card, .rank-scroll {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+button, a, [role="button"], .stats-panel, .leader-row, .rank-row, .pd-tab, .fc-tab,
+.character-card, .journal-tile, .collection-tile, .fc-badge, .fc-medal,
+.backpack-btn, .gear-btn, .globe-btn, .leaf-btn {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea, select {
+  -webkit-user-select: text;
+  user-select: text;
 }
