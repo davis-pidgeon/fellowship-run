@@ -117,7 +117,7 @@
       "title": "Prod promotion & merge to main (GATED on pipeline:ship approval from @davispidgeon81)",
       "files": [],
       "acceptance": "Only after pipeline:ship: Prod DB (qdwuzvztnzxtouowjmjx) migrated & backfilled, vercel --prod deployed, running-080826 merged into main, THE-5 moved to pipeline:released",
-      "status": "pending",
+      "status": "waiting_approval",
       "commit": null
     }
   ]
