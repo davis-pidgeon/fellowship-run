@@ -544,3 +544,65 @@ input, textarea, select {
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* Web-only Install App pill & iOS 2-step guide */
+.install-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(28, 20, 12, 0.94);
+  border: 1.5px solid #c9a24a;
+  border-radius: 999px;
+  padding: 3px 6px 3px 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  font-family: Georgia, serif;
+}
+.install-pill-btn {
+  background: transparent;
+  border: none;
+  color: #f0d97a;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 6px 5px 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.install-pill-dismiss {
+  background: transparent;
+  border: none;
+  color: #b8a074;
+  font-size: 13px;
+  line-height: 1;
+  padding: 6px 7px;
+  cursor: pointer;
+  border-radius: 999px;
+}
+.install-pill-dismiss:hover { color: #f0e2c0; }
+
+.install-guide {
+  position: relative;
+  max-width: 380px;
+  width: 90vw;
+  background: #140e05;
+  border: 2px solid #c9a24a;
+  border-radius: 14px;
+  padding: 22px 22px 18px;
+  color: #f0e2c0;
+  font-family: Georgia, serif;
+  text-align: left;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+}
+.install-guide .passport-close { color: #f0e2c0; }
+.install-guide h3 { margin: 0 0 6px; color: #f0d97a; font-size: 19px; }
+.install-guide-sub { margin: 0 0 12px; font-size: 13px; color: #cdbf9a; line-height: 1.4; }
+.install-guide-steps { margin: 0 0 16px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.45; }
+.install-share-glyph { display: inline-block; padding: 1px 5px; border: 1px solid #6b5a2e; border-radius: 4px; background: #1d1710; font-size: 12px; }
+.install-guide-actions { display: flex; flex-direction: column; gap: 8px; }
+.install-guide-done { margin-top: 0; font-family: Georgia, serif; font-size: 14px; font-weight: 600; cursor: pointer; }
+.install-guide-hide { background: transparent; border: none; color: #9a8a5a; font-family: inherit; font-size: 12px; cursor: pointer; padding: 4px; }

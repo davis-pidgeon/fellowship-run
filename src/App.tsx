@@ -6,6 +6,7 @@ import CharacterSelect from "./pages/CharacterSelect";
 import Dashboard from "./pages/Dashboard";
 import Admin from "./pages/Admin";
 import { LoadingRing } from "./components/LoadingRing";
+import { InstallPrompt } from "./components/InstallPrompt";
 
 function Home() {
   const { data, loading, refresh, globalData, fellowshipId, setFellowshipId, view, setView } = useSession();
@@ -36,6 +37,7 @@ export default function App() {
         <Route path="/admin" element={<AdminRoute />} />
         <Route path="/" element={<Home />} />
       </Routes>
+      <InstallPrompt />
     </BrowserRouter>
   );
 }
