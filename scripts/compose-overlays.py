@@ -51,7 +51,7 @@ ITEM_SPECS: dict[str, dict] = {
     "legolas-bow":   {"slot": "weapon", "anchor": "weapon_left",  "h_frac": 0.78, "dx": 0.04,  "dy": -0.04},
     "gimli-axe":     {"slot": "weapon", "anchor": "weapon_right", "h_frac": 0.66, "dx": -0.06, "dy": 0.04},
     # Head
-    "gandalf-hat":   {"slot": "head",   "anchor": "head",         "w_frac": 1.05, "dx": 0.0,   "dy": 0.01},
+    "gandalf-hat":   {"slot": "head",   "anchor": "hat_brim",     "w_frac": 0.96, "dx": 0.0,   "dy": 0.09},
     "dwarven-helm":  {"slot": "head",   "anchor": "head",         "w_frac": 0.64, "dx": 0.0,   "dy": 0.05},
     "rohan-helm":    {"slot": "head",   "anchor": "head",         "w_frac": 0.68, "dx": 0.0,   "dy": -0.03},
     # Body
@@ -110,6 +110,10 @@ def place_item(hero_im: Image.Image, hero_bb: tuple[int, int, int, int], item_im
         cy = by0 + round(nh * 0.35) + dy
         px = cx - nw // 2
         py = cy - nh // 2
+    elif anchor == "hat_brim":
+        cx = (bx0 + bx1) // 2 + dx
+        px = cx - nw // 2
+        py = by0 + dy - round(nh * 0.81)
     elif anchor == "body":
         cx = (bx0 + bx1) // 2 + dx
         top = by0 + round(bh * 0.30) + dy

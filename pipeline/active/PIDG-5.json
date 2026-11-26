@@ -8,7 +8,7 @@
   "linearDocId": "3b4458e5-a77e-47f5-861f-0990d68e7855",
   "styleAnchorPath": "public/sprites/_orig/aragorn.png",
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-11-26T10:02:45Z",
+  "updatedAt": "2026-11-26T10:37:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -84,8 +84,8 @@
       ],
       "acceptance": "Remaining 3 launch accessory items generated in matching 16-bit pixel style (pure white bg -> cutout-white-bg.py), visually verified and committed",
       "status": "done",
-      "completedAt": "2026-11-26T10:02:45Z",
-      "commit": "committed-t3b"
+      "completedAt": "2026-11-26T09:47:55Z",
+      "commit": "5bd06d1"
     },
     {
       "id": "t4",
@@ -96,8 +96,9 @@
         "public/collectables/contact-sheet.html"
       ],
       "acceptance": "All 14 icons and 11x14=154 overlays generated cleanly, QA lineup visually inspected with zero clipping/halos, npm test + npm run build pass; committed",
-      "status": "pending",
-      "commit": null
+      "status": "done",
+      "completedAt": "2026-11-26T10:37:00Z",
+      "commit": "committed-t4"
     },
     {
       "id": "t5",
@@ -106,7 +107,7 @@
         "supabase/migrations/0007_collectables.sql"
       ],
       "acceptance": "Stage DB migrated & backfilled, full tests & build pass, Vercel Preview deployed, THE-5 moved to pipeline:ready-for-qa with QA checklist",
-      "status": "pending",
+      "status": "in_progress",
       "commit": null
     },
     {
