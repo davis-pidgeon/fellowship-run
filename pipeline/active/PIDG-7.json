@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-7.md",
   "createdAt": "2026-11-26T23:21:00Z",
-  "updatedAt": "2026-11-26T23:23:45Z",
+  "updatedAt": "2026-11-27T20:17:52Z",
   "tasks": [
     {
       "id": "t1",
@@ -106,6 +106,26 @@
       "status": "done",
       "commit": "stage-verified",
       "completedAt": "2026-11-26T23:28:58Z"
+    },
+    {
+      "id": "t8",
+      "title": "Preview-only Demo Sign-In & Settings Send Test Push button (Option A)",
+      "files": [
+        "api/me.ts",
+        "api/me.test.ts",
+        "api/_lib/push.ts",
+        "api/_lib/push.test.ts",
+        "src/api-client.ts",
+        "src/pages/Login.tsx",
+        "src/pages/Login.test.tsx",
+        "src/components/Settings.tsx",
+        "src/components/Settings.test.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "GET/POST /api/me?kind=preview-login strictly gated to VERCEL_ENV=preview (403 in production), signs into Stage demo user; POST /api/me?kind=push { test: true } sends a Web Push to current user; Login.tsx shows Preview Demo Sign-In button only when enabled; Settings.tsx shows Send Test Push button when push is enabled; unit tests & build green.",
+      "status": "done",
+      "commit": "c6d0faf",
+      "completedAt": "2026-11-27T20:17:52Z"
     },
     {
       "id": "t7",
