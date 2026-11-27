@@ -13,5 +13,5 @@
 - **Supabase Environments:**
   - **Stage:** `fellowship-run-test` (`plnfdfszuzomoumowasz`) — free to migrate & backfill autonomously.
   - **Prod:** `fellowship-run` (`qdwuzvztnzxtouowjmjx`) — strictly gated on `pipeline:ship` from `@davispidgeon81`.
-- **Stage Preview vs. Strava OAuth:** Production Vercel env vars aren't set on Preview by default, and Strava OAuth only allows one callback domain per app (`fellowship-run.vercel.app` + `localhost`). Local Stage QA runs via `vercel dev` (`http://localhost:3000`); for mobile Preview QA, a Preview-only (`VERCEL_ENV === "preview"`) demo sign-in is planned as a separate ticket.
+- **Stage Preview vs. Strava OAuth:** Production Vercel env vars aren't set on Preview by default, and Strava OAuth only allows one callback domain per app (`fellowship-run.vercel.app` + `localhost`). Local Stage QA runs via `vercel dev` (`http://localhost:3000`); for mobile Preview QA, `GET/POST /api/me?kind=preview-login` provides a Preview-only (`VERCEL_ENV === "preview"`, strictly `403` in production) 1-tap Stage demo sign-in, and Settings includes a **Send Test Push** button (`POST /api/me?kind=push` with `{ test: true }`).
 - **Contact Sheet:** `public/collectables/contact-sheet.html` is gitignored — upload rendered PNG QA sheets directly to Linear comments so Davis can inspect on mobile.

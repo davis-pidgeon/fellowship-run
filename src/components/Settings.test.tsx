@@ -153,4 +153,43 @@ describe("Settings notifications toggle", () => {
       expect.objectContaining({ method: "DELETE" })
     );
   });
+
+  it("shows Send Test Push button when push is enabled and dispatches test request", async () => {
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: { ready: Promise.resolve({}), getRegistration: vi.fn() },
+      configurable: true,
+    });
+    (window as unknown as { PushManager?: unknown }).PushManager = function () {};
+    (window as unknown as { Notification?: unknown }).Notification = {
+      permission: "granted",
+      requestPermission: vi.fn(),
+    };
+
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => {
+      if (!init || init.method === undefined || init.method === "GET") {
+        return Promise.resolve(new Response(JSON.stringify({ enabled: true, subscriptionCount: 1 }), { status: 200 }));
+      }
+      return Promise.resolve(new Response(JSON.stringify({ ok: true, sent: 1 }), { status: 200 }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <MemoryRouter>
+        <Settings me={{ ...baseMe, user: { ...baseMe.user, pushEnabled: true } }} refresh={vi.fn()} />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+
+    const testBtn = await screen.findByRole("button", { name: "Send Test Push" });
+    fireEvent.click(testBtn);
+
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/Test push sent/i));
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/me?kind=push",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ test: true }),
+      })
+    );
+  });
 });

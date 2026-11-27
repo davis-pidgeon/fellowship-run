@@ -67,7 +67,8 @@ export async function handlePushEndpoint(
   res: VercelResponse,
   userId: string,
   currentPushEnabled: boolean,
-  db: DbClient
+  db: DbClient,
+  options?: { vapid?: VapidConfig | null; sender?: PushSenderFn }
 ) {
   if (req.method === "GET") {
     const { data: subs } = await db.from("push_subscriptions").select("id").eq("user_id", userId);
@@ -79,6 +80,31 @@ export async function handlePushEndpoint(
 
   if (req.method === "POST") {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body ?? {});
+
+    if (body?.test === true) {
+      const vapid = options?.vapid !== undefined ? options.vapid : getVapidConfig();
+      if (!vapid) {
+        return res.status(400).json({ error: "Push VAPID keys are not configured on this environment." });
+      }
+      const result = await sendPushToUsers(
+        db,
+        [userId],
+        {
+          title: "Fellowship Run Test Push",
+          body: "Web Push notifications are working on this device!",
+          url: "/",
+          tag: "test-push",
+        },
+        { vapid, sender: options?.sender }
+      );
+      if (result.sent === 0) {
+        return res.status(400).json({
+          error: "No active push subscription found — toggle Push Notifications off and back on.",
+        });
+      }
+      return res.status(200).json({ ok: true, sent: result.sent, pruned: result.pruned });
+    }
+
     const enabled = typeof body?.enabled === "boolean" ? body.enabled : true;
 
     if (body?.subscription !== undefined) {

@@ -144,6 +144,44 @@ describe("handlePushEndpoint", () => {
     expect(userUpdates).toEqual([{ push_enabled: true }]);
     expect(jsonSpy).toHaveBeenCalledWith({ enabled: true, subscriptionCount: 1 });
   });
+
+  it("sends a test push notification on POST { test: true }", async () => {
+    const { db } = makeMockDb({
+      enabledUserIds: ["u1"],
+      subs: [{ id: "s1", endpoint: "https://push.example/1", p256dh: "k", auth: "a" }],
+    });
+    const sender = vi.fn().mockResolvedValue(undefined);
+    const jsonSpy = vi.fn();
+    const statusSpy = vi.fn(() => ({ json: jsonSpy }));
+    const res = { status: statusSpy, end: vi.fn() } as unknown as Parameters<typeof handlePushEndpoint>[1];
+    const req = {
+      method: "POST",
+      headers: {},
+      body: { test: true },
+    } as unknown as Parameters<typeof handlePushEndpoint>[0];
+
+    await handlePushEndpoint(req, res, "u1", true, db, { vapid: VAPID, sender });
+    expect(sender).toHaveBeenCalledTimes(1);
+    expect(statusSpy).toHaveBeenCalledWith(200);
+    expect(jsonSpy).toHaveBeenCalledWith({ ok: true, sent: 1, pruned: 0 });
+  });
+
+  it("returns 400 on POST { test: true } when user has no active subscription", async () => {
+    const { db } = makeMockDb({ enabledUserIds: [], subs: [] });
+    const sender = vi.fn();
+    const jsonSpy = vi.fn();
+    const statusSpy = vi.fn(() => ({ json: jsonSpy }));
+    const res = { status: statusSpy, end: vi.fn() } as unknown as Parameters<typeof handlePushEndpoint>[1];
+    const req = {
+      method: "POST",
+      headers: {},
+      body: { test: true },
+    } as unknown as Parameters<typeof handlePushEndpoint>[0];
+
+    await handlePushEndpoint(req, res, "u1", false, db, { vapid: VAPID, sender });
+    expect(sender).not.toHaveBeenCalled();
+    expect(statusSpy).toHaveBeenCalledWith(400);
+  });
 });
 
 describe("push notification planners", () => {

@@ -90,8 +90,63 @@ export async function handleClaimHandoff(req: VercelRequest, res: VercelResponse
   return res.status(200).json({ ok: true });
 }
 
+export function isPreviewLoginAllowed(): boolean {
+  const env = process.env.VERCEL_ENV;
+  if (env === "production") return false;
+  return env === "preview" || process.env.ALLOW_PREVIEW_LOGIN === "1";
+}
+
+/**
+ * Handles GET/POST /api/me?kind=preview-login for Stage Preview QA without Strava OAuth.
+ * Strictly disabled in Production (returns 403 on POST and enabled: false on GET).
+ */
+export async function handlePreviewLogin(
+  req: VercelRequest,
+  res: VercelResponse,
+  dbOverride?: ReturnType<typeof getServiceClient>
+) {
+  res.setHeader("Cache-Control", "no-store");
+  const enabled = isPreviewLoginAllowed();
+
+  if (req.method === "GET") {
+    return res.status(200).json({ enabled });
+  }
+  if (req.method !== "POST") {
+    return res.status(405).end();
+  }
+  if (!enabled) {
+    return res.status(403).json({ error: "preview_login_disabled" });
+  }
+
+  const db = dbOverride ?? getServiceClient();
+  const { data: memberships } = await db
+    .from("fellowship_members")
+    .select("user_id")
+    .limit(20);
+  const memberIds = [...new Set((memberships ?? []).map((m: { user_id: string }) => m.user_id))];
+  if (memberIds.length === 0) {
+    return res.status(404).json({ error: "no_demo_user" });
+  }
+
+  const { data: users } = await db
+    .from("users")
+    .select("id, display_name, is_admin")
+    .in("id", memberIds)
+    .order("is_admin", { ascending: false })
+    .limit(1);
+  const demoUser = users?.[0];
+  if (!demoUser) {
+    return res.status(404).json({ error: "no_demo_user" });
+  }
+
+  const session = await signSession(demoUser.id, getEnv("SESSION_SECRET"));
+  res.setHeader("Set-Cookie", sessionCookie(session));
+  return res.status(200).json({ ok: true, displayName: demoUser.display_name });
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.query?.kind === "claim") return handleClaimHandoff(req, res);
+  if (req.query?.kind === "preview-login") return handlePreviewLogin(req, res);
 
   const userId = await readSessionUserId(req);
   if (!userId) return res.status(401).json({ error: "unauthenticated" });

@@ -722,3 +722,48 @@ input, textarea, select {
   font-size: 12px;
   color: #a93226;
 }
+.settings-notif-ok {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #1b5e20;
+}
+.settings-test-push-row {
+  margin-top: 10px;
+}
+.settings-test-push-btn {
+  background: #4a2f12;
+  color: #fff8e7;
+  border: 1.5px solid #2b2016;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.settings-test-push-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.preview-login-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.preview-login-btn {
+  background: #2b2016;
+  color: #f0d97a;
+  border: 1.5px solid #8a6b42;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.preview-login-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

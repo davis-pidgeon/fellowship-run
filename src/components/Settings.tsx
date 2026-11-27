@@ -18,6 +18,8 @@ export function Settings({ me, refresh }: { me: MeResponse; refresh: () => void 
   const [pushEnabled, setPushEnabled] = useState<boolean>(Boolean(me.user.pushEnabled));
   const [pushBusy, setPushBusy] = useState(false);
   const [pushError, setPushError] = useState<string | null>(null);
+  const [testPushBusy, setTestPushBusy] = useState(false);
+  const [testPushOk, setTestPushOk] = useState<string | null>(null);
   const navigate = useNavigate();
   const pushSupport = getPushSupportState();
 
@@ -50,6 +52,7 @@ export function Settings({ me, refresh }: { me: MeResponse; refresh: () => void 
     if (pushBusy || pushSupport !== "supported") return;
     setPushBusy(true);
     setPushError(null);
+    setTestPushOk(null);
     try {
       if (pushEnabled) {
         await disablePushNotifications();
@@ -63,6 +66,21 @@ export function Settings({ me, refresh }: { me: MeResponse; refresh: () => void 
       setPushError(e instanceof Error ? e.message : "Could not update notifications.");
     } finally {
       setPushBusy(false);
+    }
+  };
+
+  const sendTestPush = async () => {
+    if (testPushBusy || !pushEnabled || pushSupport !== "supported") return;
+    setTestPushBusy(true);
+    setPushError(null);
+    setTestPushOk(null);
+    try {
+      await api.sendTestPush();
+      setTestPushOk("Test push sent! Check your device notifications.");
+    } catch (e) {
+      setPushError(e instanceof Error ? e.message : "Could not send test notification.");
+    } finally {
+      setTestPushBusy(false);
     }
   };
 
@@ -116,6 +134,19 @@ export function Settings({ me, refresh }: { me: MeResponse; refresh: () => void 
                   </button>
                 </div>
               )}
+              {pushSupport === "supported" && pushEnabled && (
+                <div className="settings-test-push-row">
+                  <button
+                    type="button"
+                    className="settings-test-push-btn"
+                    onClick={sendTestPush}
+                    disabled={testPushBusy || pushBusy}
+                  >
+                    {testPushBusy ? "Sending…" : "Send Test Push"}
+                  </button>
+                </div>
+              )}
+              {testPushOk && <p className="settings-notif-ok" role="status">{testPushOk}</p>}
               {pushError && <p className="settings-notif-error" role="alert">{pushError}</p>}
             </section>
             {me.isAdmin && (

@@ -198,4 +198,22 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(endpoint ? { endpoint } : {}),
     }).then(json<{ enabled: boolean; subscriptionCount: number }>),
+  sendTestPush: async (): Promise<{ ok: true; sent: number }> => {
+    const res = await fetch("/api/me?kind=push", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ test: true }),
+    });
+    const data = await res.json().catch(() => ({})) as { ok?: boolean; sent?: number; error?: string };
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return { ok: true, sent: data.sent ?? 1 };
+  },
+  previewLoginStatus: () =>
+    fetch("/api/me?kind=preview-login", { credentials: "include" }).then(json<{ enabled: boolean }>),
+  previewLogin: () =>
+    fetch("/api/me?kind=preview-login", {
+      method: "POST",
+      credentials: "include",
+    }).then(json<{ ok: true; displayName: string }>),
 };
