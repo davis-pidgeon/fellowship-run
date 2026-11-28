@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-7.md",
   "createdAt": "2026-11-26T23:21:00Z",
-  "updatedAt": "2026-11-28T01:38:00Z",
+  "updatedAt": "2026-11-28T01:52:15Z",
   "tasks": [
     {
       "id": "t1",
@@ -137,6 +137,19 @@
       "status": "done",
       "commit": "ed3c2cf",
       "completedAt": "2026-11-28T01:38:00Z"
+    },
+    {
+      "id": "t10",
+      "title": "Fix iOS standalone full-bleed map height (remove bottom gap) & StatsPanel label spacing",
+      "files": [
+        "src/styles.css",
+        "src/components/MapView.tsx",
+        "tests/setup.ts"
+      ],
+      "acceptance": ".dashboard uses fixed inset:0 and MapContainer uses 100% height/width with FitCover ResizeObserver so iPhone standalone PWA fills edge-to-edge behind the home indicator; headline labels have clean spacing; npm test, npm run build, and Preview deploy verified.",
+      "status": "done",
+      "commit": "72f51fa",
+      "completedAt": "2026-11-28T01:52:15Z"
     },
     {
       "id": "t7",
