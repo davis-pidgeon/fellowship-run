@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-7.md",
   "createdAt": "2026-11-26T23:21:00Z",
-  "updatedAt": "2026-11-28T01:52:15Z",
+  "updatedAt": "2026-11-28T02:01:36Z",
   "tasks": [
     {
       "id": "t1",
@@ -150,6 +150,21 @@
       "status": "done",
       "commit": "72f51fa",
       "completedAt": "2026-11-28T01:52:15Z"
+    },
+    {
+      "id": "t11",
+      "title": "Compensate iOS black-translucent standalone 59pt viewport truncation via --app-height",
+      "files": [
+        "src/lib/standaloneViewport.ts",
+        "src/lib/standaloneViewport.test.ts",
+        "src/main.tsx",
+        "src/styles.css",
+        "src/components/MapView.tsx"
+      ],
+      "acceptance": "syncStandaloneViewport sets --app-height to physical screen height when iOS standalone black-translucent trims innerHeight by <=100pt; .dashboard and html/body/#root use --app-height; tests, build, and Preview deploy verified.",
+      "status": "done",
+      "commit": "8c65b6c",
+      "completedAt": "2026-11-28T02:01:36Z"
     },
     {
       "id": "t7",
