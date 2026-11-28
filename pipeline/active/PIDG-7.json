@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-7.md",
   "createdAt": "2026-11-26T23:21:00Z",
-  "updatedAt": "2026-11-27T20:17:52Z",
+  "updatedAt": "2026-11-28T01:38:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -126,6 +126,17 @@
       "status": "done",
       "commit": "c6d0faf",
       "completedAt": "2026-11-27T20:17:52Z"
+    },
+    {
+      "id": "t9",
+      "title": "Upload Vercel Preview Stage+VAPID env vars and fix web-push v4 ESM named import in api/_lib/push.ts",
+      "files": [
+        "api/_lib/push.ts"
+      ],
+      "acceptance": "10 Stage Supabase + VAPID env vars uploaded to Vercel Preview; api/_lib/push.ts uses named ESM imports (setVapidDetails, sendNotification) from web-push v4; full tests, build, and live Preview /api/me?kind=preview-login verified.",
+      "status": "done",
+      "commit": "ed3c2cf",
+      "completedAt": "2026-11-28T01:38:00Z"
     },
     {
       "id": "t7",
