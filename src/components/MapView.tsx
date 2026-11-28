@@ -378,7 +378,12 @@ export function MapView({
   // Open zoomed-in at the Shire; the camera follows from there during the intro.
   // minZoom = cover so the user can zoom back out to see the whole map.
   const initial = useMemo(() => {
-    const cover = coverZoomFor(window.innerWidth, window.innerHeight);
+    const appHeight =
+      typeof getComputedStyle === "function"
+        ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--app-height"))
+        : NaN;
+    const vh = Number.isFinite(appHeight) && appHeight > 0 ? appHeight : window.innerHeight;
+    const cover = coverZoomFor(window.innerWidth, vh);
     const shire = ROUTE_WAYPOINTS[0];
     return { center: [latFor(shire.y), shire.x] as [number, number], cover, zoom: cover + ZOOM_IN };
   }, []);
