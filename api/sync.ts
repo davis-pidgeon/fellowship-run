@@ -2,8 +2,13 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { readSessionUserId } from "./_lib/http.js";
 import { getServiceClient } from "./_lib/supabase.js";
 import { syncUserById } from "./_lib/syncUser.js";
+import { handleStravaWebhook } from "./_lib/stravaWebhook.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.query?.kind === "webhook") {
+    return handleStravaWebhook(req, res);
+  }
+
   if (req.method !== "POST") return res.status(405).end();
   const userId = await readSessionUserId(req);
   if (!userId) return res.status(401).json({ error: "unauthenticated" });

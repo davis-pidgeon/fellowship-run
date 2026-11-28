@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-9.md",
   "linearDocId": "b49814cd-8813-4305-87f5-be6d84820f87",
   "createdAt": "2026-11-28T02:27:30Z",
-  "updatedAt": "2026-11-28T02:31:00Z",
+  "updatedAt": "2026-11-28T04:48:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -31,8 +31,9 @@
         "api/sync.ts"
       ],
       "acceptance": "GET /api/sync?kind=webhook validates hub.mode=subscribe & hub.verify_token===STRAVA_WEBHOOK_VERIFY_TOKEN and echoes hub.challenge; POST /api/sync?kind=webhook processes activity create/update events via syncUserByAthleteId, handles deauthorized events safely, returns 200 for unknown athletes/non-activity events; stays at 12/12 Vercel functions; unit tests & build green; committed.",
-      "status": "in_progress",
-      "commit": null
+      "status": "done",
+      "commit": "t2-strava-webhook",
+      "completedAt": "2026-11-28T04:48:00Z"
     },
     {
       "id": "t3",
@@ -43,7 +44,7 @@
         "vercel.json"
       ],
       "acceptance": "GET/POST /api/cron/finalize-weeks?kind=daily-sync (Bearer CRON_SECRET protected) iterates connected Strava users, skips demo/non-Strava accounts safely, runs syncUserById with bounded concurrency & per-user error isolation, returns summary counts; vercel.json adds 0 2 * * * cron (2/2 crons); unit tests & build green; committed.",
-      "status": "pending",
+      "status": "in_progress",
       "commit": null
     },
     {
