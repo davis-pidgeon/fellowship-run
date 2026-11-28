@@ -232,7 +232,7 @@ function SpeechBubbleLayer({
   );
 }
 
-// Keep the min zoom at "cover" on resize so the map never shows empty margins.
+// Keep the min zoom at "cover" on mount & resize so the map never shows empty margins.
 function FitCover() {
   const map = useMap();
   useEffect(() => {
@@ -240,10 +240,18 @@ function FitCover() {
       map.invalidateSize(false);
       const size = map.getSize();
       if (!size.x || !size.y) return;
-      map.setMinZoom(coverZoomFor(size.x, size.y));
+      const minZ = coverZoomFor(size.x, size.y);
+      map.setMinZoom(minZ);
+      if (map.getZoom() < minZ) map.setZoom(minZ, { animate: false });
     };
+    const raf = requestAnimationFrame(onResize);
+    const container = map.getContainer();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
+    ro?.observe(container);
     map.on("resize", onResize);
     return () => {
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
       map.off("resize", onResize);
     };
   }, [map]);
@@ -385,7 +393,7 @@ export function MapView({
       maxBounds={bounds}
       maxBoundsViscosity={1.0}
       zoomSnap={0}
-      style={{ height: "100vh", width: "100vw", background: "#000" }}
+      style={{ height: "100%", width: "100%", background: "#000" }}
     >
       <FitCover />
       <NavWatcher onNavigate={onNavigate} />
