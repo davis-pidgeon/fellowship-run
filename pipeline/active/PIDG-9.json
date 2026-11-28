@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-9.md",
   "linearDocId": "b49814cd-8813-4305-87f5-be6d84820f87",
   "createdAt": "2026-11-28T02:27:30Z",
-  "updatedAt": "2026-11-28T04:48:00Z",
+  "updatedAt": "2026-11-28T04:50:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -44,8 +44,9 @@
         "vercel.json"
       ],
       "acceptance": "GET/POST /api/cron/finalize-weeks?kind=daily-sync (Bearer CRON_SECRET protected) iterates connected Strava users, skips demo/non-Strava accounts safely, runs syncUserById with bounded concurrency & per-user error isolation, returns summary counts; vercel.json adds 0 2 * * * cron (2/2 crons); unit tests & build green; committed.",
-      "status": "in_progress",
-      "commit": null
+      "status": "done",
+      "commit": "t3-daily-sync",
+      "completedAt": "2026-11-28T04:50:00Z"
     },
     {
       "id": "t4",
@@ -55,7 +56,7 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "CLI script lists/registers/deletes Strava webhook subscriptions across default app + custom fellowship Strava apps; STRAVA_WEBHOOK_VERIFY_TOKEN added to .env.local and Vercel Preview; full npm test & npm run build green; pushed to origin/running-080826; Preview endpoints verified; PIDG-9 moved to pipeline:ready-for-qa.",
-      "status": "pending",
+      "status": "in_progress",
       "commit": null
     },
     {

@@ -5,6 +5,12 @@ import { weekStart, weekStartsBetween, isCompletedWeek } from "../../shared/week
 import { computeWeekWinners, type FellowshipInput } from "../../shared/weekly.js";
 import type { Fellowship, RunActivity } from "../../shared/types.js";
 import { planWeeklyAwardPushes, sendPushToUsers } from "../_lib/push.js";
+import {
+  isEncryptedToken,
+  syncUserById,
+  type DbClient,
+  type SyncUserOptions,
+} from "../_lib/syncUser.js";
 
 export interface AwardRow {
   week_start: string;
@@ -73,12 +79,137 @@ async function loadInputs(db: ReturnType<typeof getServiceClient>): Promise<{
   return { inputs, earliest, fellowshipNames, membersByFellowship: membersByF };
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export interface DailySyncFailure {
+  userId: string;
+  error: string;
+}
+
+export interface DailySyncSummary {
+  ok: true;
+  totalUsers: number;
+  synced: number;
+  skipped: number;
+  newActivities: number;
+  errors: number;
+  failures: DailySyncFailure[];
+}
+
+export interface DailySyncOptions {
+  syncUser?: typeof syncUserById;
+  syncOptions?: SyncUserOptions;
+  concurrency?: number;
+}
+
+/**
+ * Iterates all connected Strava users (skipping demo/ghost/deauthorized accounts)
+ * and runs `syncUserById` with bounded concurrency and per-user error isolation.
+ */
+export async function runDailySync(
+  db: DbClient,
+  options?: DailySyncOptions
+): Promise<DailySyncSummary> {
+  const { data: users, error } = await db
+    .from("users")
+    .select("id, strava_athlete_id, strava_access_token, strava_refresh_token");
+  if (error) {
+    throw new Error(`Failed to load users for daily sync: ${error.message}`);
+  }
+
+  const rows = (users ?? []) as Array<{
+    id: string;
+    strava_athlete_id: number | null;
+    strava_access_token: unknown;
+    strava_refresh_token: unknown;
+  }>;
+
+  const connected: string[] = [];
+  let skipped = 0;
+
+  for (const u of rows) {
+    const athleteId = Number(u.strava_athlete_id);
+    if (
+      !Number.isFinite(athleteId) ||
+      athleteId <= 0 ||
+      !isEncryptedToken(u.strava_access_token) ||
+      !isEncryptedToken(u.strava_refresh_token)
+    ) {
+      skipped++;
+      continue;
+    }
+    connected.push(u.id);
+  }
+
+  const syncFn = options?.syncUser ?? syncUserById;
+  const concurrency = Math.max(1, Math.min(options?.concurrency ?? 3, connected.length || 1));
+  let synced = 0;
+  let newActivities = 0;
+  let errors = 0;
+  const failures: DailySyncFailure[] = [];
+
+  let cursor = 0;
+  async function worker() {
+    while (cursor < connected.length) {
+      const idx = cursor++;
+      const userId = connected[idx];
+      try {
+        const result = await syncFn(db, userId, options?.syncOptions);
+        if (result.ok) {
+          synced++;
+          newActivities += result.importedCount;
+        } else if (result.error === "no_strava_tokens") {
+          skipped++;
+        } else {
+          errors++;
+          failures.push({ userId, error: result.error });
+          console.warn("[daily-sync] user sync failed", { userId, error: result.error });
+        }
+      } catch (err) {
+        errors++;
+        const message = err instanceof Error ? err.message : String(err);
+        failures.push({ userId, error: message });
+        console.error("[daily-sync] unexpected exception syncing user", { userId, error: message });
+      }
+    }
+  }
+
+  if (connected.length > 0) {
+    await Promise.all(Array.from({ length: concurrency }, () => worker()));
+  }
+
+  return {
+    ok: true,
+    totalUsers: rows.length,
+    synced,
+    skipped,
+    newActivities,
+    errors,
+    failures,
+  };
+}
+
+export async function handleCronRequest(
+  req: VercelRequest,
+  res: VercelResponse,
+  dbOverride?: DbClient,
+  dailyOptions?: DailySyncOptions
+) {
   // Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`. Reject anything else.
   const secret = getEnv("CRON_SECRET");
-  if (req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ error: "unauthorized" });
+  if (req.headers?.authorization !== `Bearer ${secret}`) {
+    return res.status(401).json({ error: "unauthorized" });
+  }
 
-  const db = getServiceClient();
+  const kind = Array.isArray(req.query?.kind) ? req.query.kind[0] : req.query?.kind;
+  if (kind === "daily-sync") {
+    if (req.method !== "GET" && req.method !== "POST") {
+      return res.status(405).end();
+    }
+    const db = dbOverride ?? getServiceClient();
+    const summary = await runDailySync(db, dailyOptions);
+    return res.status(200).json(summary);
+  }
+
+  const db = dbOverride ?? getServiceClient();
   const { inputs, earliest, fellowshipNames, membersByFellowship } = await loadInputs(db);
   const { data: recorded } = await db.from("weekly_awards").select("week_start");
   const recordedWeeks = new Set((recorded ?? []).map((r: { week_start: string }) => r.week_start));
@@ -97,4 +228,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
   return res.status(200).json({ finalized: rows.length });
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  return handleCronRequest(req, res);
 }
