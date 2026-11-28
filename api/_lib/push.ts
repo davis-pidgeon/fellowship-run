@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import webpush from "web-push";
+import { setVapidDetails, sendNotification } from "web-push";
 import type { getServiceClient } from "./supabase.js";
 
 type DbClient = ReturnType<typeof getServiceClient>;
@@ -172,8 +172,8 @@ export type PushSenderFn = (
 ) => Promise<unknown>;
 
 const defaultSender: PushSenderFn = async (subscription, payload, vapid) => {
-  webpush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
-  return webpush.sendNotification(subscription, payload);
+  setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
+  return sendNotification(subscription, payload);
 };
 
 /**
