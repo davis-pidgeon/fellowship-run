@@ -9,7 +9,8 @@
 - **Visual Sign-Off Gate:** Before batch-generating any new art set, show `@davispidgeon81` 1 bare prototype + 2–3 real AI-edited equipment iterations uploaded directly into a Linear comment via `prepare_file_upload`.
 
 ## 2. Deployment & Platform Constraints
-- **Vercel Hobby 12-Function Limit:** Vercel Hobby caps serverless functions under `api/` at **12**. Consolidate related endpoints via query/method routing (e.g., `/api/loadout` is rewritten to `/api/character?kind=loadout` in `vercel.json`) instead of adding new top-level files under `api/`.
+- **Vercel Hobby 12-Function Limit & 2-Cron Limit:** Vercel Hobby caps serverless functions under `api/` at **12** (currently **12/12**) and crons in `vercel.json` at **2** (currently **2/2**: Monday `finalize-weeks` + daily 9 PM ET `?kind=daily-sync`). Consolidate related endpoints via query/method routing (e.g., `/api/loadout` -> `/api/character?kind=loadout`, Strava webhooks -> `/api/sync?kind=webhook`, daily sync cron -> `/api/cron/finalize-weeks?kind=daily-sync`) instead of adding new top-level files under `api/`.
+- **Strava Auto-Sync (`PIDG-9`):** Shared per-user sync logic lives in `api/_lib/syncUser.ts` (used by manual `POST /api/sync`, real-time Strava webhooks on `GET/POST /api/sync?kind=webhook`, and nightly 9 PM ET catch-up cron on `GET/POST /api/cron/finalize-weeks?kind=daily-sync`). Requires `STRAVA_WEBHOOK_VERIFY_TOKEN` and `CRON_SECRET`. Use `npx tsx scripts/register-strava-webhook.ts --list|--register` to manage Strava webhook subscriptions across the default app and custom fellowship apps.
 - **Supabase Environments:**
   - **Stage:** `fellowship-run-test` (`plnfdfszuzomoumowasz`) — free to migrate & backfill autonomously.
   - **Prod:** `fellowship-run` (`qdwuzvztnzxtouowjmjx`) — strictly gated on `pipeline:ship` from `@davispidgeon81`.
