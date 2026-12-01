@@ -4,7 +4,9 @@ import { readSessionUserId } from "./_lib/http.js";
 import { handleLoadout } from "./_lib/loadout.js";
 import { CHARACTERS, MARKER_COLORS } from "../shared/characters.js";
 import type { CharacterKey } from "../shared/types.js";
-import { collectableByKey, type Collectable } from "../shared/collectables.js";
+import {
+  collectableByKey, filterLoadoutForCharacter, type Collectable,
+} from "../shared/collectables.js";
 
 const VALID = new Set(CHARACTERS.map((c) => c.key));
 const VALID_COLORS = new Set(MARKER_COLORS.map((c) => c.hex));
@@ -23,6 +25,24 @@ export function characterSelectable(
   lookup: (k: string) => Collectable | undefined = collectableByKey,
 ): boolean {
   return lookup(character)?.unlock.type === "free" || ownedKeys.includes(character);
+}
+
+/**
+ * Drops equipped items that aren't wearable by the newly selected hero
+ * (keeping shared signature items such as `elven-cloak` between hobbits/elves).
+ */
+export function pruneLoadoutOnCharacterSwitch(
+  character: CharacterKey,
+  currentEquipped: unknown,
+): Record<string, string> {
+  if (!currentEquipped || typeof currentEquipped !== "object" || Array.isArray(currentEquipped)) {
+    return {};
+  }
+  const stringEntries: Record<string, string> = {};
+  for (const [k, v] of Object.entries(currentEquipped as Record<string, unknown>)) {
+    if (typeof v === "string") stringEntries[k] = v;
+  }
+  return filterLoadoutForCharacter(character, stringEntries);
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -46,13 +66,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const db = getServiceClient();
 
-  const { data: ownedRows } = await db
-    .from("user_unlocks")
-    .select("collectable_key")
-    .eq("user_id", userId);
+  const [{ data: ownedRows }, { data: userRow }] = await Promise.all([
+    db.from("user_unlocks").select("collectable_key").eq("user_id", userId),
+    db.from("users").select("equipped_items").eq("id", userId).maybeSingle(),
+  ]);
   const owned = (ownedRows ?? []).map((r: { collectable_key: string }) => r.collectable_key);
   if (!characterSelectable(character, owned)) return res.status(403).json({ error: "locked" });
 
-  await db.from("users").update({ chosen_character: character, color }).eq("id", userId);
-  return res.status(200).json({ ok: true });
+  const equipped_items = pruneLoadoutOnCharacterSwitch(character, userRow?.equipped_items);
+  await db.from("users").update({ chosen_character: character, color, equipped_items }).eq("id", userId);
+  return res.status(200).json({ ok: true, equippedItems: equipped_items });
 }

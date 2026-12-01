@@ -1,4 +1,6 @@
-import { itemsInSlot, isFreeCollectable, collectableByKey, type Slot } from "../../shared/collectables.js";
+import {
+  itemsInSlot, itemsForCharacterInSlot, isFreeCollectable, collectableByKey, type Slot,
+} from "../../shared/collectables.js";
 import type { EquippedItems } from "../api-client";
 
 const SLOT_LABELS: Record<Slot, string> = {
@@ -24,9 +26,9 @@ function ItemIcon({ itemKey }: { itemKey: string }) {
 }
 
 // Equip UI shown on your own player card: one row per gear slot, each with a
-// chooser limited to owned items (free items + this user's unlocks).
+// chooser limited to signature items wearable by this hero (and owned).
 export function Loadout({
-  equipped, unlocks, saving, onChange,
+  characterKey, equipped, unlocks, saving, onChange,
 }: {
   characterKey: string | null;
   equipped: EquippedItems;
@@ -43,8 +45,10 @@ export function Loadout({
 
   return (
     <div className="loadout">
+      <p className="loadout-note">Signature hero gear — cross-hero outfits arrive in weekly updates.</p>
       {DISPLAY_ORDER.map((slot) => {
-        const owned = itemsInSlot(slot).filter((c) => isFreeCollectable(c.key) || unlocks.includes(c.key));
+        const owned = itemsForCharacterInSlot(characterKey, slot)
+          .filter((c) => isFreeCollectable(c.key) || unlocks.includes(c.key));
         const currentKey = equipped[slot] ?? "";
         const current = currentKey ? collectableByKey(currentKey) : undefined;
 
@@ -56,6 +60,8 @@ export function Loadout({
             </div>
           );
         }
+
+        const noneAllowed = owned.length === 0 && !currentKey;
 
         return (
           <div className="loadout-row" key={slot}>
@@ -73,11 +79,11 @@ export function Loadout({
             <select
               className="loadout-select"
               value={currentKey}
-              disabled={saving}
+              disabled={saving || noneAllowed}
               aria-label={`${SLOT_LABELS[slot]} slot`}
               onChange={(e) => setSlot(slot, e.target.value)}
             >
-              <option value="">None</option>
+              <option value="">{noneAllowed ? "None for this hero" : "None"}</option>
               {owned.map((c) => (
                 <option key={c.key} value={c.key}>{c.name}</option>
               ))}

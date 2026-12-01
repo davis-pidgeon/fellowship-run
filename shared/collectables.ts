@@ -100,6 +100,33 @@ export function itemsInSlot(slot: Slot): Collectable[] {
 export function defaultLoadoutFor(characterKey: string): Partial<Record<Slot, string>> {
   return BY_KEY.get(characterKey)?.defaultLoadout ?? {};
 }
+/**
+ * Whether `itemKey` is currently wearable by `characterKey`.
+ * Scoped to each hero's signature gear (`defaultLoadout`) for PIDG-5;
+ * cross-character overlays will be enabled incrementally in follow-up releases.
+ */
+export function isItemWearableBy(characterKey: string | null | undefined, itemKey: string): boolean {
+  if (!characterKey) return false;
+  return Object.values(defaultLoadoutFor(characterKey)).includes(itemKey);
+}
+export function itemsForCharacterInSlot(characterKey: string | null | undefined, slot: Slot): Collectable[] {
+  return itemsInSlot(slot).filter((c) => isItemWearableBy(characterKey, c.key));
+}
+export function filterLoadoutForCharacter(
+  characterKey: string | null | undefined,
+  loadout: Record<string, string>,
+): Record<string, string> {
+  const clean: Record<string, string> = {};
+  if (!characterKey) return clean;
+  for (const [slot, key] of Object.entries(loadout)) {
+    if (!SLOTS.includes(slot as Slot) || !key) continue;
+    const item = BY_KEY.get(key);
+    if (!item || item.kind !== "item" || item.slot !== slot) continue;
+    if (!isItemWearableBy(characterKey, key)) continue;
+    clean[slot] = key;
+  }
+  return clean;
+}
 export function isFreeCollectable(key: string): boolean {
   return BY_KEY.get(key)?.unlock.type === "free";
 }

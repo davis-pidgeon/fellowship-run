@@ -213,6 +213,7 @@ html, body { margin: 0; background: #14100a; overscroll-behavior: none; -webkit-
 .pd-badge.earned .pd-badge-name { color: #f4d98b; }
 .pd-badge-desc { font-size: 10px; opacity: 0.7; line-height: 1.25; }
 .loadout { display: flex; flex-direction: column; gap: 8px; max-width: 440px; margin: 0 auto; }
+.loadout-note { margin: 0 0 2px; font-size: 11.5px; opacity: 0.72; text-align: center; font-style: italic; }
 .loadout-row { display: flex; align-items: center; gap: 10px; padding: 9px 4px;
   border-bottom: 1px solid #3a2e1c; font-size: 14px; flex-wrap: wrap; }
 .loadout-slot-label { flex: 0 0 90px; text-transform: uppercase; letter-spacing: 1px; font-size: 11px; opacity: 0.6; }

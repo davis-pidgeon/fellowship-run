@@ -3,21 +3,26 @@ import { validateLoadout } from "./_lib/loadout";
 import { collectableByKey, type Collectable } from "../shared/collectables";
 
 describe("validateLoadout", () => {
-  it("accepts free items in the right slot for anyone", () => {
-    const r = validateLoadout({ weapon: "anduril" }, []);
-    expect(r).toEqual({ ok: true, clean: { weapon: "anduril" } });
+  it("accepts signature free items in the right slot for that hero", () => {
+    const r = validateLoadout({ weapon: "anduril", body: "gondor-mail" }, [], collectableByKey, "aragorn");
+    expect(r).toEqual({ ok: true, clean: { weapon: "anduril", body: "gondor-mail" } });
+  });
+
+  it("rejects cross-character items outside a hero's signature gear", () => {
+    expect(validateLoadout({ weapon: "anduril" }, [], collectableByKey, "frodo").ok).toBe(false);
+    expect(validateLoadout({ weapon: "anduril" }, [], collectableByKey, null).ok).toBe(false);
   });
 
   it("drops a slot set to empty/none", () => {
-    expect(validateLoadout({ weapon: "" }, [])).toEqual({ ok: true, clean: {} });
+    expect(validateLoadout({ weapon: "" }, [], collectableByKey, "frodo")).toEqual({ ok: true, clean: {} });
   });
 
   it("rejects an unknown item key", () => {
-    expect(validateLoadout({ weapon: "sauron-blade" }, []).ok).toBe(false);
+    expect(validateLoadout({ weapon: "sauron-blade" }, [], collectableByKey, "aragorn").ok).toBe(false);
   });
 
   it("rejects an item placed in the wrong slot", () => {
-    expect(validateLoadout({ head: "anduril" }, []).ok).toBe(false); // anduril is a weapon
+    expect(validateLoadout({ head: "anduril" }, [], collectableByKey, "aragorn").ok).toBe(false); // anduril is a weapon
   });
 
   // The launch catalog is entirely free-tier, so collectableByKey alone can't
@@ -37,11 +42,11 @@ describe("validateLoadout", () => {
       : collectableByKey(k);
 
   it("rejects an unlockable item the user does not own", () => {
-    expect(validateLoadout({ weapon: "test-relic" }, [], fakeLookup).ok).toBe(false);
+    expect(validateLoadout({ weapon: "test-relic" }, [], fakeLookup, "aragorn", () => true).ok).toBe(false);
   });
 
   it("accepts an unlockable item the user owns", () => {
-    expect(validateLoadout({ weapon: "test-relic" }, ["test-relic"], fakeLookup)).toEqual({
+    expect(validateLoadout({ weapon: "test-relic" }, ["test-relic"], fakeLookup, "aragorn", () => true)).toEqual({
       ok: true,
       clean: { weapon: "test-relic" },
     });

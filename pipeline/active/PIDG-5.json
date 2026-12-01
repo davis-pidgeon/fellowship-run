@@ -6,6 +6,14 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-5.md",
   "linearDocId": "3b4458e5-a77e-47f5-861f-0990d68e7855",
+  "scope": "signature-base-gear-only",
+  "followUpIssues": [
+    "PIDG-12",
+    "PIDG-13",
+    "PIDG-14",
+    "PIDG-15",
+    "PIDG-16"
+  ],
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -16,7 +24,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes (no white cartoon sclera, no eyebrow/nose/mouth clutter), snug grounded shoulders, moody muted Tolkien earth tones with rich pixel-by-pixel dithering, NO cloak/weapon/hat/shadow on bare bases, pure solid white bg -> cutout-white-bg.py -> normalize-sprites.py. ALL overlays MUST be real AI image-edits of that hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping!)."
   },
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-11-26T19:14:10Z",
+  "updatedAt": "2026-12-01T12:55:00Z",
   "tasks": [
     {
       "id": "gs0",
@@ -63,12 +71,34 @@
       "completedAt": "2026-11-26T19:12:04Z"
     },
     {
+      "id": "gs_scope",
+      "title": "Scope Loadout UI, validateLoadout, hero-switch pruning, and /api/me to each hero's signature base gear only",
+      "files": [
+        "shared/collectables.ts",
+        "shared/collectables.test.ts",
+        "api/_lib/loadout.ts",
+        "api/loadout.test.ts",
+        "api/character.ts",
+        "api/character.test.ts",
+        "api/me.ts",
+        "src/components/Loadout.tsx",
+        "src/components/Loadout.test.tsx",
+        "src/styles.css",
+        "scripts/make-qa-md.py",
+        "docs/wearables-qa.md"
+      ],
+      "acceptance": "Each hero only displays and can equip their own signature base gear; switching heroes clears non-matching items; universal schema & layers intact for PIDG-12..PIDG-16; npm test & npm run build green; committed.",
+      "status": "done",
+      "commit": "gs-scope",
+      "completedAt": "2026-12-01T12:55:00Z"
+    },
+    {
       "id": "gs3",
-      "title": "Generate 14 Golden-Standard Armory item icons (public/collectables/icons/*.png)",
+      "title": "Generate remaining 8 Golden-Standard Armory item icons (14/14 total in public/collectables/icons/*.png)",
       "files": [
         "public/collectables/icons/*.png"
       ],
-      "acceptance": "14 crisp Octopath/FF6 16-bit transparent Armory icons matching the golden standard; committed",
+      "acceptance": "All 14 crisp Octopath/FF6 16-bit transparent Armory icons matching the golden standard; committed",
       "status": "in_progress",
       "commit": "8b4aa2a",
       "completedIcons": [
@@ -93,33 +123,21 @@
     },
     {
       "id": "gs4",
-      "title": "Generate real AI image-edited default-loadout overlays for all 11 heroes via extract-overlay-diff.py",
+      "title": "Generate 20 signature default-loadout overlays for all 11 heroes via real AI image-edit + extract-overlay-diff.py",
       "files": [
         "public/collectables/overlays/*/*.png",
         "docs/wearables-qa.md",
         "docs/qa-previews/*/*.png"
       ],
-      "acceptance": "Every hero's signature default loadout items generated via real AI image-edit on that hero's bare base + extracted with scripts/extract-overlay-diff.py, visually verified, python3 scripts/make-qa-md.py run, showcase uploaded to PIDG-5, committed",
-      "status": "pending",
-      "commit": null
-    },
-    {
-      "id": "gs5",
-      "title": "Generate remaining universal AI image-edited overlays in checkpointed hero batches (respecting 429 quota cooldowns via resumeAfter)",
-      "files": [
-        "public/collectables/overlays/*/*.png",
-        "docs/wearables-qa.md",
-        "docs/qa-previews/*/*.png"
-      ],
-      "acceptance": "All remaining hero x item overlays generated via real AI image-edit + extract-overlay-diff.py, visually verified, python3 scripts/make-qa-md.py run, full QA sheet uploaded to PIDG-5, committed",
+      "acceptance": "All 20 signature default loadout overlays generated via real AI image-edit on each hero's bare base + extracted with scripts/extract-overlay-diff.py, visually verified, python3 scripts/make-qa-md.py run, showcase uploaded to PIDG-5, committed",
       "status": "pending",
       "commit": null
     },
     {
       "id": "gs6",
-      "title": "Full verification (npm test + npm run build), Stage push & upload final QA sheet to PIDG-5 -> pipeline:ready-for-qa",
+      "title": "Apply 0007_collectables.sql & backfill on Stage, verify tests/build/Preview, upload final QA gallery -> pipeline:ready-for-qa",
       "files": [],
-      "acceptance": "All tests & build green, pushed to origin/running-080826, final QA gallery uploaded to PIDG-5, moved to pipeline:ready-for-qa",
+      "acceptance": "0007_collectables.sql applied to Stage (plnfdfszuzomoumowasz) + backfill-unlocks.ts run, npm test & npm run build green, pushed to origin/running-080826, Preview QA verified, final QA gallery uploaded to PIDG-5, moved to pipeline:ready-for-qa",
       "status": "pending",
       "commit": null
     },
@@ -127,7 +145,7 @@
       "id": "gs7",
       "title": "Prod promotion & merge to main (GATED on pipeline:ship approval from @davispidgeon81)",
       "files": [],
-      "acceptance": "Only after pipeline:ship: Prod DB migrated & backfilled, deployed to Prod, running-080826 merged to main, PIDG-5 moved to pipeline:released",
+      "acceptance": "Only after pipeline:ship: Prod DB (qdwuzvztnzxtouowjmjx) migrated & backfilled, deployed to Prod, running-080826 merged to main, PIDG-5 moved to pipeline:released",
       "status": "waiting_approval",
       "commit": null
     }

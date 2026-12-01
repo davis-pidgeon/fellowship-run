@@ -9,6 +9,7 @@ import { memberTotal, activitiesForFellowship, multiplierFor } from "../shared/f
 import type { Fellowship, RunActivity } from "../shared/types.js";
 import { weekStart } from "../shared/weeks.js";
 import { weekMiles, type FellowshipInput } from "../shared/weekly.js";
+import { filterLoadoutForCharacter } from "../shared/collectables.js";
 
 export interface RankingRow {
   id: string; name: string; pooledMiles: number; memberCount: number;
@@ -169,9 +170,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const { data: myUnlockRows } = await db.from("user_unlocks").select("collectable_key").eq("user_id", userId);
   const myUnlocks = (myUnlockRows ?? []).map((r: { collectable_key: string }) => r.collectable_key);
-  const equippedOf = (u: { equipped_items?: unknown }): Record<string, string> =>
-    (u.equipped_items && typeof u.equipped_items === "object" && !Array.isArray(u.equipped_items))
+  const equippedOf = (u: { chosen_character?: string | null; equipped_items?: unknown }): Record<string, string> => {
+    const raw = (u.equipped_items && typeof u.equipped_items === "object" && !Array.isArray(u.equipped_items))
       ? (u.equipped_items as Record<string, string>) : {};
+    return filterLoadoutForCharacter(u.chosen_character, raw);
+  };
 
   const { data: memberships } = await db
     .from("fellowship_members")

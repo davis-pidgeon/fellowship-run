@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
-  COLLECTABLES, collectableByKey, itemsInSlot, defaultLoadoutFor, isFreeCollectable, unlockHint, SLOTS,
+  COLLECTABLES, collectableByKey, itemsInSlot, defaultLoadoutFor,
+  isItemWearableBy, itemsForCharacterInSlot, filterLoadoutForCharacter,
+  isFreeCollectable, unlockHint, SLOTS,
 } from "./collectables.js";
 
 describe("collectables catalog", () => {
@@ -46,6 +48,22 @@ describe("collectables catalog", () => {
     for (const it of COLLECTABLES.filter((c) => c.kind === "item" && c.tier === "default")) {
       expect(it.unlock.type).toBe("free");
     }
+  });
+  it("scopes wearable items to each hero's signature base gear", () => {
+    expect(isItemWearableBy("aragorn", "anduril")).toBe(true);
+    expect(isItemWearableBy("aragorn", "gondor-mail")).toBe(true);
+    expect(isItemWearableBy("aragorn", "gandalf-staff")).toBe(false);
+    expect(isItemWearableBy(null, "anduril")).toBe(false);
+    expect(itemsForCharacterInSlot("gandalf", "weapon").map((c) => c.key)).toEqual(["gandalf-staff"]);
+    expect(itemsForCharacterInSlot("gandalf", "accessory")).toEqual([]);
+    expect(filterLoadoutForCharacter("sam", {
+      weapon: "sting",
+      body: "elven-cloak",
+      accessory: "sam-backpack",
+    })).toEqual({
+      body: "elven-cloak",
+      accessory: "sam-backpack",
+    });
   });
 });
 

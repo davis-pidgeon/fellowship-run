@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isValidCharacter, characterSelectable } from "./character";
+import { isValidCharacter, characterSelectable, pruneLoadoutOnCharacterSwitch } from "./character";
 import { collectableByKey, type Collectable } from "../shared/collectables";
 
 describe("isValidCharacter", () => {
@@ -31,5 +31,22 @@ describe("characterSelectable", () => {
 
   it("an unlockable character IS selectable with ownership", () => {
     expect(characterSelectable("test-hero", ["test-hero"], fakeLookup)).toBe(true);
+  });
+});
+
+describe("pruneLoadoutOnCharacterSwitch", () => {
+  it("drops items not wearable by the new hero and keeps shared signature items", () => {
+    expect(
+      pruneLoadoutOnCharacterSwitch("sam", {
+        weapon: "sting",
+        body: "elven-cloak",
+        accessory: "one-ring",
+      }),
+    ).toEqual({ body: "elven-cloak" });
+    expect(pruneLoadoutOnCharacterSwitch("aragorn", null)).toEqual({});
+    expect(pruneLoadoutOnCharacterSwitch("aragorn", { weapon: "anduril", body: "gondor-mail" })).toEqual({
+      weapon: "anduril",
+      body: "gondor-mail",
+    });
   });
 });

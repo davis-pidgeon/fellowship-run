@@ -53,4 +53,11 @@ describe("Loadout", () => {
     render(<Loadout characterKey="gandalf" equipped={{}} unlocks={[]} saving onChange={() => {}} />);
     expect(screen.getByLabelText("Weapon slot")).toBeDisabled();
   });
+
+  it("only offers signature items for the active hero and disables empty slots", () => {
+    render(<Loadout characterKey="gandalf" equipped={{}} unlocks={[]} saving={false} onChange={() => {}} />);
+    const weaponOptions = [...(screen.getByLabelText("Weapon slot") as HTMLSelectElement).options].map((o) => o.value);
+    expect(weaponOptions).toEqual(["", "gandalf-staff"]);
+    expect(screen.getByLabelText("Accessory slot")).toBeDisabled();
+  });
 });
