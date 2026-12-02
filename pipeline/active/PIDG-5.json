@@ -24,7 +24,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes (no white cartoon sclera, no eyebrow/nose/mouth clutter), snug grounded shoulders, moody muted Tolkien earth tones with rich pixel-by-pixel dithering, NO cloak/weapon/hat/shadow on bare bases, pure solid white bg -> cutout-white-bg.py -> normalize-sprites.py. ALL overlays MUST be real AI image-edits of that hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping!)."
   },
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-12-01T12:55:00Z",
+  "updatedAt": "2026-12-02T23:10:00Z",
   "tasks": [
     {
       "id": "gs0",
@@ -99,17 +99,16 @@
         "public/collectables/icons/*.png"
       ],
       "acceptance": "All 14 crisp Octopath/FF6 16-bit transparent Armory icons matching the golden standard; committed",
-      "status": "in_progress",
-      "commit": "8b4aa2a",
+      "status": "done",
+      "commit": "gs3-icons-complete",
+      "completedAt": "2026-12-02T23:10:00Z",
       "completedIcons": [
         "gandalf-hat",
         "dwarven-helm",
         "rohan-helm",
         "grey-cloak",
         "elven-cloak",
-        "gondor-mail"
-      ],
-      "remainingIcons": [
+        "gondor-mail",
         "gandalf-staff",
         "anduril",
         "sting",
@@ -119,7 +118,7 @@
         "sam-backpack",
         "horn-of-gondor"
       ],
-      "resumeAfter": "2026-12-02T23:05:00Z"
+      "remainingIcons": []
     },
     {
       "id": "gs4",
@@ -130,7 +129,7 @@
         "docs/qa-previews/*/*.png"
       ],
       "acceptance": "All 20 signature default loadout overlays generated via real AI image-edit on each hero's bare base + extracted with scripts/extract-overlay-diff.py, visually verified, python3 scripts/make-qa-md.py run, showcase uploaded to PIDG-5, committed",
-      "status": "pending",
+      "status": "in_progress",
       "commit": null
     },
     {
