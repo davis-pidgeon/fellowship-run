@@ -4,14 +4,14 @@
 
 ## Current Asset Progress
 - **Golden-Standard Bare Hero Bases (`gs1` + `gs2`):** `11/11` complete
-- **Armory Icons (`gs3`):** `14/14` complete *(8 remaining icons paused on image-gen 429 quota cooldown until ~`2026-12-02T23:05:00Z`)*
-- **PIDG-5 Signature Overlays (`gs4`):** `0/20` complete *(scoped to Signature Base Gear Only)*
+- **Armory Icons (`gs3`):** `14/14` complete
+- **PIDG-5 Signature Overlays (`gs4`):** `1/20` complete *(scoped to Signature Base Gear Only)*
 - **Cross-Character Overlays (Weekly Follow-Up Tickets):** `0/134` complete
 
 ## Hero Summary
 | Character | Race | Signature Default Loadout | Signature Ready | Total Ready |
 | :--- | :--- | :--- | :---: | :---: |
-| [Frodo (Hobbit)](#frodo) | `hobbit` | `weapon: sting`, `body: elven-cloak`, `accessory: one-ring` | 0/3 | 0/14 |
+| [Frodo (Hobbit)](#frodo) | `hobbit` | `weapon: sting`, `body: elven-cloak`, `accessory: one-ring` | 1/3 | 1/14 |
 | [Sam (Hobbit)](#sam) | `hobbit` | `body: elven-cloak`, `accessory: sam-backpack` | 0/2 | 0/14 |
 | [Aragorn (Ranger)](#aragorn) | `man` | `weapon: anduril`, `body: gondor-mail` | 0/2 | 0/14 |
 | [Legolas (Elf)](#legolas) | `elf` | `weapon: legolas-bow`, `body: elven-cloak` | 0/2 | 0/14 |
@@ -30,11 +30,15 @@
 
 - **Race:** `hobbit`
 - **Default Loadout:** `weapon: sting`, `body: elven-cloak`, `accessory: one-ring`
-- **Signature Overlays Ready:** `0/3` *(Total: `0/14`)*
+- **Signature Overlays Ready:** `1/3` *(Total: `1/14`)*
 
 | Bare Base Sprite | Signature Default Loadout |
 | :---: | :---: |
 | ![Frodo (Hobbit) bare base](../public/sprites/frodo.png) | ⏳ Pending `gs4` (waiting on image-gen quota reset) |
+
+**Full Hero QA Strip:**
+
+![Frodo (Hobbit) QA Strip](qa-previews/frodo/strip.png)
 
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
@@ -47,7 +51,7 @@
 | `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | Deferred (Weekly) | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | _Overlay not generated yet (`gs4`)_ | ⏳ Pending `gs4` |
+| `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![frodo + elven-cloak](qa-previews/frodo/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | Deferred (Weekly) | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `accessory` | **The One Ring** (`one-ring`) | ⭐ **Signature** | ![one-ring](../public/collectables/icons/one-ring.png) | _Overlay not generated yet (`gs4`)_ | ⏳ Pending `gs4` |
 | `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
