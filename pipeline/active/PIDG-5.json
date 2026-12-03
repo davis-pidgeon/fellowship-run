@@ -146,18 +146,18 @@
         "gandalf/head__gandalf-hat",
         "gandalf/body__grey-cloak",
         "boromir/body__gondor-mail",
-        "arwen/body__elven-cloak"
-      ],
-      "remainingOverlays": [
-        "gandalf/weapon__gandalf-staff",
         "boromir/accessory__horn-of-gondor",
         "merry/body__elven-cloak",
         "pippin/body__elven-cloak",
+        "arwen/body__elven-cloak",
         "eowyn/head__rohan-helm"
+      ],
+      "remainingOverlays": [
+        "gandalf/weapon__gandalf-staff"
       ],
       "resumeAfter": "2026-12-03T21:10:00Z",
       "cooldownReason": "Image-generator 5-hour quota reset (4h44m24s from 2026-12-03T16:22:01Z; 1 gandalf-staff candidate bent the right sleeve/hand up to belt height leaving 3 hands so it was rejected per Hand-Anchor Rule)",
-      "handPlacementNote": "Per @davispidgeon81 (2026-12-03 04:29Z & 15:18Z): Leave aragorn/weapon__anduril, legolas/weapon__legolas-bow, gandalf/head__gandalf-hat, and gandalf/body__grey-cloak untouched until gs4 completes 20/20. Finish these remaining 5 overlays first incorporating all feedback: (1) Hand-Anchor Rule: for gandalf/weapon__gandalf-staff do NOT attach main_gandalf.png — attach ONLY white_bases/gandalf.png + white_icons/gandalf-staff.png + white-bg gimli+axe grip ref; keep Gandalf's grey sleeve full-length and BOTH hands at the EXACT SAME lower hip y-level below his belt (zero shortened sleeve or raised wrist) and grip the staff slightly diagonal/vertical right through his lowest hanging fist (strictly 2 hands total); for boromir/accessory__horn-of-gondor hang the horn at his hip on a strap with BOTH hands empty and unchanged at his sides. (2) Proportional Hats/Helms: keep eowyn/head__rohan-helm snugly fitted and proportional to the head (like gimli/head__dwarven-helm, NOT oversized). (3) Cloak Collar/Beard Clearance: keep merry/body__elven-cloak and pippin/body__elven-cloak collars cleanly at shoulder/collarbone level below chin/face. Verify composite previews in docs/qa-previews/ before committing."
+      "handPlacementNote": "Per @davispidgeon81 (2026-12-03 04:29Z & 15:18Z): 19/20 signature overlays complete (boromir, merry, pippin, eowyn finished & verified!). Leave aragorn/weapon__anduril, legolas/weapon__legolas-bow, gandalf/head__gandalf-hat, and gandalf/body__grey-cloak untouched until gs4 completes 20/20. Only 1 overlay remains in gs4: gandalf/weapon__gandalf-staff. For gandalf/weapon__gandalf-staff do NOT attach main_gandalf.png — attach ONLY white_bases/gandalf.png + white_icons/gandalf-staff.png + white-bg gimli+axe grip ref; keep Gandalf's grey sleeve full-length and BOTH hands at the EXACT SAME lower hip y-level below his belt (zero shortened sleeve or raised wrist) and grip the staff slightly diagonal/vertical right through his lowest hanging fist (strictly 2 hands total). Verify composite preview in docs/qa-previews/gandalf/ before committing."
     },
     {
       "id": "gs5_polish",
