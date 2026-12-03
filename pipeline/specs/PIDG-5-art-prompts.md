@@ -44,9 +44,9 @@ EDIT the attached exact 16-bit pixel-art <HERO_NAME> base sprite (<PATH_TO_HERO_
 STRICT EDIT DISCIPLINE:
 - Keep the character's EXACT position, scale, face, 2px vertical RPG eyes, hair, boots, coarse ~30px 16-bit pixel grid, moody Octopath/FF6 shading, and PURE SOLID WHITE (#FFFFFF) background 100% IDENTICAL to the attached base sprite!
 - Cloaks MUST drape over shoulders and flow BEHIND the body and legs (leaving front tunic/chest clearly visible — NEVER a flat front apron!).
-- Weapons MUST be naturally gripped inside the hand with fingers wrapped around the hilt/haft.
+- **Hand-Anchor Rule (STRICT — Zero Extra Hands):** Keep BOTH arms and hands in their EXACT bare-base hanging positions at the sides/hips! NEVER raise, bend, or extend a new arm/hand — because overlays layer ON TOP of the untouched bare base sprite (`public/sprites/<hero>.png`), moving an arm leaves the original hanging hand visible underneath (causing 2–3 hands!). Instead, grip any held weapon or staff (`gandalf-staff`, `anduril`, `legolas-bow`, etc.) directly inside the hero's existing hanging hand right at hip level (just like `frodo/weapon__sting` and `gimli/weapon__gimli-axe`).
 - Hats/helms MUST sit cleanly ABOVE the eyes so the hero's exact 2px vertical eyes remain fully visible.
-- Accessories (horn at hip, one ring on chain at collar, backpack behind shoulders with straps & bedroll peeking over shoulders) MUST integrate naturally without covering the face.
+- Accessories (horn slung on a leather baldric/strap at the hip keeping BOTH hands empty and unchanged at sides, one ring on chain at collar, backpack behind shoulders with straps & bedroll peeking over shoulders) MUST integrate naturally without covering the face or adding/moving hands.
 - NO cast ground shadow, NO border, NO text.
 ```
 
@@ -54,7 +54,7 @@ After generating each AI-edited image:
 1. Cut out white background: `python3 scripts/cutout-white-bg.py <edited.jpg> /tmp/edit_<hero>_<item>.png`
 2. Extract pixel-locked transparent 512×768 overlay diff:
    `python3 scripts/extract-overlay-diff.py public/sprites/_orig/<hero>.png /tmp/edit_<hero>_<item>.png <race> public/collectables/overlays/<hero>/<slot>__<item>.png`
-3. Visually verify on a composite preview sheet (base + overlay), run `python3 scripts/make-qa-md.py` to refresh `docs/wearables-qa.md` + `docs/qa-previews/`, and upload batch QA sheets directly into a Linear comment on `PIDG-5` via `prepare_file_upload` + `upload_linear_image.py`!
+3. Visually verify the composite preview (`docs/qa-previews/<hero>/<slot>__<item>.png` via `read_file`) BEFORE committing — confirm **strictly 2 hands total** (no ghost/duplicate base hand) and zero cardboard-apron overlap, run `python3 scripts/make-qa-md.py` to refresh `docs/wearables-qa.md` + `docs/qa-previews/`, and upload batch QA sheets directly into a Linear comment on `PIDG-5` via `prepare_file_upload` + `upload_linear_image.py`!
 
 ---
 

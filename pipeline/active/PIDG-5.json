@@ -21,10 +21,10 @@
       "git show main:public/sprites/aragorn.png",
       "git show main:public/sprites/gandalf.png"
     ],
-    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes (no white cartoon sclera, no eyebrow/nose/mouth clutter), snug grounded shoulders, moody muted Tolkien earth tones with rich pixel-by-pixel dithering, NO cloak/weapon/hat/shadow on bare bases, pure solid white bg -> cutout-white-bg.py -> normalize-sprites.py. ALL overlays MUST be real AI image-edits of that hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping!)."
+    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes (no white cartoon sclera, no eyebrow/nose/mouth clutter), snug grounded shoulders, moody muted Tolkien earth tones with rich pixel-by-pixel dithering, NO cloak/weapon/hat/shadow on bare bases, pure solid white bg -> cutout-white-bg.py -> normalize-sprites.py. ALL overlays MUST be real AI image-edits of that hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping!). HAND-ANCHOR RULE: Because overlays layer on top of the untouched bare base sprite, NEVER raise/extend an arm or draw a new hand — keep BOTH arms/hands at their exact bare-base hip positions and grip weapons/staves right at the existing hanging hand (like frodo/weapon__sting and gimli/weapon__gimli-axe); strictly 2 hands total."
   },
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-12-03T04:21:00Z",
+  "updatedAt": "2026-12-03T04:33:00Z",
   "tasks": [
     {
       "id": "gs0",
@@ -155,7 +155,24 @@
         "arwen/body__elven-cloak",
         "eowyn/head__rohan-helm"
       ],
-      "resumeAfter": "2026-12-03T09:11:00Z"
+      "resumeAfter": "2026-12-03T09:11:00Z",
+      "handPlacementNote": "Per @davispidgeon81 (2026-12-03): Leave aragorn/weapon__anduril and legolas/weapon__legolas-bow untouched for now. Finish these remaining 10 overlays first using the strict Hand-Anchor Rule: for gandalf/weapon__gandalf-staff keep BOTH arms/hands at their exact bare-base hip positions (grip staff at existing hanging hand, do NOT raise arm or add a hand); for boromir/accessory__horn-of-gondor hang the horn at his hip on a strap with BOTH hands empty and unchanged at his sides. Verify composite previews in docs/qa-previews/ for strictly 2 hands total before committing."
+    },
+    {
+      "id": "gs5_polish",
+      "title": "Optional Post-20/20 Polish: Regenerate aragorn/weapon__anduril & legolas/weapon__legolas-bow with strictly 2 hands total (if capacity permits)",
+      "optional": true,
+      "dependsOn": "gs4",
+      "files": [
+        "public/collectables/overlays/aragorn/weapon__anduril.png",
+        "public/collectables/overlays/legolas/weapon__legolas-bow.png",
+        "docs/wearables-qa.md",
+        "docs/qa-previews/aragorn/*",
+        "docs/qa-previews/legolas/*"
+      ],
+      "acceptance": "ONLY run AFTER gs4 completes all 20/20 signature overlays, if image-generator capacity permits: regenerate aragorn/weapon__anduril and legolas/weapon__legolas-bow gripping each weapon directly at the hero's existing bare-base hanging hip hand (no raised/extended arm or extra hand; strictly 2 hands total), refresh docs/wearables-qa.md, verify composite previews via read_file, and commit. If image-generator hits HTTP 429 right after gs4, do NOT block gs6 indefinitely on a multi-day lockout: post gs4 20/20 status and ask @davispidgeon81 whether to wait for reset or ship 20/20 Stage QA as-is.",
+      "status": "pending",
+      "commit": null
     },
     {
       "id": "gs6",
