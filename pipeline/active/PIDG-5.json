@@ -24,7 +24,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes (no white cartoon sclera, no eyebrow/nose/mouth clutter), snug grounded shoulders, moody muted Tolkien earth tones with rich pixel-by-pixel dithering, NO cloak/weapon/hat/shadow on bare bases, pure solid white bg -> cutout-white-bg.py -> normalize-sprites.py. ALL overlays MUST be real AI image-edits of that hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping!). HAND-ANCHOR RULE: Because overlays layer on top of the untouched bare base sprite, NEVER raise/extend an arm or draw a new hand — keep BOTH arms/hands at their exact bare-base hip positions and grip weapons/staves right at the existing hanging hand (like frodo/weapon__sting and gimli/weapon__gimli-axe); strictly 2 hands total."
   },
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-12-03T11:14:00Z",
+  "updatedAt": "2026-12-03T16:23:00Z",
   "tasks": [
     {
       "id": "gs0",
@@ -155,23 +155,26 @@
         "pippin/body__elven-cloak",
         "eowyn/head__rohan-helm"
       ],
-      "resumeAfter": "2026-12-03T16:10:00Z",
-      "cooldownReason": "Image-generator 5-hour quota reset (4h57m19s from 2026-12-03T11:09Z)",
-      "handPlacementNote": "Per @davispidgeon81 (2026-12-03): Leave aragorn/weapon__anduril and legolas/weapon__legolas-bow untouched for now. Finish these remaining 5 overlays first using the strict Hand-Anchor Rule: for gandalf/weapon__gandalf-staff do NOT attach main_gandalf.png (which had a higher belt-level hand) — attach ONLY white_bases/gandalf.png + icons/gandalf-staff.png + gimli/weapon__gimli-axe.png and grip the staff directly at Gandalf's existing lower bare-base hip hand below his belt (strictly 2 hands total); for boromir/accessory__horn-of-gondor hang the horn at his hip on a strap with BOTH hands empty and unchanged at his sides. Verify composite previews in docs/qa-previews/ for strictly 2 hands total before committing."
+      "resumeAfter": "2026-12-03T21:10:00Z",
+      "cooldownReason": "Image-generator 5-hour quota reset (4h44m24s from 2026-12-03T16:22:01Z; 1 gandalf-staff candidate bent the right sleeve/hand up to belt height leaving 3 hands so it was rejected per Hand-Anchor Rule)",
+      "handPlacementNote": "Per @davispidgeon81 (2026-12-03 04:29Z & 15:18Z): Leave aragorn/weapon__anduril, legolas/weapon__legolas-bow, gandalf/head__gandalf-hat, and gandalf/body__grey-cloak untouched until gs4 completes 20/20. Finish these remaining 5 overlays first incorporating all feedback: (1) Hand-Anchor Rule: for gandalf/weapon__gandalf-staff do NOT attach main_gandalf.png — attach ONLY white_bases/gandalf.png + white_icons/gandalf-staff.png + white-bg gimli+axe grip ref; keep Gandalf's grey sleeve full-length and BOTH hands at the EXACT SAME lower hip y-level below his belt (zero shortened sleeve or raised wrist) and grip the staff slightly diagonal/vertical right through his lowest hanging fist (strictly 2 hands total); for boromir/accessory__horn-of-gondor hang the horn at his hip on a strap with BOTH hands empty and unchanged at his sides. (2) Proportional Hats/Helms: keep eowyn/head__rohan-helm snugly fitted and proportional to the head (like gimli/head__dwarven-helm, NOT oversized). (3) Cloak Collar/Beard Clearance: keep merry/body__elven-cloak and pippin/body__elven-cloak collars cleanly at shoulder/collarbone level below chin/face. Verify composite previews in docs/qa-previews/ before committing."
     },
     {
       "id": "gs5_polish",
-      "title": "Optional Post-20/20 Polish: Regenerate aragorn/weapon__anduril & legolas/weapon__legolas-bow with strictly 2 hands total (if capacity permits)",
+      "title": "Optional Post-20/20 Polish: Fix Gandalf hat/cloak & Aragorn/Legolas extra hands (if capacity permits)",
       "optional": true,
       "dependsOn": "gs4",
       "files": [
+        "public/collectables/overlays/gandalf/head__gandalf-hat.png",
+        "public/collectables/overlays/gandalf/body__grey-cloak.png",
         "public/collectables/overlays/aragorn/weapon__anduril.png",
         "public/collectables/overlays/legolas/weapon__legolas-bow.png",
         "docs/wearables-qa.md",
+        "docs/qa-previews/gandalf/*",
         "docs/qa-previews/aragorn/*",
         "docs/qa-previews/legolas/*"
       ],
-      "acceptance": "ONLY run AFTER gs4 completes all 20/20 signature overlays, if image-generator capacity permits: regenerate aragorn/weapon__anduril and legolas/weapon__legolas-bow gripping each weapon directly at the hero's existing bare-base hanging hip hand (no raised/extended arm or extra hand; strictly 2 hands total), refresh docs/wearables-qa.md, verify composite previews via read_file, and commit. If image-generator hits HTTP 429 right after gs4, do NOT block gs6 indefinitely on a multi-day lockout: post gs4 20/20 status and ask @davispidgeon81 whether to wait for reset or ship 20/20 Stage QA as-is.",
+      "acceptance": "ONLY run AFTER gs4 completes all 20/20 signature overlays, if image-generator capacity permits: (1) regenerate gandalf/head__gandalf-hat smaller & snugger (matching main:public/sprites/gandalf.png proportions, NOT oversized) and gandalf/body__grey-cloak parted behind/around his beard so his white beard is 100% uncovered; (2) regenerate aragorn/weapon__anduril and legolas/weapon__legolas-bow gripping each weapon directly at the hero's existing bare-base hanging hip hand (strictly 2 hands total). Refresh docs/wearables-qa.md, verify composite previews via read_file, and commit. If image-generator hits HTTP 429 right after gs4, do NOT block gs6 indefinitely on a multi-day lockout: post gs4 20/20 status and ask @davispidgeon81 whether to wait for reset or ship 20/20 Stage QA as-is.",
       "status": "pending",
       "commit": null
     },
