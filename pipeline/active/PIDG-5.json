@@ -24,7 +24,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes (no white cartoon sclera, no eyebrow/nose/mouth clutter), snug grounded shoulders, moody muted Tolkien earth tones with rich pixel-by-pixel dithering, NO cloak/weapon/hat/shadow on bare bases, pure solid white bg -> cutout-white-bg.py -> normalize-sprites.py. ALL overlays MUST be real AI image-edits of that hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping!)."
   },
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-12-02T23:13:30Z",
+  "updatedAt": "2026-12-03T04:21:00Z",
   "tasks": [
     {
       "id": "gs0",
@@ -132,9 +132,7 @@
       "status": "in_progress",
       "commit": null,
       "completedOverlays": [
-        "frodo/body__elven-cloak"
-      ],
-      "remainingOverlays": [
+        "frodo/body__elven-cloak",
         "frodo/weapon__sting",
         "frodo/accessory__one-ring",
         "sam/body__elven-cloak",
@@ -143,7 +141,9 @@
         "aragorn/body__gondor-mail",
         "legolas/weapon__legolas-bow",
         "legolas/body__elven-cloak",
-        "gimli/weapon__gimli-axe",
+        "gimli/weapon__gimli-axe"
+      ],
+      "remainingOverlays": [
         "gimli/head__dwarven-helm",
         "gandalf/weapon__gandalf-staff",
         "gandalf/head__gandalf-hat",
@@ -155,7 +155,7 @@
         "arwen/body__elven-cloak",
         "eowyn/head__rohan-helm"
       ],
-      "resumeAfter": "2026-12-03T04:11:00Z"
+      "resumeAfter": "2026-12-03T09:11:00Z"
     },
     {
       "id": "gs6",

@@ -13,7 +13,7 @@
   - `PIDG-14` — Wearables Weekly 3/5: Universal Accessories — Ring, Pack & Horn (30 overlays)
   - `PIDG-15` — Wearables Weekly 4/5: Universal Blades & Elven Bow (30 overlays)
   - `PIDG-16` — Wearables Weekly 5/5: Universal Staff & Battle Axe (20 overlays)
-- **Art:** Golden-Standard ~28–34px Octopath/FF6 HD-2D pixel grid matching `public/sprites/_orig/aragorn.png` and `git show main:public/sprites/gandalf.png` (`pipeline/specs/PIDG-5-art-prompts.md`). 14/14 Armory icons (`gs3`) and 1/20 signature overlays (`frodo/body__elven-cloak`) complete; remaining 19 overlays paused for image-gen quota reset (`2026-12-03T04:11:00Z`).
+- **Art:** Golden-Standard ~28–34px Octopath/FF6 HD-2D pixel grid matching `public/sprites/_orig/aragorn.png` and `git show main:public/sprites/gandalf.png` (`pipeline/specs/PIDG-5-art-prompts.md`). 14/14 Armory icons (`gs3`) and 10/20 signature overlays complete (`frodo`, `sam`, `aragorn`, `legolas` default loadouts + `gimli/weapon__gimli-axe`); remaining 10 overlays paused for image-gen quota reset (`2026-12-03T09:11:00Z`).
 - **Stage & Prod:** Full Supabase + Vercel pipeline (`plnfdfszuzomoumowasz` for Stage, `qdwuzvztnzxtouowjmjx` for Prod; Prod strictly gated on `pipeline:ship`).
 
 ## Atomic Checkpointed Build Tasks
@@ -22,6 +22,6 @@
 3. **`gs2` (done):** Remaining 5 bare hero bases (`boromir`, `merry`, `pippin`, `arwen`, `eowyn`) cut out & normalized (11/11 complete).
 4. **`gs_scope` (done):** Scope `Loadout.tsx`, `validateLoadout`, `api/character.ts` hero switch pruning, `api/me.ts`, and `scripts/make-qa-md.py` to each hero's signature base gear only; update unit tests (`npm test` + `npm run build` green).
 5. **`gs3` (done):** All 14 Golden-Standard Armory item icons (`public/collectables/icons/*.png`) generated, cut out, and normalized (`7266d71`).
-6. **`gs4` (in_progress, 1/20 done, `resumeAfter: 2026-12-03T04:11:00Z`):** Generate the **20 signature default-loadout overlays** across all 11 heroes (`DEFAULT_LOADOUTS`) via real AI image-edit + `scripts/extract-overlay-diff.py` (`frodo/body__elven-cloak` done, 19 remaining); run `python3 scripts/make-qa-md.py` and upload QA showcase PNGs to `PIDG-5`. Commit.
+6. **`gs4` (in_progress, 10/20 done, `resumeAfter: 2026-12-03T09:11:00Z`):** Generate the **20 signature default-loadout overlays** across all 11 heroes (`DEFAULT_LOADOUTS`) via real AI image-edit + `scripts/extract-overlay-diff.py` (`frodo` 3/3, `sam` 2/2, `aragorn` 2/2, `legolas` 2/2, `gimli/weapon__gimli-axe` done; 10 remaining); run `python3 scripts/make-qa-md.py` and upload QA showcase PNGs to `PIDG-5`. Commit.
 7. **`gs6` (pending):** Apply `0007_collectables.sql` to Stage Supabase (`plnfdfszuzomoumowasz`), run `scripts/backfill-unlocks.ts`, verify `npm test` + `npm run build`, push `running-080826`, verify Vercel Stage Preview, upload final QA sheet to `PIDG-5`, and move to `pipeline:ready-for-qa`.
 8. **`gs7` (waiting_approval — Gated on `pipeline:ship`):** Apply `0007_collectables.sql` to Prod (`qdwuzvztnzxtouowjmjx`), backfill Prod users, `vercel --prod`, merge `running-080826` → `main`, move to `pipeline:released`.
