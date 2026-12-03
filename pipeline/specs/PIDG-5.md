@@ -3,7 +3,7 @@
 - **Linear Issue:** https://linear.app/the-pidgeons/issue/PIDG-5/finish-and-ship-collectables-and-wearable-gear-running-080826
 - **Linear Spec Doc:** https://linear.app/the-pidgeons/document/collectables-and-wearable-gear-running-080826-release-spec-draft-f445496af414
 - **Branch:** `running-080826`
-- **Status:** `pipeline:building` (scoped to **Signature Base Gear Only** per `@davispidgeon81` on `2026-12-01`)
+- **Status:** `pipeline:ready-for-qa` (scoped to **Signature Base Gear Only** per `@davispidgeon81` on `2026-12-01`)
 
 ## Decisions Locked In
 - **Scope (`2026-12-01` @davispidgeon81):** Launch `PIDG-5` with **each hero's signature base gear only** (**20** `DEFAULT_LOADOUTS` overlays + all **14** Armory icons), enforcing signature-only equipping in `Loadout.tsx`, `validateLoadout`, hero switching (`api/character.ts`), and `api/me.ts`, while keeping `0007_collectables.sql` and the universal layer architecture intact.
@@ -24,5 +24,5 @@
 5. **`gs3` (done):** All 14 Golden-Standard Armory item icons (`public/collectables/icons/*.png`) generated, cut out, and normalized (`7266d71`).
 6. **`gs4` (done, 20/20):** All 20 signature default-loadout overlays complete (`gandalf/weapon__gandalf-staff` finished via ~20° diagonal hip-anchor AI edit + `scripts/extract-overlay-diff.py`, strictly 2 hands total). `docs/wearables-qa.md` and `docs/qa-previews/` refreshed.
 7. **`gs5_polish` (done):** Regenerated `gandalf/head__gandalf-hat` (compact snug fit), `gandalf/body__grey-cloak` (open-front drape leaving white beard 100% uncovered), `aragorn/weapon__anduril` (hip-fist grip, strictly 2 hands), and `legolas/weapon__legolas-bow` (diagonal hip-fist grip, strictly 2 hands). Refreshed `docs/wearables-qa.md` and `docs/qa-previews/`.
-8. **`gs6` (pending):** Apply `0007_collectables.sql` to Stage Supabase (`plnfdfszuzomoumowasz`), run `scripts/backfill-unlocks.ts`, verify `npm test` + `npm run build`, push `running-080826`, verify Vercel Stage Preview, upload final QA sheet to `PIDG-5`, and move to `pipeline:ready-for-qa`.
+8. **`gs6` (done):** `0007_collectables.sql` verified on Stage Supabase (`plnfdfszuzomoumowasz`) + `scripts/backfill-unlocks.ts` executed cleanly, `npm test` (`40/40` files, `222/222` tests) + `npm run build` green, pushed to `origin/running-080826`, Stage Preview live and API-verified at `https://fellowship-cnu73i4hp-fellowship81.vercel.app`, final QA gallery uploaded to `PIDG-5`, moved to `pipeline:ready-for-qa`.
 9. **`gs7` (waiting_approval — Gated on `pipeline:ship`):** Apply `0007_collectables.sql` to Prod (`qdwuzvztnzxtouowjmjx`), backfill Prod users, `vercel --prod`, merge `running-080826` → `main`, move to `pipeline:released`.

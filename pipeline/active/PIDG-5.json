@@ -24,7 +24,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes (no white cartoon sclera, no eyebrow/nose/mouth clutter), snug grounded shoulders, moody muted Tolkien earth tones with rich pixel-by-pixel dithering, NO cloak/weapon/hat/shadow on bare bases, pure solid white bg -> cutout-white-bg.py -> normalize-sprites.py. ALL overlays MUST be real AI image-edits of that hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping!). HAND-ANCHOR RULE: Because overlays layer on top of the untouched bare base sprite, NEVER raise/extend an arm or draw a new hand — keep BOTH arms/hands at their exact bare-base hip positions and grip weapons/staves right at the existing hanging hand (like frodo/weapon__sting and gimli/weapon__gimli-axe); strictly 2 hands total."
   },
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-12-03T21:24:00Z",
+  "updatedAt": "2026-12-03T21:31:00Z",
   "tasks": [
     {
       "id": "gs0",
@@ -182,11 +182,16 @@
     {
       "id": "gs6",
       "title": "Apply 0007_collectables.sql & backfill on Stage, verify tests/build/Preview, upload final QA gallery -> pipeline:ready-for-qa",
-      "files": [],
+      "files": [
+        "pipeline/CONTEXT.md",
+        "pipeline/specs/PIDG-5.md",
+        "pipeline/active/PIDG-5.json"
+      ],
       "acceptance": "0007_collectables.sql applied to Stage (plnfdfszuzomoumowasz) + backfill-unlocks.ts run, npm test & npm run build green, pushed to origin/running-080826, Preview QA verified, final QA gallery uploaded to PIDG-5, moved to pipeline:ready-for-qa",
       "status": "done",
-      "commit": "gs5-polish",
-      "completedAt": "2026-12-03T21:24:00Z"
+      "commit": "gs6-stage-qa",
+      "completedAt": "2026-12-03T21:31:00Z",
+      "previewUrl": "https://fellowship-cnu73i4hp-fellowship81.vercel.app"
     },
     {
       "id": "gs7",
