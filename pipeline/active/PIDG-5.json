@@ -24,7 +24,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes (no white cartoon sclera, no eyebrow/nose/mouth clutter), snug grounded shoulders, moody muted Tolkien earth tones with rich pixel-by-pixel dithering, NO cloak/weapon/hat/shadow on bare bases, pure solid white bg -> cutout-white-bg.py -> normalize-sprites.py. ALL overlays MUST be real AI image-edits of that hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping!). HAND-ANCHOR RULE: Because overlays layer on top of the untouched bare base sprite, NEVER raise/extend an arm or draw a new hand — keep BOTH arms/hands at their exact bare-base hip positions and grip weapons/staves right at the existing hanging hand (like frodo/weapon__sting and gimli/weapon__gimli-axe); strictly 2 hands total."
   },
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-12-03T16:23:00Z",
+  "updatedAt": "2026-12-03T21:16:00Z",
   "tasks": [
     {
       "id": "gs0",
@@ -129,8 +129,9 @@
         "docs/qa-previews/*/*.png"
       ],
       "acceptance": "All 20 signature default loadout overlays generated via real AI image-edit on each hero's bare base + extracted with scripts/extract-overlay-diff.py, visually verified, python3 scripts/make-qa-md.py run, showcase uploaded to PIDG-5, committed",
-      "status": "in_progress",
-      "commit": null,
+      "status": "done",
+      "commit": "gs4-20-of-20",
+      "completedAt": "2026-12-03T21:16:00Z",
       "completedOverlays": [
         "frodo/body__elven-cloak",
         "frodo/weapon__sting",
@@ -150,14 +151,13 @@
         "merry/body__elven-cloak",
         "pippin/body__elven-cloak",
         "arwen/body__elven-cloak",
-        "eowyn/head__rohan-helm"
-      ],
-      "remainingOverlays": [
+        "eowyn/head__rohan-helm",
         "gandalf/weapon__gandalf-staff"
       ],
-      "resumeAfter": "2026-12-03T21:10:00Z",
-      "cooldownReason": "Image-generator 5-hour quota reset (4h39m12s from 2026-12-03T16:27Z)",
-      "handPlacementNote": "Per @davispidgeon81 (2026-12-03 04:29Z & 15:18Z): 19/20 signature overlays complete (boromir, merry, pippin, eowyn finished & verified!). Leave aragorn/weapon__anduril, legolas/weapon__legolas-bow, gandalf/head__gandalf-hat, and gandalf/body__grey-cloak untouched until gs4 completes 20/20. Only 1 overlay remains in gs4: gandalf/weapon__gandalf-staff. IMPORTANT: 3 upright/vertical staff attempts all bent Gandalf's sleeve/hand up to belt height; on resume, do NOT prompt for upright/vertical — attach ONLY white_bases/gandalf.png + icons/gandalf-staff.png + white-bg gimli+axe grip ref and prompt for a ~25-30 deg DIAGONAL tilt (crystal crown up-left clear of head/hair, shaft angling diagonally down-right across his lower robe straight through his UNMOVED low hanging fist below the belt, strictly 2 hands total, 1-shot no retry loops). Verify composite preview in docs/qa-previews/gandalf/ before committing."
+      "remainingOverlays": [],
+      "resumeAfter": null,
+      "cooldownReason": null,
+      "handPlacementNote": "gs4 20/20 complete! gandalf/weapon__gandalf-staff generated via ~20 deg diagonal hip-anchor edit through Gandalf's unmoved viewer's-left low fist (strictly 2 hands total). Proceeding to optional gs5_polish if image-gen capacity permits."
     },
     {
       "id": "gs5_polish",

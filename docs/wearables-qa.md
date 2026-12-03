@@ -5,7 +5,7 @@
 ## Current Asset Progress
 - **Golden-Standard Bare Hero Bases (`gs1` + `gs2`):** `11/11` complete
 - **Armory Icons (`gs3`):** `14/14` complete
-- **PIDG-5 Signature Overlays (`gs4`):** `19/20` complete *(scoped to Signature Base Gear Only)*
+- **PIDG-5 Signature Overlays (`gs4`):** `20/20` complete *(scoped to Signature Base Gear Only)*
 - **Cross-Character Overlays (Weekly Follow-Up Tickets):** `0/134` complete
 
 ## Hero Summary
@@ -16,7 +16,7 @@
 | [Aragorn (Ranger)](#aragorn) | `man` | `weapon: anduril`, `body: gondor-mail` | 2/2 | 2/14 |
 | [Legolas (Elf)](#legolas) | `elf` | `weapon: legolas-bow`, `body: elven-cloak` | 2/2 | 2/14 |
 | [Gimli (Dwarf)](#gimli) | `dwarf` | `weapon: gimli-axe`, `head: dwarven-helm` | 2/2 | 2/14 |
-| [Gandalf (Wizard)](#gandalf) | `wizard` | `weapon: gandalf-staff`, `head: gandalf-hat`, `body: grey-cloak` | 2/3 | 2/14 |
+| [Gandalf (Wizard)](#gandalf) | `wizard` | `weapon: gandalf-staff`, `head: gandalf-hat`, `body: grey-cloak` | 3/3 | 3/14 |
 | [Boromir (Warrior)](#boromir) | `man` | `body: gondor-mail`, `accessory: horn-of-gondor` | 2/2 | 2/14 |
 | [Merry (Hobbit)](#merry) | `hobbit` | `body: elven-cloak` | 1/1 | 1/14 |
 | [Pippin (Hobbit)](#pippin) | `hobbit` | `body: elven-cloak` | 1/1 | 1/14 |
@@ -190,11 +190,11 @@
 
 - **Race:** `wizard`
 - **Default Loadout:** `weapon: gandalf-staff`, `head: gandalf-hat`, `body: grey-cloak`
-- **Signature Overlays Ready:** `2/3` *(Total: `2/14`)*
+- **Signature Overlays Ready:** `3/3` *(Total: `3/14`)*
 
 | Bare Base Sprite | Signature Default Loadout |
 | :---: | :---: |
-| ![Gandalf (Wizard) bare base](../public/sprites/gandalf.png) | ⏳ Pending `gs4` (waiting on image-gen quota reset) |
+| ![Gandalf (Wizard) bare base](../public/sprites/gandalf.png) | ![gandalf default loadout](qa-previews/gandalf/default-loadout.png) |
 
 **Full Hero QA Strip:**
 
@@ -202,7 +202,7 @@
 
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
-| `weapon` | **Gandalf's Staff** (`gandalf-staff`) | ⭐ **Signature** | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | _Overlay not generated yet (`gs4`)_ | ⏳ Pending `gs4` |
+| `weapon` | **Gandalf's Staff** (`gandalf-staff`) | ⭐ **Signature** | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | ![gandalf + gandalf-staff](qa-previews/gandalf/weapon__gandalf-staff.png) | ✅ Ready |
 | `weapon` | **Andúril** (`anduril`) | Deferred (Weekly) | ![anduril](../public/collectables/icons/anduril.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Sting** (`sting`) | Deferred (Weekly) | ![sting](../public/collectables/icons/sting.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Elven Bow** (`legolas-bow`) | Deferred (Weekly) | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
