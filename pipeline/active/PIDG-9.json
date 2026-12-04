@@ -1,0 +1,45 @@
+{
+  "issueId": "PIDG-9",
+  "title": "Auto sync with Strava (Option B: In-Prod Custom App Webhook Registration)",
+  "projectSlug": "fellowship-run",
+  "branch": "hotfix/pidg-9-webhooks",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-9.md",
+  "createdAt": "2026-12-04T03:56:30Z",
+  "updatedAt": "2026-12-04T03:59:30Z",
+  "tasks": [
+    {
+      "id": "h1",
+      "title": "Implement shared Strava subscription helper & protected POST /api/sync?kind=register-webhooks endpoint",
+      "files": [
+        "api/_lib/stravaSubscriptions.ts",
+        "api/_lib/stravaWebhook.ts",
+        "api/sync.ts",
+        "scripts/register-strava-webhook.ts",
+        "api/_lib/stravaWebhook.test.ts"
+      ],
+      "acceptance": "Bearer-authenticated with STRAVA_WEBHOOK_VERIFY_TOKEN (timing-safe), locked callback_url, Production-only mutation guard (dryRun allowed in non-prod), zero secret leakage, shared between server endpoint and CLI script, keeps api/ at 12/12 Vercel functions; npm test and npm run build pass.",
+      "status": "done",
+      "commit": "h1",
+      "completedAt": "2026-12-04T03:59:30Z"
+    },
+    {
+      "id": "h2",
+      "title": "Push hotfix/pidg-9-webhooks and verify Stage Preview auth & dry-run",
+      "files": [
+        "pipeline/active/PIDG-9.json"
+      ],
+      "acceptance": "Branch pushed, Vercel Preview Ready, verified 401 unauthorized, 403 non-prod mutation guard, and 200 dryRun with STRAVA_WEBHOOK_VERIFY_TOKEN; PIDG-9 transitioned to pipeline:ready-for-qa awaiting SHIP RELEASE.",
+      "status": "in_progress",
+      "commit": null
+    },
+    {
+      "id": "h3",
+      "title": "Prod Promotion & Auto-Register Custom Apps 235179 & 292218 (GATED on SHIP RELEASE from @davispidgeon81)",
+      "files": [],
+      "acceptance": "Only after SHIP RELEASE / pipeline:ship: merge hotfix/pidg-9-webhooks to main, verify Vercel Prod Ready, call POST https://fellowship-run.vercel.app/api/sync?kind=register-webhooks, confirm apps 235179 and 292218 registered cleanly, move PIDG-9 to pipeline:released / Done.",
+      "status": "waiting_approval",
+      "commit": null
+    }
+  ]
+}
