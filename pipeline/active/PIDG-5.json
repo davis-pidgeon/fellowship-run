@@ -24,7 +24,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes (no white cartoon sclera, no eyebrow/nose/mouth clutter), snug grounded shoulders, moody muted Tolkien earth tones with rich pixel-by-pixel dithering, NO cloak/weapon/hat/shadow on bare bases, pure solid white bg -> cutout-white-bg.py -> normalize-sprites.py. ALL overlays MUST be real AI image-edits of that hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping!). HAND-ANCHOR RULE: Because overlays layer on top of the untouched bare base sprite, NEVER raise/extend an arm or draw a new hand — keep BOTH arms/hands at their exact bare-base hip positions and grip weapons/staves right at the existing hanging hand (like frodo/weapon__sting and gimli/weapon__gimli-axe); strictly 2 hands total."
   },
   "createdAt": "2026-11-25T23:01:30Z",
-  "updatedAt": "2026-12-03T21:31:00Z",
+  "updatedAt": "2026-12-04T02:11:00Z",
   "tasks": [
     {
       "id": "gs0",
@@ -235,7 +235,7 @@
       "status": "done",
       "commit": "gs10-stage-qa",
       "completedAt": "2026-12-04T02:08:25Z",
-      "previewUrl": "https://fellowship-7paw21pp7-fellowship81.vercel.app"
+      "previewUrl": "https://fellowship-run-git-running-080826-fellowship81.vercel.app"
     },
     {
       "id": "gs7",
