@@ -185,42 +185,131 @@ describe("handlePushEndpoint", () => {
 });
 
 describe("push notification planners", () => {
-  it("plans run-sync pushes for co-members (deduped) and milestone pushes", () => {
+  it("plans LOTR personal run, deduped co-member, and milestone pushes", () => {
+    // Personal total 428.6 mi -> 24.1% of 1779 mi to Mount Doom, 29.4 mi left to Rivendell (458).
     const targets = planSyncPushMessages({
       syncerId: "u1",
       syncerName: "Aragorn",
-      newActivityCount: 2,
+      newActivityCount: 1,
+      personalRun: { addedMiles: 4.2, totalMiles: 428.6 },
       fellowshipRuns: [
-        { fellowshipId: "f1", fellowshipName: "Fellowship A", addedMiles: 6.5, memberIds: ["u1", "u2", "u3"] },
-        { fellowshipId: "f2", fellowshipName: "Fellowship B", addedMiles: 6.5, memberIds: ["u1", "u2"] },
+        { fellowshipId: "f1", fellowshipName: "Fellowship A", addedMiles: 4.2, memberIds: ["u1", "u2", "u3"] },
+        { fellowshipId: "f2", fellowshipName: "Fellowship B", addedMiles: 4.2, memberIds: ["u1", "u2"] },
       ],
       fellowshipMilestones: [
         { fellowshipId: "f1", fellowshipName: "Fellowship A", landmarkName: "Rivendell", memberIds: ["u1", "u2", "u3"] },
       ],
       userMilestones: [
-        { fellowshipId: "f1", fellowshipName: "Fellowship A", landmarkName: "Bree" },
+        { fellowshipId: "f1", fellowshipName: "Fellowship A", landmarkName: "Rivendell" },
       ],
     });
-    expect(targets).toHaveLength(3);
-    expect(targets[0].userIds).toEqual(["u2", "u3"]);
-    expect(targets[0].payload.title).toBe("Aragorn logged 2 runs!");
-    expect(targets[1].payload.title).toBe("Fellowship A reached Rivendell!");
-    expect(targets[2].userIds).toEqual(["u1"]);
+    expect(targets).toHaveLength(4);
+    expect(targets[0]).toEqual({
+      userIds: ["u1"],
+      payload: {
+        title: "⚔️ Well run! +4.2 mi on the road",
+        body: "You are 24.1% of the way to Mount Doom — 29.4 mi left to Rivendell.",
+        url: "/",
+        tag: "personal-run-sync-u1",
+      },
+    });
+    expect(targets[1]).toEqual({
+      userIds: ["u2", "u3"],
+      payload: {
+        title: "📯 Aragorn marches onward! (+4.2 mi)",
+        body: "New stride in Fellowship A. The fellowship presses toward Mordor.",
+        url: "/",
+        tag: "run-sync-u1",
+      },
+    });
+    expect(targets[2]).toEqual({
+      userIds: ["u1", "u2", "u3"],
+      payload: {
+        title: "🏰 Fellowship A reached Rivendell!",
+        body: "Open Fellowship Run to claim your milestone postcard.",
+        url: "/",
+        tag: "milestone-f-f1-Rivendell",
+      },
+    });
+    expect(targets[3]).toEqual({
+      userIds: ["u1"],
+      payload: {
+        title: "🗺️ You reached Rivendell!",
+        body: "Your personal road in Fellowship A passes a new waystone.",
+        url: "/",
+        tag: "milestone-u-f1-Rivendell",
+      },
+    });
   });
 
-  it("plans weekly award pushes for member and global winners", () => {
+  it("handles Mount Doom completion in personal run push and omits zero-mile personal runs", () => {
+    const completed = planSyncPushMessages({
+      syncerId: "u1",
+      syncerName: "Frodo",
+      newActivityCount: 1,
+      personalRun: { addedMiles: 6.0, totalMiles: 1779 },
+      fellowshipRuns: [],
+      fellowshipMilestones: [],
+      userMilestones: [],
+    });
+    expect(completed).toHaveLength(1);
+    expect(completed[0].payload.body).toBe("You have reached Mount Doom — 100.0% of the quest complete!");
+
+    const zero = planSyncPushMessages({
+      syncerId: "u1",
+      syncerName: "Frodo",
+      newActivityCount: 1,
+      personalRun: { addedMiles: 0, totalMiles: 10 },
+      fellowshipRuns: [],
+      fellowshipMilestones: [],
+      userMilestones: [],
+    });
+    expect(zero).toEqual([]);
+  });
+
+  it("plans LOTR weekly award pushes for member and global winners", () => {
     const targets = planWeeklyAwardPushes(
       [
-        { week_start: "2026-07-13", scope: "member", fellowship_id: "f1", user_id: "u1", metric_value: 24.5 },
-        { week_start: "2026-07-13", scope: "global_pooled", fellowship_id: "f1", user_id: null, metric_value: 102 },
+        { week_start: "2026-07-13", scope: "member", fellowship_id: "f1", user_id: "u1", metric_value: 28.4 },
+        { week_start: "2026-07-13", scope: "global_pooled", fellowship_id: "f1", user_id: null, metric_value: 64.2 },
+        { week_start: "2026-07-13", scope: "global_percapita", fellowship_id: "f2", user_id: null, metric_value: 32.1 },
       ],
-      new Map([["f1", "The Shire"]]),
-      new Map([["f1", ["u1", "u2"]]])
+      new Map([
+        ["f1", "The Shire"],
+        ["f2", "Rangers"],
+      ]),
+      new Map([
+        ["f1", ["u1", "u2"]],
+        ["f2", ["u3"]],
+      ])
     );
-    expect(targets).toHaveLength(2);
-    expect(targets[0].userIds).toEqual(["u1"]);
-    expect(targets[0].payload.title).toBe("Member of the Week!");
-    expect(targets[1].userIds).toEqual(["u1", "u2"]);
-    expect(targets[1].payload.title).toBe("The Shire won Weekly Fellowship Gold!");
+    expect(targets).toHaveLength(3);
+    expect(targets[0]).toEqual({
+      userIds: ["u1"],
+      payload: {
+        title: "👑 Strider of the Week!",
+        body: "You led The Shire with 28.4 mi (week of 2026-07-13).",
+        url: "/",
+        tag: "weekly-member-2026-07-13-f1",
+      },
+    });
+    expect(targets[1]).toEqual({
+      userIds: ["u1", "u2"],
+      payload: {
+        title: "🏆 The Shire claims Fellowship Gold!",
+        body: "First in Most Pooled Miles (64.2 mi, week of 2026-07-13).",
+        url: "/",
+        tag: "weekly-global_pooled-2026-07-13-f1",
+      },
+    });
+    expect(targets[2]).toEqual({
+      userIds: ["u3"],
+      payload: {
+        title: "🏆 Rangers claims Fellowship Gold!",
+        body: "First in Most Miles Per Runner (32.1 mi, week of 2026-07-13).",
+        url: "/",
+        tag: "weekly-global_percapita-2026-07-13-f2",
+      },
+    });
   });
 });

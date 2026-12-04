@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { MeResponse, FellowshipSummary } from "../api-client";
 import { ROUTE, TOTAL_MILES } from "../../shared/route";
+import { nextLandmark as findNextLandmark } from "../../shared/milestones";
 import { percentComplete } from "../../shared/progress";
 import { DEFAULT_COLOR } from "../../shared/characters";
 import { RankIcon } from "./RankIcon";
@@ -8,10 +9,7 @@ import { RankIcon } from "./RankIcon";
 const FELLOWSHIP_COLOR = "#c0392b";
 
 export function nextLandmark(miles: number): { name: string; milesAway: number } | null {
-  const ahead = ROUTE.filter((w) => w.isLandmark && w.cumulativeMiles > miles)
-    .sort((a, b) => a.cumulativeMiles - b.cumulativeMiles)[0];
-  if (!ahead) return null;
-  return { name: ahead.name, milesAway: Math.round((ahead.cumulativeMiles - miles) * 10) / 10 };
+  return findNextLandmark(miles, ROUTE);
 }
 
 export function StatsPanel({

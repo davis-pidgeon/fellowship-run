@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-7.md",
   "createdAt": "2026-11-26T23:21:00Z",
-  "updatedAt": "2026-11-28T02:21:00Z",
+  "updatedAt": "2026-12-04T03:15:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -178,6 +178,24 @@
       "status": "done",
       "commit": "e2a9829",
       "completedAt": "2026-11-28T02:21:00Z"
+    },
+    {
+      "id": "t13",
+      "title": "Add personal run progress push & LOTR push notification copy",
+      "files": [
+        "shared/milestones.ts",
+        "shared/milestones.test.ts",
+        "src/components/StatsPanel.tsx",
+        "api/_lib/push.ts",
+        "api/_lib/push.test.ts",
+        "api/_lib/syncUser.ts",
+        "api/_lib/syncUser.test.ts",
+        "pipeline/specs/PIDG-7.md"
+      ],
+      "acceptance": "planSyncPushMessages emits personal run push using personal (non-pooled) Mount Doom % and miles left to next landmark (primary/first-joined Fellowship by joined_at); all 5 push notification types use LOTR copy ('fellowship' instead of 'company' in teammate message); unit tests and build green; pushed to running-080826 and verified on Stage Preview.",
+      "status": "done",
+      "commit": "t13-lotr-personal-push",
+      "completedAt": "2026-12-04T03:15:30Z"
     },
     {
       "id": "t7",

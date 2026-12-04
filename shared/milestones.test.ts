@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { crossedLandmarks } from "./milestones";
+import { crossedLandmarks, nextLandmark } from "./milestones";
 import type { Waypoint } from "./types";
 
 const R: Waypoint[] = [
@@ -29,5 +29,16 @@ describe("crossedLandmarks", () => {
   });
   it("ignores non-landmark waypoints", () => {
     expect(crossedLandmarks(210, 300, R)).toEqual([]);
+  });
+});
+
+describe("nextLandmark", () => {
+  it("finds the next landmark ahead and rounds milesAway to 1 decimal", () => {
+    expect(nextLandmark(0, R)).toEqual({ name: "L1", milesAway: 100 });
+    expect(nextLandmark(142.34, R)).toEqual({ name: "L2", milesAway: 57.7 });
+  });
+  it("returns null once past the final landmark", () => {
+    expect(nextLandmark(200, R)).toBeNull();
+    expect(nextLandmark(300, R)).toBeNull();
   });
 });

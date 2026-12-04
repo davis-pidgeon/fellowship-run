@@ -1,6 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { setVapidDetails, sendNotification } from "web-push";
 import type { getServiceClient } from "./supabase.js";
+import { nextLandmark } from "../../shared/milestones.js";
+import { percentComplete } from "../../shared/progress.js";
+import { ROUTE } from "../../shared/route.js";
 
 type DbClient = ReturnType<typeof getServiceClient>;
 
@@ -247,6 +250,7 @@ export function planSyncPushMessages(args: {
   syncerId: string;
   syncerName: string;
   newActivityCount: number;
+  personalRun?: { addedMiles: number; totalMiles: number } | null;
   fellowshipRuns: { fellowshipId: string; fellowshipName: string; addedMiles: number; memberIds: string[] }[];
   fellowshipMilestones: { fellowshipId: string; fellowshipName: string; landmarkName: string; memberIds: string[] }[];
   userMilestones: { fellowshipId: string; fellowshipName: string; landmarkName: string }[];
@@ -254,6 +258,23 @@ export function planSyncPushMessages(args: {
   const messages: PushMessageTarget[] = [];
 
   if (args.newActivityCount > 0) {
+    if (args.personalRun && args.personalRun.addedMiles > 0) {
+      const pct = percentComplete(args.personalRun.totalMiles, ROUTE);
+      const next = nextLandmark(args.personalRun.totalMiles, ROUTE);
+      const body = next
+        ? `You are ${pct.toFixed(1)}% of the way to Mount Doom — ${next.milesAway.toFixed(1)} mi left to ${next.name}.`
+        : "You have reached Mount Doom — 100.0% of the quest complete!";
+      messages.push({
+        userIds: [args.syncerId],
+        payload: {
+          title: `⚔️ Well run! +${args.personalRun.addedMiles.toFixed(1)} mi on the road`,
+          body,
+          url: "/",
+          tag: `personal-run-sync-${args.syncerId}`,
+        },
+      });
+    }
+
     // Deduplicate co-members across multiple shared fellowships so they get one clean alert per sync.
     const coMemberRun = new Map<string, { fellowshipName: string; addedMiles: number }>();
     for (const f of args.fellowshipRuns) {
@@ -273,12 +294,11 @@ export function planSyncPushMessages(args: {
       byKey.set(k, entry);
     }
     for (const group of byKey.values()) {
-      const runWord = args.newActivityCount === 1 ? "a run" : `${args.newActivityCount} runs`;
       messages.push({
         userIds: group.userIds,
         payload: {
-          title: `${args.syncerName} logged ${runWord}!`,
-          body: `+${group.addedMiles.toFixed(1)} mi in ${group.fellowshipName}`,
+          title: `📯 ${args.syncerName} marches onward! (+${group.addedMiles.toFixed(1)} mi)`,
+          body: `New stride in ${group.fellowshipName}. The fellowship presses toward Mordor.`,
           url: "/",
           tag: `run-sync-${args.syncerId}`,
         },
@@ -290,8 +310,8 @@ export function planSyncPushMessages(args: {
     messages.push({
       userIds: fm.memberIds,
       payload: {
-        title: `${fm.fellowshipName} reached ${fm.landmarkName}!`,
-        body: "Open Fellowship Run to claim your new milestone postcard.",
+        title: `🏰 ${fm.fellowshipName} reached ${fm.landmarkName}!`,
+        body: "Open Fellowship Run to claim your milestone postcard.",
         url: "/",
         tag: `milestone-f-${fm.fellowshipId}-${fm.landmarkName}`,
       },
@@ -302,8 +322,8 @@ export function planSyncPushMessages(args: {
     messages.push({
       userIds: [args.syncerId],
       payload: {
-        title: `You reached ${um.landmarkName}!`,
-        body: `Personal journey milestone in ${um.fellowshipName}.`,
+        title: `🗺️ You reached ${um.landmarkName}!`,
+        body: `Your personal road in ${um.fellowshipName} passes a new waystone.`,
         url: "/",
         tag: `milestone-u-${um.fellowshipId}-${um.landmarkName}`,
       },
@@ -328,7 +348,7 @@ export function planWeeklyAwardPushes(
       messages.push({
         userIds: [r.user_id],
         payload: {
-          title: "Member of the Week!",
+          title: "👑 Strider of the Week!",
           body: `You led ${fName} with ${r.metric_value.toFixed(1)} mi (week of ${r.week_start}).`,
           url: "/",
           tag: `weekly-member-${r.week_start}-${r.fellowship_id}`,
@@ -341,8 +361,8 @@ export function planWeeklyAwardPushes(
       messages.push({
         userIds: members,
         payload: {
-          title: `${fName} won Weekly Fellowship Gold!`,
-          body: `${category} for the week of ${r.week_start} (${r.metric_value.toFixed(1)} mi).`,
+          title: `🏆 ${fName} claims Fellowship Gold!`,
+          body: `First in ${category} (${r.metric_value.toFixed(1)} mi, week of ${r.week_start}).`,
           url: "/",
           tag: `weekly-${r.scope}-${r.week_start}-${r.fellowship_id}`,
         },

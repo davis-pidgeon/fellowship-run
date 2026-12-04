@@ -117,8 +117,9 @@ export async function syncUserById(
 
   const { data: memberships } = await db
     .from("fellowship_members")
-    .select("fellowship:fellowship_id(id, name, start_date, allowed_activity_types, activity_multipliers)")
-    .eq("user_id", userId);
+    .select("joined_at, fellowship:fellowship_id(id, name, start_date, allowed_activity_types, activity_multipliers)")
+    .eq("user_id", userId)
+    .order("joined_at", { ascending: true });
   const fellowships: (Fellowship & { name: string })[] = (memberships ?? [])
     .map(
       (m) =>
@@ -257,6 +258,11 @@ export async function syncUserById(
   const perFellowship = computeFellowshipTotals(fellowships, activitiesBefore, activitiesAfter, ROUTE);
 
   const newBadges: FellowshipBadge[] = [];
+  const personalRunsForPush: {
+    fellowshipId: string;
+    addedMiles: number;
+    totalMiles: number;
+  }[] = [];
   const fellowshipRunsForPush: {
     fellowshipId: string;
     fellowshipName: string;
@@ -312,13 +318,18 @@ export async function syncUserById(
       sportType: a.sport_type,
     }));
     const pooledAfter = memberTotal(allMemberActivities, fellowship);
-    const addedPooled = memberTotal(newActivities, fellowship);
-    const pooledBefore = pooledAfter - addedPooled;
+    const addedForSyncer = memberTotal(newActivities, fellowship);
+    const pooledBefore = pooledAfter - addedForSyncer;
     if (fellowship.id === options?.viewFellowshipId) responseFellowshipMiles = pooledAfter;
+    personalRunsForPush.push({
+      fellowshipId: fellowship.id,
+      addedMiles: addedForSyncer,
+      totalMiles: result.newTotalMiles,
+    });
     fellowshipRunsForPush.push({
       fellowshipId: fellowship.id,
       fellowshipName: fellowship.name,
-      addedMiles: addedPooled,
+      addedMiles: addedForSyncer,
       memberIds,
     });
 
@@ -403,10 +414,20 @@ export async function syncUserById(
     );
   }
 
+  const primaryPersonalRun =
+    (options?.viewFellowshipId
+      ? personalRunsForPush.find((r) => r.fellowshipId === options.viewFellowshipId && r.addedMiles > 0)
+      : undefined) ??
+    personalRunsForPush.find((r) => r.addedMiles > 0) ??
+    null;
+
   const pushTargets = planSyncPushMessages({
     syncerId: userId,
     syncerName: user.display_name ?? "A Fellowship member",
     newActivityCount: newActivities.length,
+    personalRun: primaryPersonalRun
+      ? { addedMiles: primaryPersonalRun.addedMiles, totalMiles: primaryPersonalRun.totalMiles }
+      : null,
     fellowshipRuns: fellowshipRunsForPush,
     fellowshipMilestones: fellowshipMilestonesForPush,
     userMilestones: userMilestonesForPush,

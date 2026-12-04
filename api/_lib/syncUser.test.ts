@@ -12,6 +12,7 @@ interface MockDbOptions {
     start_date: string;
     allowed_activity_types: string[];
     activity_multipliers?: Record<string, number>;
+    joined_at?: string;
   }>;
   existingActivities?: Array<{
     strava_activity_id: number;
@@ -21,6 +22,12 @@ interface MockDbOptions {
     sport_type: string;
     moving_seconds?: number | null;
     athlete_count?: number | null;
+  }>;
+  teammateActivities?: Array<{
+    user_id: string;
+    distance_miles: number;
+    run_date: string;
+    sport_type: string;
   }>;
   memberIds?: string[];
   ownedKeys?: string[];
@@ -66,11 +73,22 @@ function makeMockDb(opts: MockDbOptions) {
       if (table === "fellowship_members") {
         return {
           select: (cols: string) => ({
-            eq: async () => {
-              if (cols.includes("fellowship:fellowship_id")) {
-                return { data: fellowships.map((f) => ({ fellowship: f })) };
-              }
-              return { data: memberIds.map((id) => ({ user_id: id })) };
+            eq: () => {
+              const ordered = [...fellowships].sort((a, b) =>
+                (a.joined_at ?? "").localeCompare(b.joined_at ?? "")
+              );
+              const res = cols.includes("fellowship:fellowship_id")
+                ? {
+                    data: ordered.map((f) => ({
+                      joined_at: f.joined_at ?? "2026-07-01T00:00:00Z",
+                      fellowship: f,
+                    })),
+                  }
+                : { data: memberIds.map((id) => ({ user_id: id })) };
+              return {
+                order: async () => res,
+                then: (resolve: (v: typeof res) => void) => resolve(res),
+              };
             },
           }),
         };
@@ -79,7 +97,7 @@ function makeMockDb(opts: MockDbOptions) {
         return {
           select: () => ({
             eq: async () => ({ data: [...activities] }),
-            in: async () => ({ data: [...activities] }),
+            in: async () => ({ data: [...activities, ...(opts.teammateActivities ?? [])] }),
           }),
           upsert: async (rows: Array<{ strava_activity_id: number; distance_miles: number; run_date: string; name?: string | null; sport_type: string; moving_seconds: number | null; athlete_count: number }>) => {
             activityUpserts.push(...rows);
@@ -435,6 +453,88 @@ describe("syncUserById", () => {
       },
     ]);
     expect(sendPush).not.toHaveBeenCalled();
+  });
+
+  it("sends personal run push using personal (non-pooled) miles from primary/first-joined fellowship", async () => {
+    const { db } = makeMockDb({
+      user: {
+        id: "u1",
+        display_name: "Davis",
+        strava_access_token: encrypt("acc-1", TEST_KEY),
+        strava_refresh_token: encrypt("ref-1", TEST_KEY),
+        token_expires_at: "2099-01-01T00:00:00Z",
+        strava_client_id: null,
+        strava_client_secret: null,
+        opened_quests: {},
+      },
+      fellowships: [
+        {
+          id: "f-second",
+          name: "Second Fellowship",
+          start_date: "2026-08-01",
+          allowed_activity_types: ["Run"],
+          joined_at: "2026-08-01T00:00:00Z",
+        },
+        {
+          id: "f-primary",
+          name: "The Pidgeons",
+          start_date: "2026-07-01",
+          allowed_activity_types: ["Run"],
+          joined_at: "2026-07-01T00:00:00Z",
+        },
+      ],
+      existingActivities: [
+        {
+          strava_activity_id: 300,
+          distance_miles: 10,
+          run_date: "2026-07-10T10:00:00Z",
+          sport_type: "Run",
+        },
+      ],
+      // Teammate has 600 miles so pooled total would be ~615 mi (past Rivendell 458),
+      // while u1's personal total in f-primary is 15.0 mi (next landmark Rivendell 458, 443.0 mi left).
+      teammateActivities: [
+        { user_id: "u2", distance_miles: 600, run_date: "2026-07-09T10:00:00Z", sport_type: "Run" },
+      ],
+    });
+
+    const fetchImpl = vi.fn(async () =>
+      new Response(
+        JSON.stringify([
+          { id: 301, type: "Run", distance: 8046.72, start_date: "2026-08-05T10:00:00Z", name: "Evening Run", moving_time: 2400 },
+        ]),
+        { status: 200 }
+      )
+    ) as unknown as typeof fetch;
+    const sendPush = vi.fn().mockResolvedValue({ sent: 1, pruned: 0 });
+
+    const res = await syncUserById(db, "u1", {
+      encryptionKey: TEST_KEY,
+      defaultStravaClientId: "cid-default",
+      defaultStravaClientSecret: "sec-default",
+      fetchImpl,
+      sendPush,
+      now: () => Date.parse("2026-08-06T00:00:00Z"),
+    });
+
+    expect(res.ok).toBe(true);
+    // Personal total in primary fellowship = 15.0 mi -> 15/1779 = 0.8%, 458 - 15 = 443.0 mi left to Rivendell.
+    expect(sendPush).toHaveBeenCalledWith(
+      db,
+      ["u1"],
+      expect.objectContaining({
+        title: "⚔️ Well run! +5.0 mi on the road",
+        body: "You are 0.8% of the way to Mount Doom — 443.0 mi left to Rivendell.",
+      })
+    );
+    expect(sendPush).toHaveBeenCalledWith(
+      db,
+      ["u2"],
+      expect.objectContaining({
+        title: "📯 Davis marches onward! (+5.0 mi)",
+        body: "New stride in The Pidgeons. The fellowship presses toward Mordor.",
+      })
+    );
   });
 });
 

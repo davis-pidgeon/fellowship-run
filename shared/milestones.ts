@@ -24,3 +24,18 @@ export function crossedLandmarks(
       cumulativeMiles: w.cumulativeMiles,
     }));
 }
+
+/**
+ * Returns the nearest landmark strictly ahead of `miles` along `route`, or `null`
+ * once the final landmark has been reached.
+ */
+export function nextLandmark(
+  miles: number,
+  route: Waypoint[]
+): { name: string; milesAway: number } | null {
+  const ahead = route
+    .filter((w) => w.isLandmark && w.cumulativeMiles > miles)
+    .sort((a, b) => a.cumulativeMiles - b.cumulativeMiles)[0];
+  if (!ahead) return null;
+  return { name: ahead.name, milesAway: Math.round((ahead.cumulativeMiles - miles) * 10) / 10 };
+}

@@ -27,10 +27,12 @@ Upgrade **Fellowship Run** into a true **Tier 1 Standalone PWA** so adding it to
      - When `/login` or `/join` launches Strava OAuth from standalone mode (flagged via OAuth `state` or `localStorage`), `/api/auth/strava-callback` completes login and renders a friendly **one-tap "Return to Fellowship Run" / session-transfer** fallback page when opened in Safari after an in-app launch, OR issues a short-lived one-time signed handoff token that the standalone PWA (or user returning to the app icon) can claim seamlessly without getting stuck in a Safari tab!
 5. **Per-User Web Push Notifications (with Settings Toggle):**
    - Adds a **Notifications** section inside the **Settings** modal (`src/components/Settings.tsx`) where each user can **enable or disable** push notifications (requesting browser permission on toggle-on, registering the service worker, and saving/removing their subscription per user).
-   - **Notification events included:**
-     - A Fellowship member syncs a new run (notifies other opted-in members in the same Fellowship).
-     - The Fellowship (or user) crosses a Middle-earth landmark milestone.
-     - Weekly award winners are finalized (`/api/cron/finalize-weeks`).
+   - **Notification events included (Lord of the Rings style, approved by `@davispidgeon81`):**
+     - **Personal Run Synced (`⚔️ Well run! +X.X mi on the road`):** Notifies the runner immediately when their run syncs (Strava webhook, manual sync, or daily catch-up) with their **personal** progress % toward Mount Doom and miles remaining to their next personal landmark (`You are X.X% of the way to Mount Doom — X.X mi left to <Landmark>.`, defaulting to primary/first-joined Fellowship if in multiple).
+     - **Teammate Logged a Run (`📯 <Name> marches onward! (+X.X mi)`):** Notifies opted-in Fellowship teammates (`New stride in <Fellowship Name>. The fellowship presses toward Mordor.`).
+     - **Fellowship Landmark Milestone (`🏰 <Fellowship Name> reached <Landmark>!`):** Notifies all opted-in members (`Open Fellowship Run to claim your milestone postcard.`).
+     - **Personal Journey Milestone (`🗺️ You reached <Landmark>!`):** Notifies the runner (`Your personal road in <Fellowship Name> passes a new waystone.`).
+     - **Weekly Awards (`👑 Strider of the Week!` / `🏆 <Fellowship Name> claims Fellowship Gold!`):** Dispatched on Mondays when `/api/cron/finalize-weeks` finalizes the week.
    - On iPhone, if Notifications are opened from Safari instead of the installed Home Screen app, the Settings toggle clearly explains: *"Install Fellowship Run to your Home Screen first to enable iPhone push notifications."*
 
 ## 3. Scope & Non-Goals
