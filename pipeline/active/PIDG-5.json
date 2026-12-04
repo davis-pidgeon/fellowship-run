@@ -232,8 +232,10 @@
         "pipeline/active/PIDG-5.json"
       ],
       "acceptance": "Stage users backfilled with defaultLoadoutFor; npm test & npm run build green; pushed to origin/running-080826; Stage Preview verified with QA screenshot uploaded to PIDG-5; transitioned to pipeline:ready-for-qa.",
-      "status": "in_progress",
-      "commit": null
+      "status": "done",
+      "commit": "gs10-stage-qa",
+      "completedAt": "2026-12-04T02:08:25Z",
+      "previewUrl": "https://fellowship-7paw21pp7-fellowship81.vercel.app"
     },
     {
       "id": "gs7",
