@@ -67,6 +67,32 @@ export function isEncryptedToken(value: unknown): value is string {
   return typeof value === "string" && ENCRYPTED_TOKEN_RE.test(value.trim());
 }
 
+interface ExistingActivityRow {
+  strava_activity_id: number;
+  name?: string | null;
+  distance_miles?: number | null;
+  sport_type?: string | null;
+  moving_seconds?: number | null;
+  athlete_count?: number | null;
+}
+
+function diffExistingActivity(prev: ExistingActivityRow, next: RunActivity): Record<string, unknown> | null {
+  const patch: Record<string, unknown> = {};
+  if (prev.name !== next.name) patch.name = next.name;
+  if (typeof prev.distance_miles !== "number" || Math.abs(prev.distance_miles - next.distanceMiles) > 1e-6) {
+    patch.distance_miles = next.distanceMiles;
+  }
+  if (prev.sport_type !== next.sportType) patch.sport_type = next.sportType;
+  if (next.movingSeconds != null && prev.moving_seconds !== next.movingSeconds) {
+    patch.moving_seconds = next.movingSeconds;
+  }
+  const nextAthleteCount = next.athleteCount ?? 1;
+  if (prev.athlete_count !== nextAthleteCount) {
+    patch.athlete_count = nextAthleteCount;
+  }
+  return Object.keys(patch).length > 0 ? patch : null;
+}
+
 /**
  * Runs a full idempotent Strava sync for a single user:
  * refreshes tokens if near expiry, imports new activities, backfills durations,
@@ -179,10 +205,11 @@ export async function syncUserById(
 
   const { data: existingRows } = await db
     .from("activities")
-    .select("strava_activity_id")
+    .select("strava_activity_id, name, distance_miles, sport_type, moving_seconds, athlete_count")
     .eq("user_id", userId);
-  const existingIds = (existingRows ?? []).map((a: { strava_activity_id: number }) => a.strava_activity_id);
-  const newActivities = newActivitiesOnly(fetched, existingIds);
+  const existingList = (existingRows ?? []) as ExistingActivityRow[];
+  const existingById = new Map(existingList.map((a) => [a.strava_activity_id, a]));
+  const newActivities = newActivitiesOnly(fetched, [...existingById.keys()]);
 
   if (newActivities.length > 0) {
     await db.from("activities").upsert(
@@ -200,16 +227,17 @@ export async function syncUserById(
     );
   }
 
-  // Backfill duration & athlete_count on already-imported runs.
-  const existingSet = new Set(existingIds);
+  // Refresh changed metadata/metrics (e.g. edited Strava title/Saying, cropped distance, sport type, duration, athlete_count).
   for (const a of fetched) {
-    if (existingSet.has(a.stravaActivityId) && a.movingSeconds != null) {
-      await db
-        .from("activities")
-        .update({ moving_seconds: a.movingSeconds, athlete_count: a.athleteCount ?? 1 })
-        .eq("user_id", userId)
-        .eq("strava_activity_id", a.stravaActivityId);
-    }
+    const prev = existingById.get(a.stravaActivityId);
+    if (!prev) continue;
+    const patch = diffExistingActivity(prev, a);
+    if (!patch) continue;
+    await db
+      .from("activities")
+      .update(patch)
+      .eq("user_id", userId)
+      .eq("strava_activity_id", a.stravaActivityId);
   }
 
   const { data: allActivityRows } = await db

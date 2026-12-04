@@ -17,6 +17,7 @@ interface MockDbOptions {
     strava_activity_id: number;
     distance_miles: number;
     run_date: string;
+    name?: string | null;
     sport_type: string;
     moving_seconds?: number | null;
     athlete_count?: number | null;
@@ -80,7 +81,7 @@ function makeMockDb(opts: MockDbOptions) {
             eq: async () => ({ data: [...activities] }),
             in: async () => ({ data: [...activities] }),
           }),
-          upsert: async (rows: Array<{ strava_activity_id: number; distance_miles: number; run_date: string; sport_type: string; moving_seconds: number | null; athlete_count: number }>) => {
+          upsert: async (rows: Array<{ strava_activity_id: number; distance_miles: number; run_date: string; name?: string | null; sport_type: string; moving_seconds: number | null; athlete_count: number }>) => {
             activityUpserts.push(...rows);
             for (const r of rows) {
               if (!activities.some((a) => a.strava_activity_id === r.strava_activity_id)) {
@@ -89,11 +90,15 @@ function makeMockDb(opts: MockDbOptions) {
             }
             return { error: null };
           },
-          update: (vals: unknown) => {
+          update: (vals: Record<string, unknown>) => {
             activityUpdates.push(vals);
             return {
               eq: () => ({
-                eq: async () => ({ error: null }),
+                eq: async (_col: string, stravaActivityId: number) => {
+                  const target = activities.find((a) => a.strava_activity_id === stravaActivityId);
+                  if (target) Object.assign(target, vals);
+                  return { error: null };
+                },
               }),
             };
           },
@@ -338,6 +343,98 @@ describe("syncUserById", () => {
     });
 
     expect(res).toEqual({ ok: false, status: 429, error: "rate_limited" });
+  });
+
+  it("refreshes edited name (Saying), distance, and sport_type on existing activities without duplicate push", async () => {
+    const existingActivities = [
+      {
+        strava_activity_id: 200,
+        distance_miles: 5,
+        run_date: "2026-07-05T10:00:00Z",
+        name: "Morning Run",
+        sport_type: "Run",
+        moving_seconds: 2400,
+        athlete_count: 1,
+      },
+      {
+        strava_activity_id: 201,
+        distance_miles: 3,
+        run_date: "2026-07-04T10:00:00Z",
+        name: "Unchanged Run",
+        sport_type: "Run",
+        moving_seconds: 1500,
+        athlete_count: 1,
+      },
+    ];
+    const { db, activityUpserts, activityUpdates } = makeMockDb({
+      user: {
+        id: "u1",
+        display_name: "Samwise",
+        strava_access_token: encrypt("acc-1", TEST_KEY),
+        strava_refresh_token: encrypt("ref-1", TEST_KEY),
+        token_expires_at: "2099-01-01T00:00:00Z",
+        strava_client_id: null,
+        strava_client_secret: null,
+        opened_quests: {},
+      },
+      existingActivities,
+    });
+
+    const fetchImpl = vi.fn(async () =>
+      new Response(
+        JSON.stringify([
+          {
+            id: 200,
+            type: "Run",
+            sport_type: "TrailRun",
+            distance: 9656.064, // 6.0 miles
+            start_date: "2026-07-05T10:00:00Z",
+            name: "Windy Bridge Tempo!",
+            moving_time: 2400,
+            athlete_count: 1,
+          },
+          {
+            id: 201,
+            type: "Run",
+            sport_type: "Run",
+            distance: 4828.032, // 3.0 miles
+            start_date: "2026-07-04T10:00:00Z",
+            name: "Unchanged Run",
+            moving_time: 1500,
+            athlete_count: 1,
+          },
+        ]),
+        { status: 200 }
+      )
+    ) as unknown as typeof fetch;
+    const sendPush = vi.fn().mockResolvedValue({ sent: 1, pruned: 0 });
+
+    const res = await syncUserById(db, "u1", {
+      viewFellowshipId: "f1",
+      encryptionKey: TEST_KEY,
+      defaultStravaClientId: "cid-default",
+      defaultStravaClientSecret: "sec-default",
+      fetchImpl,
+      sendPush,
+      now: () => Date.parse("2026-07-10T00:00:00Z"),
+    });
+
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.importedCount).toBe(0);
+      expect(res.totalMiles).toBeCloseTo(9, 2);
+      expect(res.fellowshipMiles).toBeCloseTo(9, 2);
+    }
+    expect(activityUpserts).toHaveLength(0);
+    // Only the edited activity (200) is updated; unchanged activity (201) is skipped.
+    expect(activityUpdates).toEqual([
+      {
+        name: "Windy Bridge Tempo!",
+        distance_miles: 6,
+        sport_type: "TrailRun",
+      },
+    ]);
+    expect(sendPush).not.toHaveBeenCalled();
   });
 });
 

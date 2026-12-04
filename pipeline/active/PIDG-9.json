@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-9.md",
   "linearDocId": "b49814cd-8813-4305-87f5-be6d84820f87",
   "createdAt": "2026-11-28T02:27:30Z",
-  "updatedAt": "2026-11-28T04:58:00Z",
+  "updatedAt": "2026-12-04T03:04:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -59,6 +59,18 @@
       "status": "done",
       "commit": "b7d6b13",
       "completedAt": "2026-11-28T04:58:00Z"
+    },
+    {
+      "id": "t4b",
+      "title": "Refresh edited Strava activity name (Saying), distance_miles, and sport_type on existing runs",
+      "files": [
+        "api/_lib/syncUser.ts",
+        "api/_lib/syncUser.test.ts"
+      ],
+      "acceptance": "syncUserById diffs existing activities and updates changed name, distance_miles, sport_type, moving_seconds, or athlete_count without re-triggering new-run Web Push notifications or redundant updates on unchanged runs; unit tests (41 files / 228 tests) and build green; committed and pushed to running-080826.",
+      "status": "done",
+      "commit": "t4b-refresh-activity-edits",
+      "completedAt": "2026-12-04T03:04:00Z"
     },
     {
       "id": "t5",
