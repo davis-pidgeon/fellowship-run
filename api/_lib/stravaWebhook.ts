@@ -7,6 +7,11 @@ import {
   type DbClient,
   type SyncUserOptions,
 } from "./syncUser.js";
+import {
+  DEFAULT_STRAVA_CALLBACK_URL,
+  discoverStravaApps,
+  registerStravaWebhooks,
+} from "./stravaSubscriptions.js";
 
 export interface StravaWebhookEvent {
   object_type: string;
@@ -39,6 +44,10 @@ function readKind(query: VercelRequest["query"] | undefined): string {
 export function isStravaWebhookRequest(query: VercelRequest["query"] | undefined): boolean {
   const kind = readKind(query);
   return kind === "webhook" || kind.startsWith("webhook?");
+}
+
+export function isRegisterWebhooksRequest(query: VercelRequest["query"] | undefined): boolean {
+  return readKind(query) === "register-webhooks";
 }
 
 function readQueryParam(
@@ -166,4 +175,149 @@ export async function handleStravaWebhook(
   }
 
   return res.status(405).end();
+}
+
+export interface RegisterWebhooksEndpointOptions {
+  verifyToken?: string;
+  encryptionKey?: string;
+  defaultClientId?: string;
+  defaultClientSecret?: string;
+  isProduction?: boolean;
+  fetchImpl?: typeof fetch;
+}
+
+interface ParsedRegisterBody {
+  appId?: string;
+  replace: boolean;
+  dryRun: boolean;
+  callbackUrl: string;
+}
+
+function readBearerToken(
+  headers: VercelRequest["headers"] | undefined
+): string | null {
+  const raw = Array.isArray(headers?.authorization)
+    ? headers.authorization[0]
+    : headers?.authorization;
+  if (typeof raw !== "string") return null;
+  const match = raw.trim().match(/^Bearer\s+(\S+)$/i);
+  return match ? match[1] : null;
+}
+
+function parseRegisterBody(
+  rawBody: unknown
+): { ok: true; value: ParsedRegisterBody } | { ok: false; error: "invalid_payload" | "invalid_callback_url" } {
+  let parsed: unknown = rawBody;
+  if (rawBody == null || rawBody === "") {
+    parsed = {};
+  } else if (typeof rawBody === "string") {
+    try {
+      parsed = JSON.parse(rawBody);
+    } catch {
+      return { ok: false, error: "invalid_payload" };
+    }
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { ok: false, error: "invalid_payload" };
+  }
+
+  const obj = parsed as Record<string, unknown>;
+  if (obj.appId !== undefined && typeof obj.appId !== "string") {
+    return { ok: false, error: "invalid_payload" };
+  }
+  if (obj.replace !== undefined && typeof obj.replace !== "boolean") {
+    return { ok: false, error: "invalid_payload" };
+  }
+  if (obj.dryRun !== undefined && typeof obj.dryRun !== "boolean") {
+    return { ok: false, error: "invalid_payload" };
+  }
+  if (obj.callbackUrl !== undefined) {
+    if (typeof obj.callbackUrl !== "string" || obj.callbackUrl.trim() !== DEFAULT_STRAVA_CALLBACK_URL) {
+      return { ok: false, error: "invalid_callback_url" };
+    }
+  }
+
+  const appId = typeof obj.appId === "string" && obj.appId.trim() ? obj.appId.trim() : undefined;
+  return {
+    ok: true,
+    value: {
+      appId,
+      replace: Boolean(obj.replace),
+      dryRun: Boolean(obj.dryRun),
+      callbackUrl: DEFAULT_STRAVA_CALLBACK_URL,
+    },
+  };
+}
+
+/**
+ * Protected admin/ops endpoint (`POST /api/sync?kind=register-webhooks`) that discovers
+ * Strava apps in `fellowship` using the active runtime's `TOKEN_ENCRYPTION_KEY` and
+ * registers missing Strava push webhook subscriptions without exposing secrets.
+ */
+export async function handleRegisterStravaWebhooks(
+  req: VercelRequest,
+  res: VercelResponse,
+  dbOverride?: DbClient,
+  options?: RegisterWebhooksEndpointOptions
+) {
+  res.setHeader?.("Cache-Control", "no-store");
+  if (req.method !== "POST") {
+    return res.status(405).end();
+  }
+
+  const expectedToken = (
+    options?.verifyToken ??
+    process.env.STRAVA_WEBHOOK_VERIFY_TOKEN ??
+    ""
+  ).trim();
+  if (!expectedToken) {
+    return res.status(500).json({ error: "webhook_not_configured" });
+  }
+
+  const providedToken = readBearerToken(req.headers);
+  if (!providedToken || !timingSafeTokenEqual(providedToken, expectedToken)) {
+    return res.status(401).json({ error: "unauthorized" });
+  }
+
+  const parsed = parseRegisterBody(req.body);
+  if (!parsed.ok) {
+    return res.status(400).json({ error: parsed.error });
+  }
+
+  const isProduction = options?.isProduction ?? process.env.VERCEL_ENV === "production";
+  if (!parsed.value.dryRun && !isProduction) {
+    return res.status(403).json({
+      error: "production_only",
+      message:
+        "Live Strava webhook registration only runs in Production; pass { dryRun: true } on non-production environments.",
+    });
+  }
+
+  const db = dbOverride ?? getServiceClient();
+  const discovered = await discoverStravaApps({
+    db,
+    filterAppId: parsed.value.appId,
+    defaultClientId: options?.defaultClientId ?? process.env.STRAVA_CLIENT_ID,
+    defaultClientSecret: options?.defaultClientSecret ?? process.env.STRAVA_CLIENT_SECRET,
+    encryptionKey: options?.encryptionKey ?? process.env.TOKEN_ENCRYPTION_KEY,
+  });
+
+  const results = await registerStravaWebhooks({
+    apps: discovered.apps,
+    callbackUrl: parsed.value.callbackUrl,
+    verifyToken: expectedToken,
+    replace: parsed.value.replace,
+    dryRun: parsed.value.dryRun,
+    fetchImpl: options?.fetchImpl,
+  });
+
+  return res.status(200).json({
+    ok: true,
+    dryRun: parsed.value.dryRun,
+    callbackUrl: parsed.value.callbackUrl,
+    discoveredCount: discovered.apps.length,
+    results,
+    warnings: discovered.warnings,
+    decryptFailures: discovered.decryptFailures,
+  });
 }

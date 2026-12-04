@@ -2,11 +2,19 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { readSessionUserId } from "./_lib/http.js";
 import { getServiceClient } from "./_lib/supabase.js";
 import { syncUserById } from "./_lib/syncUser.js";
-import { handleStravaWebhook, isStravaWebhookRequest } from "./_lib/stravaWebhook.js";
+import {
+  handleRegisterStravaWebhooks,
+  handleStravaWebhook,
+  isRegisterWebhooksRequest,
+  isStravaWebhookRequest,
+} from "./_lib/stravaWebhook.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (isStravaWebhookRequest(req.query)) {
     return handleStravaWebhook(req, res);
+  }
+  if (isRegisterWebhooksRequest(req.query)) {
+    return handleRegisterStravaWebhooks(req, res);
   }
 
   if (req.method !== "POST") return res.status(405).end();
