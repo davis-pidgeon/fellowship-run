@@ -5,7 +5,7 @@
  *
  * Usage:
  *   npx tsx scripts/register-strava-webhook.ts --list
- *   npx tsx scripts/register-strava-webhook.ts --register [--callback-url https://fellowship-run.vercel.app/api/sync?kind=webhook] [--replace]
+ *   npx tsx scripts/register-strava-webhook.ts --register [--callback-url https://fellowship-run.vercel.app/api/strava-webhook] [--replace]
  *   npx tsx scripts/register-strava-webhook.ts --delete <subscriptionId> [--app-id <clientId>]
  *   npx tsx scripts/register-strava-webhook.ts --delete-all [--app-id <clientId>]
  */
@@ -15,7 +15,7 @@ import { createClient } from "@supabase/supabase-js";
 import { decrypt } from "../api/_lib/crypto.js";
 
 const STRAVA_PUSH_SUBS_URL = "https://www.strava.com/api/v3/push_subscriptions";
-const DEFAULT_CALLBACK_URL = "https://fellowship-run.vercel.app/api/sync?kind=webhook";
+const DEFAULT_CALLBACK_URL = "https://fellowship-run.vercel.app/api/strava-webhook";
 
 export interface StravaAppCredentials {
   clientId: string;

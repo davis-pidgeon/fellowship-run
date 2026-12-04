@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { handleStravaWebhook } from "./stravaWebhook.js";
+import { handleStravaWebhook, isStravaWebhookRequest } from "./stravaWebhook.js";
 import type { DbClient } from "./syncUser.js";
 
 function makeRes() {
@@ -29,6 +29,21 @@ describe("handleStravaWebhook GET verification", () => {
     await handleStravaWebhook(req, res, dummyDb, { verifyToken: "secret-verify-123" });
     expect(statusSpy).toHaveBeenCalledWith(200);
     expect(jsonSpy).toHaveBeenCalledWith({ "hub.challenge": "challenge-xyz" });
+  });
+
+  it("handles Strava appending ?hub.mode=subscribe directly onto ?kind=webhook", async () => {
+    const { res, statusSpy, jsonSpy } = makeRes();
+    const query = {
+      kind: "webhook?hub.mode=subscribe",
+      "hub.verify_token": "secret-verify-123",
+      "hub.challenge": "challenge-double-q",
+    };
+    expect(isStravaWebhookRequest(query)).toBe(true);
+    const req = { method: "GET", query } as unknown as VercelRequest;
+
+    await handleStravaWebhook(req, res, dummyDb, { verifyToken: "secret-verify-123" });
+    expect(statusSpy).toHaveBeenCalledWith(200);
+    expect(jsonSpy).toHaveBeenCalledWith({ "hub.challenge": "challenge-double-q" });
   });
 
   it("returns 403 when verify_token mismatches or hub.mode is wrong", async () => {

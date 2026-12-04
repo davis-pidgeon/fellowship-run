@@ -25,6 +25,22 @@ export interface StravaWebhookOptions {
   syncOptions?: SyncUserOptions;
 }
 
+function readKind(query: VercelRequest["query"] | undefined): string {
+  const raw = query?.kind;
+  if (typeof raw === "string") return raw;
+  if (Array.isArray(raw) && typeof raw[0] === "string") return raw[0];
+  return "";
+}
+
+/**
+ * Matches `/api/sync?kind=webhook` as well as Strava's `?hub.mode=...`
+ * query-string concatenation onto a callback URL that already has `?kind=webhook`.
+ */
+export function isStravaWebhookRequest(query: VercelRequest["query"] | undefined): boolean {
+  const kind = readKind(query);
+  return kind === "webhook" || kind.startsWith("webhook?");
+}
+
 function readQueryParam(
   query: VercelRequest["query"] | undefined,
   key: string
@@ -32,6 +48,12 @@ function readQueryParam(
   const val = query?.[key];
   if (typeof val === "string") return val;
   if (Array.isArray(val) && typeof val[0] === "string") return val[0];
+  const kind = readKind(query);
+  const qIdx = kind.indexOf("?");
+  if (qIdx >= 0) {
+    const extra = new URLSearchParams(kind.slice(qIdx + 1)).get(key);
+    if (extra !== null) return extra;
+  }
   return undefined;
 }
 
