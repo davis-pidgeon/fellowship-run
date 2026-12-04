@@ -5,7 +5,7 @@ import { handleLoadout } from "./_lib/loadout.js";
 import { CHARACTERS, MARKER_COLORS } from "../shared/characters.js";
 import type { CharacterKey } from "../shared/types.js";
 import {
-  collectableByKey, defaultLoadoutFor, filterLoadoutForCharacter, type Collectable,
+  collectableByKey, filterLoadoutForCharacter, resolveLoadoutOnCharacterSelect, type Collectable,
 } from "../shared/collectables.js";
 
 const VALID = new Set(CHARACTERS.map((c) => c.key));
@@ -27,6 +27,8 @@ export function characterSelectable(
   return lookup(character)?.unlock.type === "free" || ownedKeys.includes(character);
 }
 
+export { resolveLoadoutOnCharacterSelect };
+
 /**
  * Drops equipped items that aren't wearable by the newly selected hero
  * (keeping shared signature items such as `elven-cloak` between hobbits/elves).
@@ -43,27 +45,6 @@ export function pruneLoadoutOnCharacterSwitch(
     if (typeof v === "string") stringEntries[k] = v;
   }
   return filterLoadoutForCharacter(character, stringEntries);
-}
-
-/**
- * Resolves the equipped loadout when selecting a hero:
- * - Same hero (e.g. color-only change): preserves current equipped items (pruned).
- * - First-time pick or switching to a different hero: keeps any compatible
- *   carried-over items and fills the new hero's signature default gear.
- */
-export function resolveLoadoutOnCharacterSelect(
-  previousCharacter: string | null | undefined,
-  nextCharacter: CharacterKey,
-  currentEquipped: unknown,
-): Record<string, string> {
-  const pruned = pruneLoadoutOnCharacterSwitch(nextCharacter, currentEquipped);
-  if (previousCharacter === nextCharacter) return pruned;
-  const defaults = defaultLoadoutFor(nextCharacter);
-  const merged: Record<string, string> = {};
-  for (const [slot, key] of Object.entries(defaults)) {
-    if (key) merged[slot] = key;
-  }
-  return filterLoadoutForCharacter(nextCharacter, { ...merged, ...pruned });
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
