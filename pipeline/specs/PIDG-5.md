@@ -7,6 +7,12 @@
 
 ## Decisions Locked In
 - **Scope (`2026-12-01` @davispidgeon81):** Launch `PIDG-5` with **each hero's signature base gear only** (**20** `DEFAULT_LOADOUTS` overlays + all **14** Armory icons), enforcing signature-only equipping in `Loadout.tsx`, `validateLoadout`, hero switching (`api/character.ts`), and `api/me.ts`, while keeping `0007_collectables.sql` and the universal layer architecture intact.
+- **UI & Default Loadout Refinement (`2026-12-03` @davispidgeon81):**
+  - Retire the wrapped 5th `Wearables` tab so `Stats · Achievements · Collection · Sayings` stays on one clean row.
+  - Add **`Gear Up`** / **`✓ Done`** pill button on the `Stats` tab anchoring the Hero Stage while swapping KPIs for the customizer tray.
+  - Use **Option C + Option B hybrid** hero switching: `◀ Hero Name ▶` arrows under the sprite, plus tapping the hero's name opens Option B's horizontal scrollable 11-hero strip.
+  - Display **all owned base items** (all 14 items) grouped by slot (`Weapon`, `Head`, `Body`, `Accessory`) with slot filter pills (`All · Weapon · Head · Body · Acc.`), interactive tap-to-toggle cards for the active hero's signature gear, and grayed-out **`Coming soon`** cards for items not yet available on that hero.
+  - Equip each existing user & newly selected hero with their hero's `defaultLoadoutFor(chosen_character)` by default.
 - **Weekly Follow-Up Releases (134 remaining cross-character overlays):**
   - `PIDG-12` — Wearables Weekly 1/5: Universal Cloaks & Armor (24 overlays)
   - `PIDG-13` — Wearables Weekly 2/5: Universal Helms & Hats (30 overlays)
@@ -25,4 +31,7 @@
 6. **`gs4` (done, 20/20):** All 20 signature default-loadout overlays complete (`gandalf/weapon__gandalf-staff` finished via ~20° diagonal hip-anchor AI edit + `scripts/extract-overlay-diff.py`, strictly 2 hands total). `docs/wearables-qa.md` and `docs/qa-previews/` refreshed.
 7. **`gs5_polish` (done):** Regenerated `gandalf/head__gandalf-hat` (compact snug fit), `gandalf/body__grey-cloak` (open-front drape leaving white beard 100% uncovered), `aragorn/weapon__anduril` (hip-fist grip, strictly 2 hands), and `legolas/weapon__legolas-bow` (diagonal hip-fist grip, strictly 2 hands). Refreshed `docs/wearables-qa.md` and `docs/qa-previews/`.
 8. **`gs6` (done):** `0007_collectables.sql` verified on Stage Supabase (`plnfdfszuzomoumowasz`) + `scripts/backfill-unlocks.ts` executed cleanly, `npm test` (`40/40` files, `222/222` tests) + `npm run build` green, pushed to `origin/running-080826`, Stage Preview live and API-verified at `https://fellowship-cnu73i4hp-fellowship81.vercel.app`, final QA gallery uploaded to `PIDG-5`, moved to `pipeline:ready-for-qa`.
-9. **`gs7` (waiting_approval — Gated on `pipeline:ship`):** Apply `0007_collectables.sql` to Prod (`qdwuzvztnzxtouowjmjx`), backfill Prod users, `vercel --prod`, merge `running-080826` → `main`, move to `pipeline:released`.
+9. **`gs8_default_loadouts` (done):** Initial character selection and `scripts/backfill-unlocks.ts` default empty `equipped_items` to `defaultLoadoutFor(chosen_character)`; Stage users backfilled.
+10. **`gs9_gear_up_ui` (done):** Option C + B hybrid `Gear Up` player-card customizer (`◀ Hero ▶` + tap hero name for hero strip, slot filter pills, slot-grouped visual item grid with `"Coming soon"` grayed cards, `Wearables` tab retired).
+11. **`gs10_stage_qa` (in_progress):** Verify Stage Preview deployment + UI/API live, upload QA screenshot to `PIDG-5`, transition `pipeline:building` -> `pipeline:ready-for-qa`.
+12. **`gs7` (waiting_approval — Gated on `pipeline:ship`):** Apply `0007_collectables.sql` to Prod (`qdwuzvztnzxtouowjmjx`), backfill Prod users (including default `equipped_items`), `vercel --prod`, merge `running-080826` → `main`, move to `pipeline:released`.

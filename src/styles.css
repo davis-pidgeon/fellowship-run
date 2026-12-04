@@ -277,8 +277,7 @@ html, body { margin: 0; background: #14100a; overscroll-behavior: none; -webkit-
 .loadout-icon { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; }
 .loadout-card-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .loadout-card-slot { font-size: 9px; text-transform: uppercase; letter-spacing: 0.9px; color: #b8a074; opacity: 0.75; }
-.loadout-card-name { font-size: 12.5px; font-weight: bold; line-height: 1.15; color: #f5e9cb;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loadout-card-name { font-size: 12px; font-weight: bold; line-height: 1.15; color: #f5e9cb; }
 .loadout-card-status { font-size: 10.5px; color: #b8a074; }
 .loadout-card.equipped .loadout-card-status { color: #f4d98b; font-weight: bold; }
 .loadout-card.coming-soon .loadout-card-status { font-style: italic; color: #a7926c; }
