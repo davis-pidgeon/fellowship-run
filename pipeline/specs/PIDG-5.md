@@ -2,8 +2,8 @@
 
 - **Linear Issue:** https://linear.app/the-pidgeons/issue/PIDG-5/finish-and-ship-collectables-and-wearable-gear-running-080826
 - **Linear Spec Doc:** https://linear.app/the-pidgeons/document/collectables-and-wearable-gear-running-080826-release-spec-draft-f445496af414
-- **Branch:** `running-080826`
-- **Status:** `pipeline:ready-for-qa` (scoped to **Signature Base Gear Only** per `@davispidgeon81` on `2026-12-01`)
+- **Branch:** `main` (merged from `running-080826`)
+- **Status:** `pipeline:released` (scoped to **Signature Base Gear Only** per `@davispidgeon81` on `2026-12-01`; shipped to Production `2026-12-03`)
 
 ## Decisions Locked In
 - **Scope (`2026-12-01` @davispidgeon81):** Launch `PIDG-5` with **each hero's signature base gear only** (**20** `DEFAULT_LOADOUTS` overlays + all **14** Armory icons), enforcing signature-only equipping in `Loadout.tsx`, `validateLoadout`, hero switching (`api/character.ts`), and `api/me.ts`, while keeping `0007_collectables.sql` and the universal layer architecture intact.
@@ -34,4 +34,4 @@
 9. **`gs8_default_loadouts` (done):** Initial character selection and `scripts/backfill-unlocks.ts` default empty `equipped_items` to `defaultLoadoutFor(chosen_character)`; Stage users backfilled.
 10. **`gs9_gear_up_ui` (done):** Option C + B hybrid `Gear Up` player-card customizer (`◀ Hero ▶` + tap hero name for hero strip, slot filter pills, slot-grouped visual item grid with `"Coming soon"` grayed cards, `Wearables` tab retired).
 11. **`gs10_stage_qa` (done):** All 4 Stage users verified backfilled with `defaultLoadoutFor`, `npm test` (`41/41` files, `227/227` tests) & `npm run build` green, pushed `running-080826` (`2fcf454`), live Stage Preview (`https://fellowship-qzs2t0vev-fellowship81.vercel.app` / `https://fellowship-run-git-running-080826-fellowship81.vercel.app`) Playwright-verified (4-tab row, `Gear Up`, `◀ Hero ▾ ▶` + 11-hero strip, slot filters + `Coming soon` cards, live `POST /api/character` + `POST /api/character?kind=loadout` persistence), mobile QA triptych uploaded to `PIDG-5`, transitioned to `pipeline:ready-for-qa`.
-12. **`gs7` (waiting_approval — Gated on `pipeline:ship`):** Apply `0007_collectables.sql` to Prod (`qdwuzvztnzxtouowjmjx`), backfill Prod users (including default `equipped_items`), `vercel --prod`, merge `running-080826` → `main`, move to `pipeline:released`.
+12. **`gs7` (done — Shipped `2026-12-03`):** Applied `0007_collectables.sql` to Prod (`qdwuzvztnzxtouowjmjx`), backfilled all 17 Prod users (including default `equipped_items`), merged `running-080826` → `main`, deployed to Production (`https://fellowship-run.vercel.app`), moved to `pipeline:released`.
