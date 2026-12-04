@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-9.md",
   "createdAt": "2026-12-04T03:56:30Z",
-  "updatedAt": "2026-12-04T03:59:30Z",
+  "updatedAt": "2026-12-04T04:01:00Z",
   "tasks": [
     {
       "id": "h1",
@@ -20,7 +20,7 @@
       ],
       "acceptance": "Bearer-authenticated with STRAVA_WEBHOOK_VERIFY_TOKEN (timing-safe), locked callback_url, Production-only mutation guard (dryRun allowed in non-prod), zero secret leakage, shared between server endpoint and CLI script, keeps api/ at 12/12 Vercel functions; npm test and npm run build pass.",
       "status": "done",
-      "commit": "h1",
+      "commit": "5ddf174",
       "completedAt": "2026-12-04T03:59:30Z"
     },
     {
@@ -30,8 +30,9 @@
         "pipeline/active/PIDG-9.json"
       ],
       "acceptance": "Branch pushed, Vercel Preview Ready, verified 401 unauthorized, 403 non-prod mutation guard, and 200 dryRun with STRAVA_WEBHOOK_VERIFY_TOKEN; PIDG-9 transitioned to pipeline:ready-for-qa awaiting SHIP RELEASE.",
-      "status": "in_progress",
-      "commit": null
+      "status": "done",
+      "commit": "h2",
+      "completedAt": "2026-12-04T04:01:00Z"
     },
     {
       "id": "h3",
