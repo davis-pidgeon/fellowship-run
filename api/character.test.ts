@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { isValidCharacter, characterSelectable, pruneLoadoutOnCharacterSwitch } from "./character";
+import {
+  isValidCharacter, characterSelectable, pruneLoadoutOnCharacterSwitch, resolveLoadoutOnCharacterSelect,
+} from "./character";
 import { collectableByKey, type Collectable } from "../shared/collectables";
 
 describe("isValidCharacter", () => {
@@ -48,5 +50,46 @@ describe("pruneLoadoutOnCharacterSwitch", () => {
       weapon: "anduril",
       body: "gondor-mail",
     });
+  });
+});
+
+describe("resolveLoadoutOnCharacterSelect", () => {
+  it("equips signature default gear on initial hero selection", () => {
+    expect(resolveLoadoutOnCharacterSelect(null, "gandalf", {})).toEqual({
+      weapon: "gandalf-staff",
+      head: "gandalf-hat",
+      body: "grey-cloak",
+    });
+  });
+
+  it("equips the new hero's signature default gear when switching heroes while keeping compatible items", () => {
+    expect(
+      resolveLoadoutOnCharacterSelect("gandalf", "aragorn", {
+        weapon: "gandalf-staff",
+        head: "gandalf-hat",
+        body: "grey-cloak",
+      }),
+    ).toEqual({
+      weapon: "anduril",
+      body: "gondor-mail",
+    });
+
+    expect(
+      resolveLoadoutOnCharacterSelect("frodo", "sam", {
+        weapon: "sting",
+        body: "elven-cloak",
+        accessory: "one-ring",
+      }),
+    ).toEqual({
+      body: "elven-cloak",
+      accessory: "sam-backpack",
+    });
+  });
+
+  it("preserves current loadout when re-saving the same hero (e.g. color change)", () => {
+    expect(resolveLoadoutOnCharacterSelect("aragorn", "aragorn", { weapon: "anduril" })).toEqual({
+      weapon: "anduril",
+    });
+    expect(resolveLoadoutOnCharacterSelect("aragorn", "aragorn", {})).toEqual({});
   });
 });

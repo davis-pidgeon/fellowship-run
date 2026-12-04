@@ -5,7 +5,7 @@ import { handleLoadout } from "./_lib/loadout.js";
 import { CHARACTERS, MARKER_COLORS } from "../shared/characters.js";
 import type { CharacterKey } from "../shared/types.js";
 import {
-  collectableByKey, filterLoadoutForCharacter, type Collectable,
+  collectableByKey, defaultLoadoutFor, filterLoadoutForCharacter, type Collectable,
 } from "../shared/collectables.js";
 
 const VALID = new Set(CHARACTERS.map((c) => c.key));
@@ -45,6 +45,27 @@ export function pruneLoadoutOnCharacterSwitch(
   return filterLoadoutForCharacter(character, stringEntries);
 }
 
+/**
+ * Resolves the equipped loadout when selecting a hero:
+ * - Same hero (e.g. color-only change): preserves current equipped items (pruned).
+ * - First-time pick or switching to a different hero: keeps any compatible
+ *   carried-over items and fills the new hero's signature default gear.
+ */
+export function resolveLoadoutOnCharacterSelect(
+  previousCharacter: string | null | undefined,
+  nextCharacter: CharacterKey,
+  currentEquipped: unknown,
+): Record<string, string> {
+  const pruned = pruneLoadoutOnCharacterSwitch(nextCharacter, currentEquipped);
+  if (previousCharacter === nextCharacter) return pruned;
+  const defaults = defaultLoadoutFor(nextCharacter);
+  const merged: Record<string, string> = {};
+  for (const [slot, key] of Object.entries(defaults)) {
+    if (key) merged[slot] = key;
+  }
+  return filterLoadoutForCharacter(nextCharacter, { ...merged, ...pruned });
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).end();
   const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body ?? {};
@@ -68,12 +89,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const [{ data: ownedRows }, { data: userRow }] = await Promise.all([
     db.from("user_unlocks").select("collectable_key").eq("user_id", userId),
-    db.from("users").select("equipped_items").eq("id", userId).maybeSingle(),
+    db.from("users").select("chosen_character, equipped_items").eq("id", userId).maybeSingle(),
   ]);
   const owned = (ownedRows ?? []).map((r: { collectable_key: string }) => r.collectable_key);
   if (!characterSelectable(character, owned)) return res.status(403).json({ error: "locked" });
 
-  const equipped_items = pruneLoadoutOnCharacterSwitch(character, userRow?.equipped_items);
+  const equipped_items = resolveLoadoutOnCharacterSelect(
+    userRow?.chosen_character,
+    character,
+    userRow?.equipped_items,
+  );
   await db.from("users").update({ chosen_character: character, color, equipped_items }).eq("id", userId);
   return res.status(200).json({ ok: true, equippedItems: equipped_items });
 }

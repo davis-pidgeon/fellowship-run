@@ -5,11 +5,17 @@
 import { createClient } from "@supabase/supabase-js";
 import { buildSnapshot, computeNewUnlocks, arcsCompleted } from "../shared/unlocks.js";
 import { countGroupRuns, type TimedActivity } from "../shared/group-run.js";
+import { defaultLoadoutFor } from "../shared/collectables.js";
 
 const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
+function isLoadoutEmpty(equipped: unknown): boolean {
+  if (!equipped || typeof equipped !== "object" || Array.isArray(equipped)) return true;
+  return Object.keys(equipped).length === 0;
+}
+
 async function main() {
-  const { data: users } = await db.from("users").select("id, opened_quests");
+  const { data: users } = await db.from("users").select("id, opened_quests, chosen_character, equipped_items");
   for (const u of users ?? []) {
     const { data: acts } = await db.from("activities")
       .select("distance_miles, sport_type, run_date, moving_seconds, athlete_count").eq("user_id", u.id);
@@ -45,6 +51,14 @@ async function main() {
       await db.from("user_unlocks").upsert(keys.map((k) => ({ user_id: u.id, collectable_key: k })),
         { onConflict: "user_id,collectable_key", ignoreDuplicates: true });
       console.log(`user ${u.id}: +${keys.length} (${keys.join(", ")})`);
+    }
+
+    if (u.chosen_character && isLoadoutEmpty(u.equipped_items)) {
+      const defaults = defaultLoadoutFor(u.chosen_character);
+      if (Object.keys(defaults).length > 0) {
+        await db.from("users").update({ equipped_items: defaults }).eq("id", u.id);
+        console.log(`user ${u.id}: defaulted equipped_items for ${u.chosen_character} (${JSON.stringify(defaults)})`);
+      }
     }
   }
   console.log("backfill complete");

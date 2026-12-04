@@ -194,10 +194,50 @@
       "previewUrl": "https://fellowship-cnu73i4hp-fellowship81.vercel.app"
     },
     {
+      "id": "gs8_default_loadouts",
+      "title": "Equip each existing & newly chosen hero with signature default gear by default",
+      "files": [
+        "api/character.ts",
+        "api/character.test.ts",
+        "scripts/backfill-unlocks.ts",
+        "src/api-client.ts"
+      ],
+      "acceptance": "Initial character selection seeds defaultLoadoutFor(character); backfill-unlocks.ts also equips existing users with empty equipped_items using defaultLoadoutFor(chosen_character); tests pass and committed.",
+      "status": "done",
+      "commit": "gs8-default-loadouts",
+      "completedAt": "2026-12-04T01:56:30Z"
+    },
+    {
+      "id": "gs9_gear_up_ui",
+      "title": "Build Option C + B hybrid Gear Up customizer on player card (slot grouping, filters, Coming soon items)",
+      "files": [
+        "src/components/ProfileDetail.tsx",
+        "src/components/ProfileDetail.test.tsx",
+        "src/components/Loadout.tsx",
+        "src/components/Loadout.test.tsx",
+        "src/pages/Dashboard.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "Wearables 5th tab retired; Gear Up / Done button on Stats screen anchors Hero Stage while swapping KPI area; Option C <- Hero -> switcher + tap hero name for Option B scrollable hero strip; all owned base items shown grouped by slot with slot filter pills and grayed Coming soon cards for unavailable hero items; npm test & npm run build green; committed.",
+      "status": "in_progress",
+      "commit": null
+    },
+    {
+      "id": "gs10_stage_qa",
+      "title": "Backfill Stage equipped_items, deploy Stage Preview, verify UI/API, and hand off -> pipeline:ready-for-qa",
+      "files": [
+        "pipeline/specs/PIDG-5.md",
+        "pipeline/active/PIDG-5.json"
+      ],
+      "acceptance": "Stage users backfilled with defaultLoadoutFor; npm test & npm run build green; pushed to origin/running-080826; Stage Preview verified with QA screenshot uploaded to PIDG-5; transitioned to pipeline:ready-for-qa.",
+      "status": "pending",
+      "commit": null
+    },
+    {
       "id": "gs7",
       "title": "Prod promotion & merge to main (GATED on pipeline:ship approval from @davispidgeon81)",
       "files": [],
-      "acceptance": "Only after pipeline:ship: Prod DB (qdwuzvztnzxtouowjmjx) migrated & backfilled, deployed to Prod, running-080826 merged to main, PIDG-5 moved to pipeline:released",
+      "acceptance": "Only after pipeline:ship: Prod DB (qdwuzvztnzxtouowjmjx) migrated & backfilled (including default equipped_items), deployed to Prod, running-080826 merged to main, PIDG-5 moved to pipeline:released",
       "status": "waiting_approval",
       "commit": null
     }

@@ -141,7 +141,7 @@ export const api = {
       method: "POST", credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ character, color }),
-    }).then(json<{ ok: true }>),
+    }).then(json<{ ok: true; equippedItems?: EquippedItems }>),
   checkInvite: (token: string) =>
     fetch(`/api/invite?token=${encodeURIComponent(token)}`).then(json<{ valid: boolean; fellowshipName?: string; stravaClientId: string | null }>),
   logout: () => fetch("/api/auth/logout", { method: "POST", credentials: "include" }),
