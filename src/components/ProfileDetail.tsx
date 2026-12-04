@@ -3,19 +3,25 @@ import type { Member, RecentActivity, EquippedItems } from "../api-client";
 import { ROUTE, TOTAL_MILES } from "../../shared/route";
 import { percentComplete } from "../../shared/progress";
 import { SIDE_QUESTS, ARCS, type QuestArc } from "../../shared/sidequests";
+import { CHARACTERS } from "../../shared/characters.js";
+import type { CharacterKey } from "../../shared/types.js";
+import { collectableByKey, defaultLoadoutFor } from "../../shared/collectables.js";
 import { fmtPace, latestLandmark, latestNoteTitle } from "./ProfilePopover";
 import { computeAchievements } from "../achievements";
 import { CharacterFigure } from "./CharacterFigure";
 import { Loadout } from "./Loadout";
 
-type Tab = "stats" | "achievements" | "collection" | "sayings" | "wearables";
+type Tab = "stats" | "achievements" | "collection" | "sayings";
 const TABS: { key: Tab; label: string }[] = [
   { key: "stats", label: "Stats" },
   { key: "achievements", label: "Achievements" },
   { key: "collection", label: "Collection" },
   { key: "sayings", label: "Sayings" },
 ];
-const WEARABLES_TAB: { key: Tab; label: string } = { key: "wearables", label: "Wearables" };
+
+function shortHeroName(name: string): string {
+  return name.replace(/\s*\([^)]*\)$/, "");
+}
 
 function fmtDate(iso: string): string {
   const d = new Date(iso);
@@ -44,9 +50,10 @@ function StatCard({ label, value }: { label: string; value: string }) {
 }
 
 // Full-screen character profile: sprite centered, stats radiating around it,
-// with tabs for Stats / Achievements / Collection / Sayings.
+// with tabs for Stats / Achievements / Collection / Sayings and an inline
+// "Gear Up" customizer mode on your own Stats card.
 export function ProfileDetail({
-  member, onClose, isSelf, unlocks, onSaveLoadout, savingLoadout,
+  member, onClose, isSelf, unlocks, onSaveLoadout, savingLoadout, onChangeCharacter, savingCharacter,
 }: {
   member: Member | null;
   onClose: () => void;
@@ -54,11 +61,38 @@ export function ProfileDetail({
   unlocks?: string[];
   onSaveLoadout?: (next: EquippedItems) => void;
   savingLoadout?: boolean;
+  onChangeCharacter?: (character: CharacterKey) => void;
+  savingCharacter?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>("stats");
+  const [customizing, setCustomizing] = useState(false);
+  const [heroStripOpen, setHeroStripOpen] = useState(false);
+
+  useEffect(() => {
+    setCustomizing(false);
+    setHeroStripOpen(false);
+    setTab("stats");
+  }, [member?.id]);
+
   if (!member) return null;
-  const canEditLoadout = isSelf && !!onSaveLoadout;
-  const tabs = canEditLoadout ? [...TABS, WEARABLES_TAB] : TABS;
+  const canEditLoadout = Boolean(isSelf && onSaveLoadout);
+  const canSwitchHero = Boolean(isSelf && onChangeCharacter);
+  const ownedUnlocks = unlocks ?? [];
+  const selectableHeroes = CHARACTERS.filter(
+    (c) => collectableByKey(c.key)?.unlock.type === "free" || ownedUnlocks.includes(c.key),
+  );
+  const currentHero = CHARACTERS.find((c) => c.key === member.chosenCharacter) ?? selectableHeroes[0];
+  const currentHeroLabel = currentHero ? shortHeroName(currentHero.name) : "Choose Hero";
+
+  const stepHero = (delta: -1 | 1) => {
+    if (!onChangeCharacter || selectableHeroes.length === 0 || savingCharacter) return;
+    const idx = selectableHeroes.findIndex((c) => c.key === member.chosenCharacter);
+    const nextIdx = idx < 0
+      ? 0
+      : (idx + delta + selectableHeroes.length) % selectableHeroes.length;
+    onChangeCharacter(selectableHeroes[nextIdx].key);
+  };
+
   const s = member.stats;
   const color = member.color ?? "#fdd835";
   const pct = percentComplete(member.totalMiles, ROUTE);
@@ -92,19 +126,25 @@ export function ProfileDetail({
         <h2 className="pd-name" style={{ color }}>{member.displayName}</h2>
 
         <div className="pd-tabs">
-          {tabs.map((t) => (
+          {TABS.map((t) => (
             <button
               key={t.key}
               className={"pd-tab" + (tab === t.key ? " active" : "")}
               style={tab === t.key ? { borderBottomColor: color, color: "#f0e2c0" } : undefined}
-              onClick={() => setTab(t.key)}
+              onClick={() => {
+                setTab(t.key);
+                if (t.key !== "stats") {
+                  setCustomizing(false);
+                  setHeroStripOpen(false);
+                }
+              }}
             >
               {t.label}
             </button>
           ))}
         </div>
 
-        {tab === "stats" && (
+        {tab === "stats" && !customizing && (
           <div className="pd-stats-body">
             <div className="pd-col">{left.map(([l, v]) => <StatCard key={l} label={l} value={v} />)}</div>
             <div className="pd-center">
@@ -115,8 +155,119 @@ export function ProfileDetail({
               {member.fellowshipName && <div className="pd-fellowship">{member.fellowshipName}</div>}
               <div className="pd-progress"><div className="pd-progress-fill" style={{ width: `${pct}%`, background: color }} /></div>
               <div className="pd-progress-label">{member.totalMiles.toFixed(1)} / {TOTAL_MILES} mi</div>
+              {canEditLoadout && (
+                <button
+                  type="button"
+                  className="pd-gear-up-btn"
+                  onClick={() => setCustomizing(true)}
+                >
+                  ⚔ Gear Up
+                </button>
+              )}
             </div>
             <div className="pd-col">{right.map(([l, v]) => <StatCard key={l} label={l} value={v} />)}</div>
+          </div>
+        )}
+
+        {tab === "stats" && customizing && canEditLoadout && (
+          <div className="pd-customize-body">
+            <div className="pd-center pd-center-customizing">
+              <CharacterFigure
+                characterKey={member.chosenCharacter}
+                equipped={member.equippedItems}
+                className="pd-sprite"
+                alt={member.displayName}
+                style={{ filter: `drop-shadow(0 0 3px ${color}) drop-shadow(0 0 6px ${color})` }}
+              />
+              {canSwitchHero && (
+                <div className="pd-hero-switcher">
+                  <button
+                    type="button"
+                    className="pd-hero-arrow"
+                    aria-label="Previous hero"
+                    disabled={savingCharacter}
+                    onClick={() => stepHero(-1)}
+                  >
+                    ◀
+                  </button>
+                  <button
+                    type="button"
+                    className={"pd-hero-name-btn" + (heroStripOpen ? " open" : "")}
+                    aria-expanded={heroStripOpen}
+                    aria-label={`Choose hero: ${currentHeroLabel}`}
+                    onClick={() => setHeroStripOpen((open) => !open)}
+                  >
+                    <span>{currentHeroLabel}</span>
+                    <span className="pd-hero-caret" aria-hidden="true">{heroStripOpen ? "▴" : "▾"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="pd-hero-arrow"
+                    aria-label="Next hero"
+                    disabled={savingCharacter}
+                    onClick={() => stepHero(1)}
+                  >
+                    ▶
+                  </button>
+                </div>
+              )}
+              <div className="pd-progress"><div className="pd-progress-fill" style={{ width: `${pct}%`, background: color }} /></div>
+              <div className="pd-progress-label">
+                {member.totalMiles.toFixed(1)} / {TOTAL_MILES} mi
+                {member.fellowshipName ? ` · ${member.fellowshipName}` : ""}
+              </div>
+              <button
+                type="button"
+                className="pd-gear-up-btn active"
+                onClick={() => {
+                  setCustomizing(false);
+                  setHeroStripOpen(false);
+                }}
+              >
+                ✓ Done
+              </button>
+            </div>
+
+            {canSwitchHero && heroStripOpen && (
+              <div className="pd-hero-strip-wrap">
+                <div className="pd-hero-strip-head">
+                  <span>Choose Hero ({selectableHeroes.length})</span>
+                  <span className="pd-hero-strip-hint">Swipe →</span>
+                </div>
+                <div className="pd-hero-strip" role="listbox" aria-label="Choose hero">
+                  {selectableHeroes.map((c) => {
+                    const selected = c.key === member.chosenCharacter;
+                    const chipEquipped = selected ? member.equippedItems : defaultLoadoutFor(c.key);
+                    return (
+                      <button
+                        key={c.key}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        disabled={savingCharacter}
+                        className={"pd-hero-chip" + (selected ? " active" : "")}
+                        onClick={() => onChangeCharacter?.(c.key)}
+                      >
+                        <CharacterFigure
+                          characterKey={c.key}
+                          equipped={chipEquipped}
+                          className="pd-hero-chip-sprite"
+                        />
+                        <span className="pd-hero-chip-name">{shortHeroName(c.name)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <Loadout
+              characterKey={member.chosenCharacter}
+              equipped={member.equippedItems}
+              unlocks={ownedUnlocks}
+              saving={Boolean(savingLoadout || savingCharacter)}
+              onChange={onSaveLoadout!}
+            />
           </div>
         )}
 
@@ -169,15 +320,6 @@ export function ProfileDetail({
               ))}
             </div>
           )
-        )}
-        {tab === "wearables" && isSelf && onSaveLoadout && (
-          <Loadout
-            characterKey={member.chosenCharacter}
-            equipped={member.equippedItems}
-            unlocks={unlocks ?? []}
-            saving={!!savingLoadout}
-            onChange={onSaveLoadout}
-          />
         )}
       </div>
     </div>

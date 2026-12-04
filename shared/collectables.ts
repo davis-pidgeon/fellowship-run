@@ -127,6 +127,33 @@ export function filterLoadoutForCharacter(
   }
   return clean;
 }
+
+/**
+ * Resolves the equipped loadout when selecting or switching a hero:
+ * - Same hero (e.g. color-only change): preserves current equipped items (pruned).
+ * - First-time pick or switching to a different hero: keeps any compatible
+ *   carried-over items and fills the new hero's signature default gear.
+ */
+export function resolveLoadoutOnCharacterSelect(
+  previousCharacter: string | null | undefined,
+  nextCharacter: CharacterKey,
+  currentEquipped: unknown,
+): Record<string, string> {
+  const stringEntries: Record<string, string> = {};
+  if (currentEquipped && typeof currentEquipped === "object" && !Array.isArray(currentEquipped)) {
+    for (const [k, v] of Object.entries(currentEquipped as Record<string, unknown>)) {
+      if (typeof v === "string") stringEntries[k] = v;
+    }
+  }
+  const pruned = filterLoadoutForCharacter(nextCharacter, stringEntries);
+  if (previousCharacter === nextCharacter) return pruned;
+  const defaults = defaultLoadoutFor(nextCharacter);
+  const merged: Record<string, string> = {};
+  for (const [slot, key] of Object.entries(defaults)) {
+    if (key) merged[slot] = key;
+  }
+  return filterLoadoutForCharacter(nextCharacter, { ...merged, ...pruned });
+}
 export function isFreeCollectable(key: string): boolean {
   return BY_KEY.get(key)?.unlock.type === "free";
 }

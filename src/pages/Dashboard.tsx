@@ -18,6 +18,9 @@ import { FellowshipCard } from "../components/FellowshipCard";
 import type { Member } from "../api-client";
 import type { SideQuest } from "../../shared/sidequests";
 import type { DashboardView } from "../useSession";
+import { DEFAULT_COLOR } from "../../shared/characters.js";
+import { resolveLoadoutOnCharacterSelect } from "../../shared/collectables.js";
+import type { CharacterKey } from "../../shared/types.js";
 
 export default function Dashboard({
   me, refresh, globalData, fellowshipId, setFellowshipId, view, setView,
@@ -41,6 +44,7 @@ export default function Dashboard({
   const [profileDetail, setProfileDetail] = useState<Member | null>(null);
   const [cardFellowshipId, setCardFellowshipId] = useState<string | null>(null);
   const [savingLoadout, setSavingLoadout] = useState(false);
+  const [savingCharacter, setSavingCharacter] = useState(false);
 
   const onSelectRunner = (members: Member[], pt: { x: number; y: number }) => {
     if (members.length <= 1) setProfile({ member: members[0], pt });
@@ -181,6 +185,27 @@ export default function Dashboard({
         isSelf={profileDetail?.id === me?.user.id}
         unlocks={me?.unlocks ?? []}
         savingLoadout={savingLoadout}
+        savingCharacter={savingCharacter}
+        onChangeCharacter={async (nextHero: CharacterKey) => {
+          if (!profileDetail) return;
+          const prevChar = profileDetail.chosenCharacter;
+          const prevEquipped = profileDetail.equippedItems;
+          const optimisticEquipped = resolveLoadoutOnCharacterSelect(prevChar, nextHero, prevEquipped);
+          setProfileDetail((p) => (p ? { ...p, chosenCharacter: nextHero, equippedItems: optimisticEquipped } : p));
+          setSavingCharacter(true);
+          try {
+            const res = await api.chooseCharacter(nextHero, profileDetail.color ?? DEFAULT_COLOR);
+            if (res.equippedItems) {
+              setProfileDetail((p) => (p ? { ...p, chosenCharacter: nextHero, equippedItems: res.equippedItems! } : p));
+            }
+            refresh();
+          } catch {
+            setProfileDetail((p) => (p ? { ...p, chosenCharacter: prevChar, equippedItems: prevEquipped } : p));
+            refresh();
+          } finally {
+            setSavingCharacter(false);
+          }
+        }}
         onSaveLoadout={async (next: EquippedItems) => {
           const prev = profileDetail?.equippedItems ?? {};
           setProfileDetail((p) => (p ? { ...p, equippedItems: next } : p));
