@@ -223,7 +223,9 @@ export async function handleCronRequest(
     if (!error) {
       const pushTargets = planWeeklyAwardPushes(rows, fellowshipNames, membersByFellowship);
       if (pushTargets.length > 0) {
-        await Promise.allSettled(pushTargets.map((t) => sendPushToUsers(db, t.userIds, t.payload)));
+        await Promise.allSettled(
+          pushTargets.map((t) => sendPushToUsers(db, t.userIds, t.payload, { urgency: t.urgency }))
+        );
       }
     }
   }

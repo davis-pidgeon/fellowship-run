@@ -1,0 +1,56 @@
+{
+  "issueId": "PIDG-22",
+  "title": "Fix personal run Web Push reliability, APNs urgency & delivery logging",
+  "projectSlug": "fellowship-run",
+  "branch": "hotfix/pidg-22-push-reliability",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-22.md",
+  "createdAt": "2026-12-05T15:06:00Z",
+  "updatedAt": "2026-12-05T15:10:45Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Backend push urgency split, per-call VAPID, retry, structured APNs logging, test-push errors & unique run tags",
+      "files": [
+        "api/_lib/push.ts",
+        "api/_lib/push.test.ts",
+        "api/_lib/syncUser.ts",
+        "api/_lib/syncUser.test.ts",
+        "api/cron/finalize-weeks.ts"
+      ],
+      "acceptance": "Per-call vapidDetails (no global setVapidDetails); urgency='high' for run syncs, milestones & test push and urgency='normal' for weekly awards; 1x transient retry (429/5xx/network); zero-PII structured APNs logging; Send Test Push surfaces HTTP failure status (502); unique per-activity run sync tags + renotify=true; npm test & npm run build pass.",
+      "status": "done",
+      "completedAt": "2026-12-05T15:10:45Z"
+    },
+    {
+      "id": "t2",
+      "title": "Service worker renotify + pushsubscriptionchange and client boot subscription self-heal",
+      "files": [
+        "public/sw.js",
+        "src/lib/pushClient.ts",
+        "src/lib/pushClient.test.ts",
+        "src/pages/Dashboard.tsx"
+      ],
+      "acceptance": "sw.js passes renotify and handles pushsubscriptionchange; syncExistingPushSubscription silently verifies/resyncs subscription once per session when pushEnabled is true and Notification.permission==='granted'; unit tests, npm test, and npm run build pass.",
+      "status": "in_progress"
+    },
+    {
+      "id": "t3",
+      "title": "Push hotfix/pidg-22-push-reliability, verify Stage Preview & Vercel logs, move PIDG-22 to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/active/PIDG-22.json"
+      ],
+      "acceptance": "Branch pushed, Vercel Preview Ready, /api/me?kind=preview-login + /api/me?kind=push { test: true } + /sw.js verified live on Stage Preview, structured push logs confirmed, PIDG-22 moved to pipeline:ready-for-qa awaiting @davispidgeon81 QA & SHIP RELEASE.",
+      "status": "pending"
+    },
+    {
+      "id": "t4",
+      "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
+      "files": [
+        "pipeline/CONTEXT.md"
+      ],
+      "acceptance": "Only after SHIP RELEASE / pipeline:ship: merge hotfix/pidg-22-push-reliability into main, push to origin, verify Vercel Prod Ready on https://fellowship-run.vercel.app, verify structured push logs, and move PIDG-22 to pipeline:released / Done.",
+      "status": "waiting_approval"
+    }
+  ]
+}

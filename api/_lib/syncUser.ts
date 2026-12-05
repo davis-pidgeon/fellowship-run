@@ -421,10 +421,22 @@ export async function syncUserById(
     personalRunsForPush.find((r) => r.addedMiles > 0) ??
     null;
 
+  const latestActivityId =
+    newActivities.length > 0
+      ? newActivities.reduce((best, cur) => {
+          const bestTs = Date.parse(best.runDate);
+          const curTs = Date.parse(cur.runDate);
+          if (Number.isFinite(curTs) && (!Number.isFinite(bestTs) || curTs > bestTs)) return cur;
+          if (curTs === bestTs && cur.stravaActivityId > best.stravaActivityId) return cur;
+          return best;
+        }).stravaActivityId
+      : undefined;
+
   const pushTargets = planSyncPushMessages({
     syncerId: userId,
     syncerName: user.display_name ?? "A Fellowship member",
     newActivityCount: newActivities.length,
+    syncEventKey: latestActivityId,
     personalRun: primaryPersonalRun
       ? { addedMiles: primaryPersonalRun.addedMiles, totalMiles: primaryPersonalRun.totalMiles }
       : null,
@@ -434,7 +446,9 @@ export async function syncUserById(
   });
   if (pushTargets.length > 0) {
     const pushSender = options?.sendPush ?? sendPushToUsers;
-    await Promise.allSettled(pushTargets.map((t) => pushSender(db, t.userIds, t.payload)));
+    await Promise.allSettled(
+      pushTargets.map((t) => pushSender(db, t.userIds, t.payload, { urgency: t.urgency }))
+    );
   }
 
   return {

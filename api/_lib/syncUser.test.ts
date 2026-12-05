@@ -506,7 +506,7 @@ describe("syncUserById", () => {
         { status: 200 }
       )
     ) as unknown as typeof fetch;
-    const sendPush = vi.fn().mockResolvedValue({ sent: 1, pruned: 0 });
+    const sendPush = vi.fn().mockResolvedValue({ sent: 1, pruned: 0, failed: 0 });
 
     const res = await syncUserById(db, "u1", {
       encryptionKey: TEST_KEY,
@@ -525,7 +525,10 @@ describe("syncUserById", () => {
       expect.objectContaining({
         title: "⚔️ Well run! +5.0 mi on the road",
         body: "You are 0.8% of the way to Mount Doom — 443.0 mi left to Rivendell.",
-      })
+        tag: "personal-run-sync-u1-301",
+        renotify: true,
+      }),
+      { urgency: "high" }
     );
     expect(sendPush).toHaveBeenCalledWith(
       db,
@@ -533,7 +536,10 @@ describe("syncUserById", () => {
       expect.objectContaining({
         title: "📯 Davis marches onward! (+5.0 mi)",
         body: "New stride in The Pidgeons. The fellowship presses toward Mordor.",
-      })
+        tag: "run-sync-u1-301",
+        renotify: true,
+      }),
+      { urgency: "high" }
     );
   });
 });
