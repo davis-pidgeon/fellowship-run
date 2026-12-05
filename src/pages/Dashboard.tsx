@@ -21,6 +21,7 @@ import type { DashboardView } from "../useSession";
 import { DEFAULT_COLOR } from "../../shared/characters.js";
 import { resolveLoadoutOnCharacterSelect } from "../../shared/collectables.js";
 import type { CharacterKey } from "../../shared/types.js";
+import { syncExistingPushSubscription } from "../lib/pushClient";
 
 export default function Dashboard({
   me, refresh, globalData, fellowshipId, setFellowshipId, view, setView,
@@ -96,6 +97,11 @@ export default function Dashboard({
     }
     badgeSeededRef.current = true;
   }, [me]);
+
+  useEffect(() => {
+    if (!me?.user.pushEnabled) return;
+    void syncExistingPushSubscription();
+  }, [me?.user.pushEnabled]);
 
   const onSync = async () => {
     if (!fellowshipId) return;

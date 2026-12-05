@@ -21,10 +21,44 @@ self.addEventListener("push", (event) => {
     icon: "/icon-192.png",
     badge: "/icon-192.png",
     tag: data.tag || "fellowship-run",
+    renotify: Boolean(data.renotify ?? true),
     data: { url: data.url || "/" },
   };
 
   event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        const existing = await self.registration.pushManager.getSubscription();
+        const subOptions =
+          event.oldSubscription && event.oldSubscription.options
+            ? event.oldSubscription.options
+            : existing && existing.options
+              ? existing.options
+              : undefined;
+        const nextSub =
+          event.newSubscription ||
+          existing ||
+          (subOptions ? await self.registration.pushManager.subscribe(subOptions) : null);
+        if (!nextSub) return;
+
+        await fetch("/api/me?kind=push", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            subscription: typeof nextSub.toJSON === "function" ? nextSub.toJSON() : nextSub,
+            enabled: true,
+          }),
+        });
+      } catch {
+        // Non-fatal: client boot self-heal will resync on next PWA open.
+      }
+    })()
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {
