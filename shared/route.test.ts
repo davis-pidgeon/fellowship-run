@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ROUTE, TOTAL_MILES } from "./route";
+import { SIDE_QUESTS } from "./sidequests";
 
 describe("ROUTE", () => {
   it("starts at the Shire trail gate at mile 0 without a roof detour", () => {
@@ -64,6 +65,25 @@ describe("ROUTE", () => {
     for (const w of ROUTE.filter((w) => w.isLandmark)) {
       expect(w.message && w.message.length).toBeTruthy();
       expect(w.lore && w.lore.length).toBeTruthy();
+    }
+  });
+
+  it("keeps every side-quest envelope clear of the trail", () => {
+    for (const q of SIDE_QUESTS) {
+      let minClearance = Infinity;
+      for (let i = 0; i < ROUTE.length - 1; i++) {
+        const a = ROUTE[i];
+        const b = ROUTE[i + 1];
+        for (let k = 0; k <= 20; k++) {
+          const t = k / 20;
+          const px = a.x + (b.x - a.x) * t;
+          const py = a.y + (b.y - a.y) * t;
+          const dx = Math.max(Math.abs(px - q.x) - 25, 0);
+          const dy = Math.max(Math.abs(py - q.y) - 14, 0);
+          minClearance = Math.min(minClearance, Math.hypot(dx, dy));
+        }
+      }
+      expect(minClearance, `${q.id} overlaps route`).toBeGreaterThanOrEqual(15);
     }
   });
 });
