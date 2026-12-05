@@ -32,7 +32,18 @@ export interface FellowshipSummary {
   name: string;
 }
 export interface MeResponse {
-  user: { id: string; displayName: string; avatarUrl: string | null; chosenCharacter: CharacterKey | null; color: string | null; totalMiles: number; equippedItems: EquippedItems; pushEnabled?: boolean };
+  user: {
+    id: string;
+    displayName: string;
+    avatarUrl: string | null;
+    chosenCharacter: CharacterKey | null;
+    color: string | null;
+    totalMiles: number;
+    equippedItems: EquippedItems;
+    pushEnabled?: boolean;
+    releasePushEnabled?: boolean;
+    seenReleaseIds?: string[];
+  };
   isAdmin: boolean;
   fellowships: FellowshipSummary[];
   fellowship: FellowshipSummary;
@@ -183,21 +194,37 @@ export const api = {
     }).then(json<{ equippedItems: EquippedItems }>),
 
   pushStatus: () =>
-    fetch("/api/me?kind=push", { credentials: "include" }).then(json<{ enabled: boolean; subscriptionCount: number }>),
+    fetch("/api/me?kind=push", { credentials: "include" }).then(
+      json<{ enabled: boolean; releasePushEnabled?: boolean; subscriptionCount: number }>
+    ),
   savePushSubscription: (subscription: PushSubscriptionJSON | null, enabled = true) =>
     fetch("/api/me?kind=push", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(subscription ? { subscription, enabled } : { enabled }),
-    }).then(json<{ enabled: boolean; subscriptionCount: number }>),
+    }).then(json<{ enabled: boolean; releasePushEnabled?: boolean; subscriptionCount: number }>),
+  setReleasePushPreference: (releasePushEnabled: boolean) =>
+    fetch("/api/me?kind=push", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ releasePushEnabled }),
+    }).then(json<{ enabled: boolean; releasePushEnabled: boolean; subscriptionCount: number }>),
   removePushSubscription: (endpoint?: string) =>
     fetch("/api/me?kind=push", {
       method: "DELETE",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(endpoint ? { endpoint } : {}),
-    }).then(json<{ enabled: boolean; subscriptionCount: number }>),
+    }).then(json<{ enabled: boolean; releasePushEnabled?: boolean; subscriptionCount: number }>),
+  markReleasesSeen: (releaseIds?: string[]) =>
+    fetch("/api/me?kind=release-seen", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(releaseIds ? { releaseIds } : {}),
+    }).then(json<{ seenReleaseIds: string[] }>),
   sendTestPush: async (): Promise<{ ok: true; sent: number }> => {
     const res = await fetch("/api/me?kind=push", {
       method: "POST",

@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-21.md",
   "createdAt": "2026-12-05T04:39:00Z",
-  "updatedAt": "2026-12-05T04:43:10Z",
+  "updatedAt": "2026-12-05T04:46:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -36,14 +36,16 @@
       ],
       "acceptance": "12/12 Vercel api/ cap preserved; /api/me exposes seenReleaseIds & releasePushEnabled; POST /api/me?kind=release-seen persists seen IDs; POST /api/me?kind=push updates releasePushEnabled; admin + sync release-push dispatchers work with dryRun and idempotency; npm test + npm run build pass",
       "status": "done",
+      "commit": "838fcae",
       "completedAt": "2026-12-05T04:43:10Z"
     },
     {
       "id": "t3",
       "title": "Add Gear unread badge, What's New feed, Lightbox screenshot mode, ?whatsNew=1 deep-link, and Settings push sub-toggle",
       "files": [
+        "shared/release-notes.ts",
+        "shared/release-notes.test.ts",
         "src/api-client.ts",
-        "src/lib/pushClient.ts",
         "src/components/Settings.tsx",
         "src/components/Lightbox.tsx",
         "src/pages/Dashboard.tsx",
@@ -51,19 +53,22 @@
         "src/components/Settings.test.tsx"
       ],
       "acceptance": "Gear shows unread dot when unseen releases exist; What's New feed marks releases seen; screenshots enlarge sharply in Lightbox; ?whatsNew=1 opens What's New cleanly; Release notes & new features toggle defaults OFF; npm test + npm run build pass",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-05T04:46:30Z"
     },
     {
       "id": "t4",
       "title": "Add AdminReleasePushPanel in /admin and capture initial release screenshots in public/releases/",
       "files": [
+        "src/api-client.ts",
         "src/components/AdminReleasePushPanel.tsx",
         "src/pages/Admin.tsx",
+        "src/styles.css",
         "public/releases/",
         "shared/release-notes.ts"
       ],
       "acceptance": "/admin shows release push preview + Send Release Push trigger; compressed PNG screenshots committed under public/releases/ and referenced in shared/release-notes.ts; npm test + npm run build pass",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t5",

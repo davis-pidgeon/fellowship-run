@@ -66,5 +66,6 @@ describe("shared/release-notes", () => {
     expect(mergeSeenReleaseIds(["rel-1"], undefined, SAMPLE_ENTRIES)).toEqual(["rel-1", "rel-2"]);
     expect(mergeSeenReleaseIds(["rel-1"], ["unknown-id"], SAMPLE_ENTRIES)).toEqual(["rel-1"]);
     expect(mergeSeenReleaseIds([], ["rel-2"], SAMPLE_ENTRIES)).toEqual(["rel-2"]);
+    expect(mergeSeenReleaseIds([], [], SAMPLE_ENTRIES)).toEqual([]);
   });
 });

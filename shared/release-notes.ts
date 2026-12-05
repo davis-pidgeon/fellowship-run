@@ -88,7 +88,7 @@ export function mergeSeenReleaseIds(
 ): string[] {
   const validIds = new Set(entries.map((entry) => entry.id));
   const toAdd =
-    requestedIds && requestedIds.length > 0
+    requestedIds != null
       ? requestedIds.filter((id) => validIds.has(id))
       : entries.map((entry) => entry.id);
   const merged = new Set<string>(existing ?? []);
