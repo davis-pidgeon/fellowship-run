@@ -71,6 +71,7 @@
       ],
       "acceptance": "/admin shows release push preview + Send Release Push trigger; compressed PNG screenshots committed under public/releases/ and referenced in shared/release-notes.ts; npm test + npm run build pass",
       "status": "done",
+      "commit": "bbf25e4",
       "completedAt": "2026-12-05T04:55:15Z"
     },
     {
@@ -80,7 +81,8 @@
         "docs/qa-previews/"
       ],
       "acceptance": "Stage DB migrated (plnfdfszuzomoumowasz), Stage Preview verified, QA screenshots uploaded to Linear, PIDG-21 transitioned to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "waiting_approval",
+      "notes": "Code & Preview deploy ready (https://fellowship-3t739646z-fellowship81.vercel.app); awaiting Supabase MCP OAuth reconnect on Pidgeon-AI to apply 0009_release_notes.sql to Stage (plnfdfszuzomoumowasz)"
     },
     {
       "id": "t6",
