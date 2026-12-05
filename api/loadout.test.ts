@@ -8,6 +8,21 @@ describe("validateLoadout", () => {
     expect(r).toEqual({ ok: true, clean: { weapon: "anduril", body: "gondor-mail" } });
   });
 
+  it("accepts universal Body items on any valid hero", () => {
+    expect(validateLoadout({ body: "grey-cloak" }, [], collectableByKey, "gimli")).toEqual({
+      ok: true,
+      clean: { body: "grey-cloak" },
+    });
+    expect(validateLoadout({ body: "gondor-mail" }, [], collectableByKey, "frodo")).toEqual({
+      ok: true,
+      clean: { body: "gondor-mail" },
+    });
+    expect(validateLoadout({ body: "elven-cloak" }, [], collectableByKey, "eowyn")).toEqual({
+      ok: true,
+      clean: { body: "elven-cloak" },
+    });
+  });
+
   it("rejects cross-character items outside a hero's signature gear", () => {
     expect(validateLoadout({ weapon: "anduril" }, [], collectableByKey, "frodo").ok).toBe(false);
     expect(validateLoadout({ weapon: "anduril" }, [], collectableByKey, null).ok).toBe(false);

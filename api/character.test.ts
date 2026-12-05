@@ -71,7 +71,7 @@ describe("resolveLoadoutOnCharacterSelect", () => {
       }),
     ).toEqual({
       weapon: "anduril",
-      body: "gondor-mail",
+      body: "grey-cloak",
     });
 
     expect(

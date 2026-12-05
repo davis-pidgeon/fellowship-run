@@ -1,0 +1,132 @@
+{
+  "issueId": "PIDG-12",
+  "title": "Wearables Weekly 1/5: Universal Cloaks & Armor (24 overlays)",
+  "projectSlug": "fellowship-run",
+  "branch": "release/next-release",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-12.md",
+  "scope": "universal-body-slot",
+  "styleAnchor": {
+    "bareBase": "public/sprites/_orig/aragorn.png",
+    "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
+    "goldenStandardRefs": [
+      "public/sprites/_orig/aragorn.png",
+      "public/collectables/overlays/frodo/body__elven-cloak.png",
+      "public/collectables/overlays/aragorn/body__gondor-mail.png",
+      "public/collectables/overlays/gandalf/body__grey-cloak.png"
+    ],
+    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody muted Tolkien earth tones. Real AI image-edit of that exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); cloaks drape over shoulders & flow behind body/legs parting cleanly below beards."
+  },
+  "createdAt": "2026-12-05T03:51:00Z",
+  "updatedAt": "2026-12-05T03:52:48Z",
+  "resumeAfter": null,
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Update shared/collectables.ts, unit tests, and scripts/make-qa-md.py for universal Body wearability",
+      "files": [
+        "shared/collectables.ts",
+        "shared/collectables.test.ts",
+        "api/loadout.test.ts",
+        "api/character.test.ts",
+        "src/components/Loadout.test.tsx",
+        "scripts/make-qa-md.py",
+        "docs/wearables-qa.md"
+      ],
+      "acceptance": "elven-cloak, gondor-mail, and grey-cloak wearable by all 11 valid heroes; DEFAULT_LOADOUTS unchanged; npm test and npm run build pass",
+      "status": "done",
+      "completedAt": "2026-12-05T03:52:48Z"
+    },
+    {
+      "id": "t2",
+      "title": "Visual Prototype Gate: generate & extract 3 cross-race prototypes (gimli+grey-cloak, eowyn+elven-cloak, frodo+gondor-mail) and upload PNG preview for @davispidgeon81 sign-off",
+      "files": [
+        "public/collectables/overlays/gimli/body__grey-cloak.png",
+        "public/collectables/overlays/eowyn/body__elven-cloak.png",
+        "public/collectables/overlays/frodo/body__gondor-mail.png"
+      ],
+      "acceptance": "3 real AI-edited prototype overlays extracted, visually verified (beard clearance, open-front drape, Hobbit fit, 2 hands total), preview PNG uploaded to PIDG-12, @davispidgeon81 sign-off requested",
+      "status": "in_progress"
+    },
+    {
+      "id": "t3",
+      "title": "Generate remaining elven-cloak overlays (4): aragorn, gimli, gandalf, boromir",
+      "files": [
+        "public/collectables/overlays/aragorn/body__elven-cloak.png",
+        "public/collectables/overlays/gimli/body__elven-cloak.png",
+        "public/collectables/overlays/gandalf/body__elven-cloak.png",
+        "public/collectables/overlays/boromir/body__elven-cloak.png"
+      ],
+      "acceptance": "All 4 elven-cloak overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t4",
+      "title": "Generate gondor-mail Batch A (4): sam, legolas, gimli, gandalf",
+      "files": [
+        "public/collectables/overlays/sam/body__gondor-mail.png",
+        "public/collectables/overlays/legolas/body__gondor-mail.png",
+        "public/collectables/overlays/gimli/body__gondor-mail.png",
+        "public/collectables/overlays/gandalf/body__gondor-mail.png"
+      ],
+      "acceptance": "All 4 gondor-mail Batch A overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t5",
+      "title": "Generate gondor-mail Batch B (4): merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/merry/body__gondor-mail.png",
+        "public/collectables/overlays/pippin/body__gondor-mail.png",
+        "public/collectables/overlays/arwen/body__gondor-mail.png",
+        "public/collectables/overlays/eowyn/body__gondor-mail.png"
+      ],
+      "acceptance": "All 4 gondor-mail Batch B overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t6",
+      "title": "Generate grey-cloak Batch A (5): frodo, sam, aragorn, legolas, boromir",
+      "files": [
+        "public/collectables/overlays/frodo/body__grey-cloak.png",
+        "public/collectables/overlays/sam/body__grey-cloak.png",
+        "public/collectables/overlays/aragorn/body__grey-cloak.png",
+        "public/collectables/overlays/legolas/body__grey-cloak.png",
+        "public/collectables/overlays/boromir/body__grey-cloak.png"
+      ],
+      "acceptance": "All 5 grey-cloak Batch A overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t7",
+      "title": "Generate grey-cloak Batch B (4): merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/merry/body__grey-cloak.png",
+        "public/collectables/overlays/pippin/body__grey-cloak.png",
+        "public/collectables/overlays/arwen/body__grey-cloak.png",
+        "public/collectables/overlays/eowyn/body__grey-cloak.png"
+      ],
+      "acceptance": "All 4 grey-cloak Batch B overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t8",
+      "title": "Refresh QA matrix (33/33 Body), run npm test + npm run build, verify Stage Preview, upload QA sheets, transition to pipeline:ready-for-qa",
+      "files": [
+        "docs/wearables-qa.md",
+        "docs/qa-previews/"
+      ],
+      "acceptance": "33/33 Body overlays complete, npm test + npm run build pass, Stage Preview verified, QA sheets uploaded to Linear, PIDG-12 moved to pipeline:ready-for-qa",
+      "status": "pending"
+    },
+    {
+      "id": "t9",
+      "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
+      "files": [
+        "pipeline/CONTEXT.md"
+      ],
+      "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-12 moved to pipeline:released",
+      "status": "pending"
+    }
+  ]
+}

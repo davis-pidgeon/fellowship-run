@@ -32,6 +32,12 @@ describe("Loadout", () => {
     expect(andurilCard).toBeDisabled();
     expect(andurilCard).toHaveClass("coming-soon");
     expect(andurilCard).toHaveTextContent("Coming soon");
+
+    const bodySection = screen.getByRole("region", { name: "Body items" });
+    expect(bodySection).toHaveTextContent("3 available · 3 total");
+    expect(within(bodySection).getByRole("button", { name: /Lórien Elven Cloak \(Body\)/i })).toBeEnabled();
+    expect(within(bodySection).getByRole("button", { name: /Gondor Mail \(Body\)/i })).toBeEnabled();
+    expect(within(bodySection).getByRole("button", { name: /Grey Wizard Cloak \(Body\)/i })).toBeEnabled();
   });
 
   it("toggles an item on and off when tapped", () => {
