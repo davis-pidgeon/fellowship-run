@@ -32,7 +32,18 @@ export const RELEASE_NOTES: ReleaseNoteEntry[] = [
       "What's New Inbox: Browse recent features, summaries, and tap-to-enlarge screenshots from Settings.",
       "Opt-In Release Alerts: Enable \"Release notes & new features\" in Settings → Notifications to get notified when big updates ship.",
     ],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "/releases/2026-12-next-whats-new.png",
+        alt: "What's New inbox inside Settings",
+        caption: "Browse release highlights & screenshots from Settings",
+      },
+      {
+        src: "/releases/2026-12-next-universal-cloaks.png",
+        alt: "Universal Body cloaks and armor on Gimli",
+        caption: "Every hero can wear Elven Cloak, Gondor Mail & Grey Cloak",
+      },
+    ],
     pushTitle: "📜 New in Fellowship Run!",
     pushBody: "Universal Cloaks & Armor + the new What's New inbox are live. Tap to check it out!",
   },
@@ -47,7 +58,18 @@ export const RELEASE_NOTES: ReleaseNoteEntry[] = [
       "Home Screen App & Push Alerts: Full-screen iPhone & Android PWA with Lord of the Rings push notifications.",
       "Auto Strava Sync: Runs sync automatically via Strava webhooks and nightly catch-ups.",
     ],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "/releases/2026-12-03-gear-up.png",
+        alt: "Gear Up player-card customizer",
+        caption: "Equip signature gear on your Fellowship player card",
+      },
+      {
+        src: "/releases/2026-12-03-pwa-push.png",
+        alt: "Settings push notification controls",
+        caption: "Opt-in run, milestone, weekly award & release alerts",
+      },
+    ],
     pushTitle: "⚔️ Collectables, Gear Up & Auto Strava Sync",
     pushBody: "Customize your hero, add Fellowship Run to your Home Screen, and sync runs automatically.",
   },

@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-21.md",
   "createdAt": "2026-12-05T04:39:00Z",
-  "updatedAt": "2026-12-05T04:46:30Z",
+  "updatedAt": "2026-12-05T04:55:15Z",
   "tasks": [
     {
       "id": "t1",
@@ -54,6 +54,7 @@
       ],
       "acceptance": "Gear shows unread dot when unseen releases exist; What's New feed marks releases seen; screenshots enlarge sharply in Lightbox; ?whatsNew=1 opens What's New cleanly; Release notes & new features toggle defaults OFF; npm test + npm run build pass",
       "status": "done",
+      "commit": "cf2aae0",
       "completedAt": "2026-12-05T04:46:30Z"
     },
     {
@@ -62,13 +63,15 @@
       "files": [
         "src/api-client.ts",
         "src/components/AdminReleasePushPanel.tsx",
+        "src/components/AdminReleasePushPanel.test.tsx",
         "src/pages/Admin.tsx",
         "src/styles.css",
         "public/releases/",
         "shared/release-notes.ts"
       ],
       "acceptance": "/admin shows release push preview + Send Release Push trigger; compressed PNG screenshots committed under public/releases/ and referenced in shared/release-notes.ts; npm test + npm run build pass",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-05T04:55:15Z"
     },
     {
       "id": "t5",
@@ -77,7 +80,7 @@
         "docs/qa-previews/"
       ],
       "acceptance": "Stage DB migrated (plnfdfszuzomoumowasz), Stage Preview verified, QA screenshots uploaded to Linear, PIDG-21 transitioned to pipeline:ready-for-qa",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t6",

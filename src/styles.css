@@ -388,6 +388,25 @@ html, body { margin: 0; background: #14100a; overscroll-behavior: none; -webkit-
 .admin-table th, .admin-table td { padding: 6px 8px; text-align: center; border-bottom: 1px solid #3a2e1e; }
 .admin-table th:first-child, .admin-table td:first-child { text-align: left; }
 .admin-error { color: #e57373; }
+.admin-success { color: #81c784; }
+.admin-release-preview {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #14100a;
+  border: 1px solid #3a2e1e;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+}
+.admin-release-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: #cdbf9a;
+  font-size: 13px;
+}
 
 /* Fellowship picker — a dropdown at the top of the stats panel. */
 .fellowship-select { width: 100%; margin-bottom: 10px; background: #1d1710; color: #f0e2c0;

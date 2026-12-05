@@ -101,6 +101,20 @@ export interface AdminUser {
   displayName: string;
   fellowships: FellowshipSummary[];
 }
+export interface ReleasePushStatus {
+  ok: boolean;
+  releaseId?: string;
+  title?: string;
+  body?: string;
+  dryRun?: boolean;
+  alreadySent?: boolean;
+  sentAt?: string | null;
+  recipientCount?: number;
+  eligibleUserCount?: number;
+  sent?: number;
+  pruned?: number;
+  error?: string;
+}
 export interface FellowshipCardData {
   fellowship: { id: string; name: string };
   standing: { pooledMiles: number; progressPct: number; totalMiles: number; memberCount: number };
@@ -182,6 +196,22 @@ export const api = {
     fetch("/api/admin/members", {
       method: "DELETE", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId, fellowshipId }),
     }).then(json<{ ok: true }>),
+  adminReleasePushStatus: (releaseId?: string) =>
+    fetch(
+      `/api/admin/members?kind=release-push${releaseId ? `&releaseId=${encodeURIComponent(releaseId)}` : ""}`,
+      { credentials: "include" }
+    ).then(json<ReleasePushStatus>),
+  adminSendReleasePush: async (opts: { releaseId?: string; dryRun?: boolean; force?: boolean } = {}): Promise<ReleasePushStatus> => {
+    const res = await fetch("/api/admin/members?kind=release-push", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(opts),
+    });
+    const data = await res.json().catch(() => ({})) as ReleasePushStatus;
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  },
 
   fellowship: (fellowshipId: string) =>
     fetch(`/api/fellowship?fellowshipId=${encodeURIComponent(fellowshipId)}`, { credentials: "include" }).then(json<FellowshipCardData>),
