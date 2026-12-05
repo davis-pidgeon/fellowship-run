@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import L from "leaflet";
 import type { Member } from "../api-client";
 import type { Ghost } from "../api-client";
-import { positionForMiles } from "../../shared/progress";
+import { positionForMiles, positionForMilesOffset, routeNormals, trailPointsForMiles } from "../../shared/progress";
 import { ROUTE as ROUTE_WAYPOINTS } from "../../shared/route";
 import { DEFAULT_COLOR } from "../../shared/characters";
 import { SIDE_QUESTS, ARCS, type SideQuest } from "../../shared/sidequests";
@@ -31,8 +31,9 @@ const ANIM_MS = 4500;
 const ZOOM_IN = 0.8; // zoom in past "cover" so the follow view feels close
 // Sideways nudge per runner so trails read as parallel ribbons AND clustered
 // characters fan out enough to tell apart — each character shares its trail's
-// offset so the trail runs straight up into the character's feet.
-const STAGGER = 11;
+// perpendicular offset so the trail runs straight up into the character's feet.
+const STAGGER = 8;
+const ROUTE_NORMALS = routeNormals(ROUTE_WAYPOINTS);
 
 export interface MapFocus {
   id: string;
@@ -63,24 +64,19 @@ function coverZoomFor(vw: number, vh: number): number {
   return Math.log2(Math.max(vw / WIDTH, vh / HEIGHT));
 }
 
-// The route from the start up to `miles`, as lat/lng points, nudged sideways so
-// each runner's trail reads as its own parallel ribbon over the drawn path.
-function trailPoints(miles: number, offsetX: number): L.LatLngExpression[] {
-  const pts: L.LatLngExpression[] = [];
-  for (const w of ROUTE_WAYPOINTS) {
-    if (w.cumulativeMiles <= miles) pts.push([latFor(w.y), w.x + offsetX]);
-    else break;
-  }
-  const p = positionForMiles(miles, ROUTE_WAYPOINTS);
-  pts.push([latFor(p.y), p.x + offsetX]);
-  return pts;
+// The route from the start up to `miles`, as lat/lng points, nudged
+// perpendicularly so each runner's trail reads as its own parallel ribbon.
+function trailPoints(miles: number, offset: number): L.LatLngExpression[] {
+  return trailPointsForMiles(miles, offset, ROUTE_WAYPOINTS, ROUTE_NORMALS).map(
+    (pt) => [latFor(pt.y), pt.x] as L.LatLngExpression
+  );
 }
 
-function RunnerOverlay({ member, miles, offsetX, onSelect, cluster }: { member: Member; miles: number; offsetX: number; onSelect: (members: Member[], pt: { x: number; y: number }) => void; cluster: Member[] }) {
+function RunnerOverlay({ member, miles, offset, onSelect, cluster }: { member: Member; miles: number; offset: number; onSelect: (members: Member[], pt: { x: number; y: number }) => void; cluster: Member[] }) {
   const map = useMap();
-  const p = positionForMiles(miles, ROUTE_WAYPOINTS);
+  const p = positionForMilesOffset(miles, offset, ROUTE_WAYPOINTS, ROUTE_NORMALS);
   const lat = latFor(p.y);
-  const lng = p.x + offsetX;
+  const lng = p.x;
   // Per-character on-screen size is baked into the sprite (by race); the map box
   // is a single uniform scale-down of the shared CHAR_W/CHAR_H frame.
   const w = CHAR_W * MAP_SPRITE_SCALE, h = CHAR_H * MAP_SPRITE_SCALE;
@@ -198,27 +194,26 @@ const fellowshipIcon = L.icon({
 function SpeechBubbleLayer({
   bubble,
   members,
-  count,
   t,
 }: {
   bubble: { memberId: string; text: string } | null;
   members: Member[];
-  count: number;
   t: number;
 }) {
   const map = useMap();
   const [screen, setScreen] = useState<{ x: number; y: number } | null>(null);
   const idx = bubble ? members.findIndex((m) => m.id === bubble.memberId) : -1;
+  const count = members.length;
   const update = useCallback(() => {
     if (idx < 0) return setScreen(null);
-    const p = positionForMiles(members[idx].totalMiles * t, ROUTE_WAYPOINTS);
-    const lng = p.x + (idx - (count - 1) / 2) * STAGGER;
+    const offset = (idx - (count - 1) / 2) * STAGGER;
+    const p = positionForMilesOffset(members[idx].totalMiles * t, offset, ROUTE_WAYPOINTS, ROUTE_NORMALS);
     // Only speak if the character is actually in view — hide when scrolled away.
-    if (!map.getBounds().contains([latFor(p.y), lng])) return setScreen(null);
+    if (!map.getBounds().contains([latFor(p.y), p.x])) return setScreen(null);
     // Anchor at the character's visible head. The sprite art has ~34% empty
     // space above the head, so the head sits ~0.30*CHAR_H above the feet (not at
     // the box top) — anchoring there puts the bubble right above the character.
-    const cp = map.latLngToContainerPoint([latFor(p.y) + 0.32 * CHAR_H, lng]);
+    const cp = map.latLngToContainerPoint([latFor(p.y) + 0.32 * CHAR_H, p.x]);
     setScreen({ x: cp.x, y: cp.y });
   }, [idx, members, count, t, map]);
   useEffect(() => { update(); }, [update, bubble]);
@@ -353,19 +348,24 @@ export function MapView({
     return () => { clearTimeout(start); clearInterval(iv); clearTimeout(hide); };
   }, [following, members]);
 
-  const count = members.length;
+  const orderedMembers = useMemo(
+    () => [...members].sort((a, b) => a.id.localeCompare(b.id)),
+    [members]
+  );
+  const count = orderedMembers.length;
   const fPos = positionForMiles(fellowshipMiles * t, ROUTE_WAYPOINTS);
 
-  // Map-space positions (incl. stagger) so we can detect which runners overlap.
+  // Map-space positions (incl. perpendicular stagger) so we can detect which runners overlap.
   // Tapping a runner returns everyone within CLUSTER_DIST so the UI can offer a
   // "fan-out" picker instead of guessing which stacked character was meant.
   const CLUSTER_DIST = 42;
   const ghostList = ghosts ?? [];
-  // Combined selectable set: members (staggered) + ghosts (each mapped to a Member-shaped entry).
+  // Combined selectable set: members (perpendicularly staggered) + ghosts (each mapped to a Member-shaped entry).
   const selectable: { member: Member; x: number; y: number }[] = [
-    ...members.map((m, i) => {
-      const p = positionForMiles(m.totalMiles * t, ROUTE_WAYPOINTS);
-      return { member: m, x: p.x + (i - (count - 1) / 2) * STAGGER, y: p.y };
+    ...orderedMembers.map((m, i) => {
+      const offset = (i - (count - 1) / 2) * STAGGER;
+      const p = positionForMilesOffset(m.totalMiles * t, offset, ROUTE_WAYPOINTS, ROUTE_NORMALS);
+      return { member: m, x: p.x, y: p.y };
     }),
     ...ghostList.map((g) => {
       const p = positionForMiles(g.totalMiles, ROUTE_WAYPOINTS);
@@ -406,22 +406,22 @@ export function MapView({
       <FocusFlyer members={members} focus={focus} />
       <ImageOverlay url={mapUrl} bounds={bounds} zIndex={0} />
 
-      {members.map((m, i) => {
-        const offsetX = (i - (count - 1) / 2) * STAGGER;
+      {orderedMembers.map((m, i) => {
+        const offset = (i - (count - 1) / 2) * STAGGER;
         const color = m.color ?? DEFAULT_COLOR;
         return (
           <Polyline
             key={`trail-${m.id}`}
-            positions={trailPoints(m.totalMiles * t, offsetX)}
+            positions={trailPoints(m.totalMiles * t, offset)}
             pathOptions={{ color, weight: 3, opacity: 0.55, lineCap: "round", lineJoin: "round" }}
           />
         );
       })}
 
-      {members.map((m, i) => {
-        const p = positionForMiles(m.totalMiles * t, ROUTE_WAYPOINTS);
-        const x = p.x + (i - (count - 1) / 2) * STAGGER;
-        return <RunnerOverlay key={m.id} member={m} miles={m.totalMiles * t} offsetX={(i - (count - 1) / 2) * STAGGER} onSelect={onSelectRunner} cluster={clusterAt(x, p.y)} />;
+      {orderedMembers.map((m, i) => {
+        const offset = (i - (count - 1) / 2) * STAGGER;
+        const p = positionForMilesOffset(m.totalMiles * t, offset, ROUTE_WAYPOINTS, ROUTE_NORMALS);
+        return <RunnerOverlay key={m.id} member={m} miles={m.totalMiles * t} offset={offset} onSelect={onSelectRunner} cluster={clusterAt(p.x, p.y)} />;
       })}
 
       {ghostList.map((g) => {
@@ -433,7 +433,7 @@ export function MapView({
         <QuestOverlay key={q.id} quest={q} onOpen={onOpenQuest} />
       ))}
 
-      <SpeechBubbleLayer bubble={bubble} members={members} count={count} t={t} />
+      <SpeechBubbleLayer bubble={bubble} members={orderedMembers} t={t} />
 
       {/* Non-interactive so it never steals a tap from the character sprites beneath it. */}
       <Marker position={[latFor(fPos.y), fPos.x]} icon={fellowshipIcon} interactive={false} />

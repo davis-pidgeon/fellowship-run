@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-23.md",
   "approvedOption": "Option A",
   "createdAt": "2026-12-05T23:40:10Z",
-  "updatedAt": "2026-12-05T23:42:30Z",
+  "updatedAt": "2026-12-05T23:46:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -20,6 +20,7 @@
       ],
       "acceptance": "68 Option A waypoints from (254, 330) through exact landmark gates (0/458/800/920/1309/1500/1650/1779) with arc-length-proportional cumulativeMiles; routeNormals, positionForMilesOffset, and trailPointsForMiles pass unit tests; npm test and npm run build pass",
       "status": "done",
+      "commit": "581ab0e",
       "completedAt": "2026-12-05T23:42:30Z"
     },
     {
@@ -30,7 +31,8 @@
         "src/components/MapView.test.tsx"
       ],
       "acceptance": "STAGGER = 8 with perpendicular normal offsets across RunnerOverlay, Polyline trails, SpeechBubbleLayer, and clusterAt; deterministic m.id lane sort; MapView.test.tsx verifies equal-mile Shire runners share identical X and proportional placement; npm test and npm run build pass",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-05T23:46:30Z"
     },
     {
       "id": "t3",
@@ -39,7 +41,7 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "Stage Preview verified live (Shire start, perpendicular alignment, landmark positions, side-quests), permanent Stage alias updated, QA screenshots uploaded to PIDG-23, PIDG-23 moved to pipeline:ready-for-qa",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t4",
