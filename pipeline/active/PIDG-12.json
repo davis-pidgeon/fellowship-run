@@ -18,8 +18,8 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody muted Tolkien earth tones. Real AI image-edit of that exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); cloaks drape over shoulders & flow behind body/legs parting cleanly below beards."
   },
   "createdAt": "2026-12-05T03:51:00Z",
-  "updatedAt": "2026-12-05T03:52:48Z",
-  "resumeAfter": null,
+  "updatedAt": "2026-12-05T03:54:05Z",
+  "resumeAfter": "2026-12-09T23:06:05Z",
   "tasks": [
     {
       "id": "t1",
@@ -35,6 +35,7 @@
       ],
       "acceptance": "elven-cloak, gondor-mail, and grey-cloak wearable by all 11 valid heroes; DEFAULT_LOADOUTS unchanged; npm test and npm run build pass",
       "status": "done",
+      "commit": "ebd619c",
       "completedAt": "2026-12-05T03:52:48Z"
     },
     {
@@ -42,6 +43,13 @@
       "title": "Visual Prototype Gate: generate & extract 3 cross-race prototypes (gimli+grey-cloak, eowyn+elven-cloak, frodo+gondor-mail) and upload PNG preview for @davispidgeon81 sign-off",
       "files": [
         "public/collectables/overlays/gimli/body__grey-cloak.png",
+        "public/collectables/overlays/eowyn/body__elven-cloak.png",
+        "public/collectables/overlays/frodo/body__gondor-mail.png"
+      ],
+      "completedAssets": [
+        "public/collectables/overlays/gimli/body__grey-cloak.png"
+      ],
+      "remainingAssets": [
         "public/collectables/overlays/eowyn/body__elven-cloak.png",
         "public/collectables/overlays/frodo/body__gondor-mail.png"
       ],
