@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-21.md",
   "createdAt": "2026-12-05T04:39:00Z",
-  "updatedAt": "2026-12-05T04:55:15Z",
+  "updatedAt": "2026-12-05T05:40:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -78,11 +78,16 @@
       "id": "t5",
       "title": "Apply 0009_release_notes.sql to Stage Supabase, verify Stage Preview, upload QA screenshots, move to pipeline:ready-for-qa",
       "files": [
-        "docs/qa-previews/"
+        "src/useSession.ts",
+        "src/useSession.test.ts",
+        "src/App.tsx",
+        "src/pages/Dashboard.tsx"
       ],
       "acceptance": "Stage DB migrated (plnfdfszuzomoumowasz), Stage Preview verified, QA screenshots uploaded to Linear, PIDG-21 transitioned to pipeline:ready-for-qa",
-      "status": "waiting_approval",
-      "notes": "Code & Preview deploy ready (https://fellowship-3t739646z-fellowship81.vercel.app); awaiting Supabase MCP OAuth reconnect on Pidgeon-AI to apply 0009_release_notes.sql to Stage (plnfdfszuzomoumowasz)"
+      "status": "done",
+      "commit": "1cf2b23",
+      "completedAt": "2026-12-05T05:40:00Z",
+      "notes": "Verified 0009_release_notes on Stage (plnfdfszuzomoumowasz), fixed ?whatsNew=1 deep-link remount race (ad0d2e9, 1cf2b23), passed 45/45 test files (253/253 tests) + npm run build, verified Stage Preview (https://fellowship-run-git-release-next-release-fellowship81.vercel.app) live via Playwright + API checks"
     },
     {
       "id": "t6",
