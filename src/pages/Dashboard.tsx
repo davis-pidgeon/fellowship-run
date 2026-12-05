@@ -48,6 +48,7 @@ export default function Dashboard({
   const [openWhatsNewSignal, setOpenWhatsNewSignal] = useState(0);
 
   useEffect(() => {
+    if (!me) return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("whatsNew") === "1") {
       setOpenWhatsNewSignal((n) => n + 1);
@@ -55,7 +56,7 @@ export default function Dashboard({
       const qs = params.toString();
       window.history.replaceState({}, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
     }
-  }, []);
+  }, [me]);
 
   const onSelectRunner = (members: Member[], pt: { x: number; y: number }) => {
     if (members.length <= 1) setProfile({ member: members[0], pt });
