@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-23.md",
   "approvedOption": "Option A",
   "createdAt": "2026-12-05T23:40:10Z",
-  "updatedAt": "2026-12-05T23:46:30Z",
+  "updatedAt": "2026-12-05T23:51:15Z",
   "tasks": [
     {
       "id": "t1",
@@ -32,6 +32,7 @@
       ],
       "acceptance": "STAGGER = 8 with perpendicular normal offsets across RunnerOverlay, Polyline trails, SpeechBubbleLayer, and clusterAt; deterministic m.id lane sort; MapView.test.tsx verifies equal-mile Shire runners share identical X and proportional placement; npm test and npm run build pass",
       "status": "done",
+      "commit": "d0309e0",
       "completedAt": "2026-12-05T23:46:30Z"
     },
     {
@@ -41,7 +42,9 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "Stage Preview verified live (Shire start, perpendicular alignment, landmark positions, side-quests), permanent Stage alias updated, QA screenshots uploaded to PIDG-23, PIDG-23 moved to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-05T23:51:15Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-efplx1frw-fellowship81.vercel.app); 46/46 test files (259/259 tests) + npm run build passed; 12/12 Vercel api/ cap preserved; 60/60 SIDE_QUESTS clearance verified"
     },
     {
       "id": "t4",
@@ -50,7 +53,7 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-23 moved to pipeline:released",
-      "status": "pending"
+      "status": "waiting_approval"
     }
   ]
 }
