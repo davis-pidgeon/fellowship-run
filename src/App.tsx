@@ -13,7 +13,7 @@ import { InstallPrompt } from "./components/InstallPrompt";
 
 function Home() {
   const { data, loading, refresh, globalData, fellowshipId, setFellowshipId, view, setView } = useSession();
-  if (loading) return <LoadingRing label="Summoning the Fellowship…" />;
+  if (loading && !data && !globalData) return <LoadingRing label="Summoning the Fellowship…" />;
   if (!data && !globalData) return <Navigate to="/login" replace />;
   if (data && !data.user.chosenCharacter) return <CharacterSelect onChosen={refresh} />;
   return (
@@ -26,7 +26,7 @@ function Home() {
 
 function AdminRoute() {
   const { data, loading } = useSession();
-  if (loading) return <LoadingRing label="Summoning the Fellowship…" />;
+  if (loading && !data) return <LoadingRing label="Summoning the Fellowship…" />;
   if (!data) return <Navigate to="/login" replace />;
   return <Admin me={data} />;
 }
