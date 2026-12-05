@@ -5,6 +5,7 @@ import { signSession } from "./_lib/session.js";
 import { getEnv } from "./_lib/env.js";
 import { verifyHandoffToken } from "./_lib/handoff.js";
 import { handlePushEndpoint } from "./_lib/push.js";
+import { mergeSeenReleaseIds } from "../shared/release-notes.js";
 import { memberTotal, activitiesForFellowship, multiplierFor } from "../shared/fellowship-sync.js";
 import type { Fellowship, RunActivity } from "../shared/types.js";
 import { weekStart } from "../shared/weeks.js";
@@ -145,6 +146,36 @@ export async function handlePreviewLogin(
   return res.status(200).json({ ok: true, displayName: demoUser.display_name });
 }
 
+export async function handleReleaseSeen(
+  req: VercelRequest,
+  res: VercelResponse,
+  userId: string,
+  existingSeenIds: readonly string[] | null | undefined,
+  db: ReturnType<typeof getServiceClient>
+) {
+  if (req.method !== "POST") return res.status(405).end();
+  let body: Record<string, unknown> = {};
+  if (typeof req.body === "string") {
+    try {
+      body = JSON.parse(req.body || "{}") as Record<string, unknown>;
+    } catch {
+      return res.status(400).json({ error: "invalid_payload" });
+    }
+  } else if (req.body && typeof req.body === "object") {
+    body = req.body as Record<string, unknown>;
+  }
+  const requestedIds = Array.isArray(body.releaseIds)
+    ? body.releaseIds.filter((id): id is string => typeof id === "string")
+    : undefined;
+  const seenReleaseIds = mergeSeenReleaseIds(existingSeenIds, requestedIds);
+  const { error } = await db
+    .from("users")
+    .update({ seen_release_ids: seenReleaseIds })
+    .eq("id", userId);
+  if (error) return res.status(500).json({ error: error.message });
+  return res.status(200).json({ seenReleaseIds });
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.query?.kind === "claim") return handleClaimHandoff(req, res);
   if (req.query?.kind === "preview-login") return handlePreviewLogin(req, res);
@@ -160,12 +191,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const db = getServiceClient();
   const { data: user } = await db
     .from("users")
-    .select("id, display_name, avatar_url, chosen_character, color, is_admin, opened_quests, notified_achievements, equipped_items, push_enabled")
+    .select("id, display_name, avatar_url, chosen_character, color, is_admin, opened_quests, notified_achievements, equipped_items, push_enabled, release_push_enabled, seen_release_ids")
     .eq("id", userId).maybeSingle();
   if (!user) return res.status(401).json({ error: "unauthenticated" });
 
   if (req.query?.kind === "push") {
-    return handlePushEndpoint(req, res, user.id, Boolean(user.push_enabled), db);
+    return handlePushEndpoint(req, res, user.id, Boolean(user.push_enabled), db, {
+      currentReleasePushEnabled: Boolean(user.release_push_enabled),
+    });
+  }
+  if (req.query?.kind === "release-seen") {
+    return handleReleaseSeen(
+      req,
+      res,
+      user.id,
+      Array.isArray(user.seen_release_ids) ? (user.seen_release_ids as string[]) : [],
+      db
+    );
   }
 
   const { data: myUnlockRows } = await db.from("user_unlocks").select("collectable_key").eq("user_id", userId);
@@ -238,6 +280,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       user: {
         id: user.id, displayName: user.display_name, avatarUrl: user.avatar_url, chosenCharacter: user.chosen_character,
         color: user.color, equippedItems: equippedOf(user), pushEnabled: Boolean(user.push_enabled),
+        releasePushEnabled: Boolean(user.release_push_enabled),
+        seenReleaseIds: Array.isArray(user.seen_release_ids) ? (user.seen_release_ids as string[]) : [],
       },
       isAdmin: user.is_admin, fellowships: fellowshipsSummary, global: true, ghosts, rankings, unlocks: myUnlocks,
     });
@@ -305,6 +349,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       id: user.id, displayName: user.display_name, avatarUrl: user.avatar_url,
       chosenCharacter: user.chosen_character, color: user.color, totalMiles: me?.totalMiles ?? 0,
       equippedItems: equippedOf(user), pushEnabled: Boolean(user.push_enabled),
+      releasePushEnabled: Boolean(user.release_push_enabled),
+      seenReleaseIds: Array.isArray(user.seen_release_ids) ? (user.seen_release_ids as string[]) : [],
     },
     isAdmin: user.is_admin,
     fellowships: fellowshipsSummary,

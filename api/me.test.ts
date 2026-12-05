@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { buildRankingRows, handlePreviewLogin, isPreviewLoginAllowed } from "./me.js";
+import { buildRankingRows, handlePreviewLogin, handleReleaseSeen, isPreviewLoginAllowed } from "./me.js";
+import { RELEASE_NOTES } from "../shared/release-notes.js";
 import type { FellowshipInput } from "../shared/weekly.js";
 import type { Fellowship, RunActivity } from "../shared/types.js";
 
@@ -98,5 +99,32 @@ describe("handlePreviewLogin", () => {
     expect(postRes.status).toHaveBeenCalledWith(200);
     expect(setHeader).toHaveBeenCalledWith("Set-Cookie", expect.stringContaining("fr_session="));
     expect(postJson).toHaveBeenCalledWith({ ok: true, displayName: "Davis Pidgeon" });
+  });
+});
+
+describe("handleReleaseSeen", () => {
+  it("marks requested or all current releases as seen and rejects non-POST", async () => {
+    const updates: unknown[] = [];
+    const db = {
+      from: () => ({
+        update: (vals: unknown) => {
+          updates.push(vals);
+          return { eq: async () => ({ error: null }) };
+        },
+      }),
+    } as unknown as Parameters<typeof handleReleaseSeen>[4];
+
+    const endSpy = vi.fn();
+    const getRes = { status: vi.fn(() => ({ end: endSpy })), end: endSpy } as unknown as Parameters<typeof handleReleaseSeen>[1];
+    await handleReleaseSeen({ method: "GET" } as Parameters<typeof handleReleaseSeen>[0], getRes, "u1", [], db);
+    expect(getRes.status).toHaveBeenCalledWith(405);
+
+    const postJson = vi.fn();
+    const postRes = { status: vi.fn(() => ({ json: postJson })), end: vi.fn() } as unknown as Parameters<typeof handleReleaseSeen>[1];
+    await handleReleaseSeen({ method: "POST", body: {} } as Parameters<typeof handleReleaseSeen>[0], postRes, "u1", ["2026-12-03-pwa-gear"], db);
+    expect(postRes.status).toHaveBeenCalledWith(200);
+    const expectedIds = RELEASE_NOTES.map((r) => r.id);
+    expect(updates).toHaveLength(1);
+    expect(postJson).toHaveBeenCalledWith({ seenReleaseIds: expect.arrayContaining(expectedIds) });
   });
 });

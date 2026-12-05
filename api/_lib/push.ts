@@ -71,12 +71,19 @@ export async function handlePushEndpoint(
   userId: string,
   currentPushEnabled: boolean,
   db: DbClient,
-  options?: { vapid?: VapidConfig | null; sender?: PushSenderFn }
+  options?: {
+    vapid?: VapidConfig | null;
+    sender?: PushSenderFn;
+    currentReleasePushEnabled?: boolean;
+  }
 ) {
+  const currentReleasePushEnabled = Boolean(options?.currentReleasePushEnabled);
+
   if (req.method === "GET") {
     const { data: subs } = await db.from("push_subscriptions").select("id").eq("user_id", userId);
     return res.status(200).json({
       enabled: currentPushEnabled,
+      releasePushEnabled: currentReleasePushEnabled,
       subscriptionCount: (subs ?? []).length,
     });
   }
@@ -108,7 +115,16 @@ export async function handlePushEndpoint(
       return res.status(200).json({ ok: true, sent: result.sent, pruned: result.pruned });
     }
 
-    const enabled = typeof body?.enabled === "boolean" ? body.enabled : true;
+    const hasEnabled = typeof body?.enabled === "boolean";
+    const hasReleasePref = typeof body?.releasePushEnabled === "boolean";
+    const enabled = hasEnabled
+      ? body.enabled
+      : body?.subscription !== undefined
+        ? true
+        : currentPushEnabled;
+    const releasePushEnabled = hasReleasePref
+      ? body.releasePushEnabled
+      : currentReleasePushEnabled;
 
     if (body?.subscription !== undefined) {
       const sub = validatePushSubscription(body.subscription);
@@ -129,15 +145,25 @@ export async function handlePushEndpoint(
       if (upsertErr) return res.status(500).json({ error: upsertErr.message });
     }
 
-    const { error: userErr } = await db
-      .from("users")
-      .update({ push_enabled: enabled })
-      .eq("id", userId);
-    if (userErr) return res.status(500).json({ error: userErr.message });
+    const userPatch: { push_enabled?: boolean; release_push_enabled?: boolean } = {};
+    if (hasEnabled || body?.subscription !== undefined) {
+      userPatch.push_enabled = enabled;
+    }
+    if (hasReleasePref) {
+      userPatch.release_push_enabled = releasePushEnabled;
+    }
+    if (Object.keys(userPatch).length > 0) {
+      const { error: userErr } = await db
+        .from("users")
+        .update(userPatch)
+        .eq("id", userId);
+      if (userErr) return res.status(500).json({ error: userErr.message });
+    }
 
     const { data: subs } = await db.from("push_subscriptions").select("id").eq("user_id", userId);
     return res.status(200).json({
       enabled,
+      releasePushEnabled,
       subscriptionCount: (subs ?? []).length,
     });
   }
@@ -161,6 +187,7 @@ export async function handlePushEndpoint(
     const { data: subs } = await db.from("push_subscriptions").select("id").eq("user_id", userId);
     return res.status(200).json({
       enabled: false,
+      releasePushEnabled: currentReleasePushEnabled,
       subscriptionCount: (subs ?? []).length,
     });
   }
