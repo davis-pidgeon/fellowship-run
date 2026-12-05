@@ -17,6 +17,7 @@
   - **Stage:** `fellowship-run-test` (`plnfdfszuzomoumowasz`) — free to migrate & backfill autonomously.
   - **Prod:** `fellowship-run` (`qdwuzvztnzxtouowjmjx`) — strictly gated on `pipeline:ship` from `@davispidgeon81`.
 - **Stage Preview vs. Strava OAuth:** Production Vercel env vars aren't set on Preview by default, and Strava OAuth only allows one callback domain per app (`fellowship-run.vercel.app` + `localhost`). Local Stage QA runs via `vercel dev` (`http://localhost:3000`); for mobile Preview QA, `GET/POST /api/me?kind=preview-login` provides a Preview-only (`VERCEL_ENV === "preview"`, strictly `403` in production) 1-tap Stage demo sign-in, and Settings includes a **Send Test Push** button (`POST /api/me?kind=push` with `{ test: true }`).
+- **Permanent Stage QA URL (`fellowship-run-stage.vercel.app`):** Always point `https://fellowship-run-stage.vercel.app` to the active Stage QA preview deployment via `vercel alias set <preview-deployment-url> fellowship-run-stage.vercel.app` whenever a Stage QA build (either `release/next-release` or a `hotfix/*` branch) is ready for testing, and always post it as a plain clickable link (not inside code backticks) in Linear QA comments so `@davispidgeon81` can save it to his Home Screen once and reuse it across every release.
 - **Contact Sheet:** `public/collectables/contact-sheet.html` is gitignored — upload rendered PNG QA sheets directly to Linear comments so Davis can inspect on mobile.
 
 ## 3. Release History
