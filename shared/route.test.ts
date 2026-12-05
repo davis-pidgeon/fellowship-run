@@ -2,21 +2,64 @@ import { describe, it, expect } from "vitest";
 import { ROUTE, TOTAL_MILES } from "./route";
 
 describe("ROUTE", () => {
-  it("starts at the Shire at mile 0", () => {
+  it("starts at the Shire trail gate at mile 0 without a roof detour", () => {
     expect(ROUTE[0].cumulativeMiles).toBe(0);
     expect(ROUTE[0].landmarkId).toBe("shire");
+    expect(ROUTE[0].x).toBe(254);
+    expect(ROUTE[0].y).toBe(330);
+    // Waypoints leaving the Shire stay on the road (never climb upward onto Bag End's roof at y <= 300)
+    expect(ROUTE[1].y).toBeGreaterThanOrEqual(330);
+    expect(ROUTE[2].y).toBeGreaterThanOrEqual(330);
   });
+
   it("ends at Mount Doom at 1779 miles", () => {
     const last = ROUTE[ROUTE.length - 1];
     expect(last.landmarkId).toBe("mount-doom");
     expect(last.cumulativeMiles).toBe(1779);
+    expect(last.x).toBe(1270);
+    expect(last.y).toBe(140);
     expect(TOTAL_MILES).toBe(1779);
   });
+
+  it("preserves all 8 canonical landmark IDs and mileages", () => {
+    const landmarks = ROUTE.filter((w) => w.isLandmark).map((w) => [w.landmarkId, w.cumulativeMiles]);
+    expect(landmarks).toEqual([
+      ["shire", 0],
+      ["rivendell", 458],
+      ["moria", 800],
+      ["lothlorien", 920],
+      ["rauros", 1309],
+      ["minas-tirith", 1500],
+      ["black-gate", 1650],
+      ["mount-doom", 1779],
+    ]);
+  });
+
   it("has strictly increasing cumulative miles", () => {
     for (let i = 1; i < ROUTE.length; i++) {
       expect(ROUTE[i].cumulativeMiles).toBeGreaterThan(ROUTE[i - 1].cumulativeMiles);
     }
   });
+
+  it("assigns intermediate cumulativeMiles proportionally to pixel arc length within each leg", () => {
+    const landmarkIndices = ROUTE.map((w, i) => (w.isLandmark ? i : -1)).filter((i) => i >= 0);
+    for (let k = 0; k < landmarkIndices.length - 1; k++) {
+      const i0 = landmarkIndices[k];
+      const i1 = landmarkIndices[k + 1];
+      const legMiles = ROUTE[i1].cumulativeMiles - ROUTE[i0].cumulativeMiles;
+      let legPx = 0;
+      for (let i = i0; i < i1; i++) {
+        legPx += Math.hypot(ROUTE[i + 1].x - ROUTE[i].x, ROUTE[i + 1].y - ROUTE[i].y);
+      }
+      let accPx = 0;
+      for (let i = i0 + 1; i < i1; i++) {
+        accPx += Math.hypot(ROUTE[i].x - ROUTE[i - 1].x, ROUTE[i].y - ROUTE[i - 1].y);
+        const expected = ROUTE[i0].cumulativeMiles + legMiles * (accPx / legPx);
+        expect(Math.abs(ROUTE[i].cumulativeMiles - expected)).toBeLessThanOrEqual(0.11);
+      }
+    }
+  });
+
   it("gives every landmark a message and lore", () => {
     for (const w of ROUTE.filter((w) => w.isLandmark)) {
       expect(w.message && w.message.length).toBeTruthy();
