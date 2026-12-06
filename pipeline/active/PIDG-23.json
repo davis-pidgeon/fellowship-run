@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-23.md",
   "approvedOption": "Option B (QA revision from Option A)",
   "createdAt": "2026-12-05T23:40:10Z",
-  "updatedAt": "2026-12-06T00:01:00Z",
+  "updatedAt": "2026-12-06T00:03:45Z",
   "tasks": [
     {
       "id": "t1",
@@ -67,7 +67,9 @@
         "pipeline/active/PIDG-23.json"
       ],
       "acceptance": "Stage Preview verified live with Option B green-door start, permanent Stage alias updated, Option B QA screenshot uploaded to PIDG-23, PIDG-23 moved to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-06T00:03:45Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-g3n2fs1d6-fellowship81.vercel.app) with Option B Bag End green door start (196, 342) -> (230, 338) -> (254, 330); 46/46 test files, 260/260 tests + npm run build passed"
     },
     {
       "id": "t6",
@@ -76,7 +78,7 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-23 moved to pipeline:released",
-      "status": "pending"
+      "status": "waiting_approval"
     }
   ]
 }
