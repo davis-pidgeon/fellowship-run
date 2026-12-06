@@ -5,9 +5,9 @@
   "branch": "release/next-release",
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-23.md",
-  "approvedOption": "Option A",
+  "approvedOption": "Option B (QA revision from Option A)",
   "createdAt": "2026-12-05T23:40:10Z",
-  "updatedAt": "2026-12-05T23:55:45Z",
+  "updatedAt": "2026-12-06T00:01:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -49,12 +49,34 @@
     },
     {
       "id": "t4",
+      "title": "Switch Shire start to Option B (Bag End green door 196,342 -> 230,338 -> 254,330) and recompute Leg 0 arc-length mileages",
+      "files": [
+        "shared/route.ts",
+        "shared/route.test.ts",
+        "src/components/MapView.test.tsx",
+        "pipeline/CONTEXT.md"
+      ],
+      "acceptance": "70 Option B waypoints starting at (196, 342) heading straight east through (230, 338) to (254, 330); Leg 0 arc-length mileages, side-quest clearance, npm test, and npm run build pass",
+      "status": "done",
+      "completedAt": "2026-12-06T00:02:00Z"
+    },
+    {
+      "id": "t5",
+      "title": "Push release/next-release, verify Stage Preview & update fellowship-run-stage.vercel.app alias, upload Option B QA screenshot, move to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/active/PIDG-23.json"
+      ],
+      "acceptance": "Stage Preview verified live with Option B green-door start, permanent Stage alias updated, Option B QA screenshot uploaded to PIDG-23, PIDG-23 moved to pipeline:ready-for-qa",
+      "status": "in_progress"
+    },
+    {
+      "id": "t6",
       "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
       "files": [
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-23 moved to pipeline:released",
-      "status": "waiting_approval"
+      "status": "pending"
     }
   ]
 }

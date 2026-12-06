@@ -2,28 +2,31 @@ import type { Waypoint } from "./types.js";
 
 // Pixel coordinates are in the map image's own space (1448 x 1086). Landmarks
 // carry the celebration data + fixed mileages; the non-landmark points between
-// them hug the drawn yellow dotted path (Option A: starting at the first trail
-// orb outside Bag End at (254, 330)) with intermediate cumulativeMiles computed
+// them hug the drawn yellow dotted path (Option B: starting at Bag End's green
+// door (196, 342) and heading straight east through (230, 338) onto the first
+// glowing trail orb at (254, 330)) with intermediate cumulativeMiles computed
 // proportionally to cumulative Euclidean pixel arc length within each leg.
 // Leaflet CRS.Simple maps a Position to LatLng [HEIGHT - y, x].
 export const ROUTE: Waypoint[] = [
   {
-    name: "The Shire", x: 254, y: 330, cumulativeMiles: 0,
+    name: "The Shire", x: 196, y: 342, cumulativeMiles: 0,
     isLandmark: true, landmarkId: "shire",
     message: "Your journey begins in the Shire.",
     lore: "A green and peaceful homeland of rolling hills and round doors.",
   },
-  { name: "", x: 270, y: 336, cumulativeMiles: 26.8, isLandmark: false },
-  { name: "", x: 288, y: 338, cumulativeMiles: 55.2, isLandmark: false },
-  { name: "", x: 310, y: 338, cumulativeMiles: 89.8, isLandmark: false },
-  { name: "", x: 332, y: 335, cumulativeMiles: 124.6, isLandmark: false },
-  { name: "", x: 356, y: 323, cumulativeMiles: 166.7, isLandmark: false },
-  { name: "", x: 382, y: 309, cumulativeMiles: 213.1, isLandmark: false },
-  { name: "", x: 405, y: 304, cumulativeMiles: 250.0, isLandmark: false },
-  { name: "", x: 426, y: 306, cumulativeMiles: 283.1, isLandmark: false },
-  { name: "", x: 446, y: 317, cumulativeMiles: 318.9, isLandmark: false },
-  { name: "", x: 472, y: 332, cumulativeMiles: 366.0, isLandmark: false },
-  { name: "", x: 502, y: 344, cumulativeMiles: 416.7, isLandmark: false },
+  { name: "", x: 230, y: 338, cumulativeMiles: 44.6, isLandmark: false },
+  { name: "", x: 254, y: 330, cumulativeMiles: 77.6, isLandmark: false },
+  { name: "", x: 270, y: 336, cumulativeMiles: 99.9, isLandmark: false },
+  { name: "", x: 288, y: 338, cumulativeMiles: 123.5, isLandmark: false },
+  { name: "", x: 310, y: 338, cumulativeMiles: 152.1, isLandmark: false },
+  { name: "", x: 332, y: 335, cumulativeMiles: 181.1, isLandmark: false },
+  { name: "", x: 356, y: 323, cumulativeMiles: 216.1, isLandmark: false },
+  { name: "", x: 382, y: 309, cumulativeMiles: 254.6, isLandmark: false },
+  { name: "", x: 405, y: 304, cumulativeMiles: 285.2, isLandmark: false },
+  { name: "", x: 426, y: 306, cumulativeMiles: 312.7, isLandmark: false },
+  { name: "", x: 446, y: 317, cumulativeMiles: 342.5, isLandmark: false },
+  { name: "", x: 472, y: 332, cumulativeMiles: 381.6, isLandmark: false },
+  { name: "", x: 502, y: 344, cumulativeMiles: 423.7, isLandmark: false },
   {
     name: "Rivendell", x: 528, y: 348, cumulativeMiles: 458,
     isLandmark: true, landmarkId: "rivendell",

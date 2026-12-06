@@ -104,13 +104,13 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
   });
 
   it("places equal-mile Shire runners at identical X (stacked vertically) and sorts lanes deterministically by member id", async () => {
-    const membersA = [makeMember("u2", 72), makeMember("u1", 72), makeMember("u3", 120)];
+    const membersA = [makeMember("u2", 138), makeMember("u1", 138), makeMember("u3", 180)];
     const { rerender } = render(
       <MapView
         members={membersA}
-        fellowshipMiles={264}
+        fellowshipMiles={456}
         focus={null}
-        myMiles={72}
+        myMiles={138}
         onOpenQuest={vi.fn()}
         onNavigate={vi.fn()}
         openedQuestIds={[]}
@@ -130,7 +130,7 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     const centerX = (o: CapturedOverlay) => (o.bounds[0][1] + o.bounds[1][1]) / 2;
     const footY = (o: CapturedOverlay) => o.bounds[0][0];
 
-    // Ordered by id: u1 (72mi), u2 (72mi), u3 (120mi)
+    // Ordered by id: u1 (138mi), u2 (138mi), u3 (180mi)
     const u1 = latestRunners[0];
     const u2 = latestRunners[1];
     const u3 = latestRunners[2];
@@ -139,7 +139,7 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     expect(Math.abs(centerX(u1) - centerX(u2))).toBeLessThan(0.5);
     // And they fan apart vertically (by STAGGER = 8px)
     expect(Math.abs(footY(u1) - footY(u2))).toBeCloseTo(8, 1);
-    // More miles (u3 at 120mi) is strictly farther East than u1/u2 (72mi)
+    // More miles (u3 at 180mi) is strictly farther East than u1/u2 (138mi)
     expect(centerX(u3)).toBeGreaterThan(centerX(u1));
 
     // Re-rendering with shuffled input order produces the exact same lane coordinates
@@ -147,9 +147,9 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     rerender(
       <MapView
         members={[membersA[2], membersA[0], membersA[1]]}
-        fellowshipMiles={264}
+        fellowshipMiles={456}
         focus={null}
-        myMiles={72}
+        myMiles={138}
         onOpenQuest={vi.fn()}
         onNavigate={vi.fn()}
         openedQuestIds={[]}

@@ -3,13 +3,15 @@ import { ROUTE, TOTAL_MILES } from "./route";
 import { SIDE_QUESTS } from "./sidequests";
 
 describe("ROUTE", () => {
-  it("starts at the Shire trail gate at mile 0 without a roof detour", () => {
+  it("starts at Bag End's green door (Option B) at mile 0 and heads straight east without a roof detour", () => {
     expect(ROUTE[0].cumulativeMiles).toBe(0);
     expect(ROUTE[0].landmarkId).toBe("shire");
-    expect(ROUTE[0].x).toBe(254);
-    expect(ROUTE[0].y).toBe(330);
-    // Waypoints leaving the Shire stay on the road (never climb upward onto Bag End's roof at y <= 300)
+    expect(ROUTE[0].x).toBe(196);
+    expect(ROUTE[0].y).toBe(342);
+    // Waypoints leaving Bag End's door head straight east onto the trail (never climb onto Bag End's roof at y <= 300)
+    expect(ROUTE[1].x).toBeGreaterThan(ROUTE[0].x);
     expect(ROUTE[1].y).toBeGreaterThanOrEqual(330);
+    expect(ROUTE[2].x).toBeGreaterThan(ROUTE[1].x);
     expect(ROUTE[2].y).toBeGreaterThanOrEqual(330);
   });
 
