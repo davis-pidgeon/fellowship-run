@@ -29,10 +29,12 @@ Add a lightweight, **$0 / zero image-gen quota** **Christmas Edition** powered b
        - **Southwest Stone Watchtower** (crenellated parapet) & **South-Center Stone Ruin/Cottage** (gable roof & lintel)
        - **Minas Tirith** (white citadel spire & curved castle tiers)
        - **The Black Gate** (twin Mordor towers, gatehouse gable & battlements)
-   - **Falling Pixel Snow + Faster Accumulating Snow Over Time:**
-     - Lightweight viewport Canvas overlay above the map (`pointer-events: none`) rendering crisp `2×2` / `3×3` falling pixel snowflakes with gentle drift.
-     - **Map-space Accumulating Snow (`L.svgOverlay` / pixel-locked to `1448×1086`):** Snow dusting and drifts settle and accumulate across Middle-earth roughly 2.5× faster (`~30s` full coverage, stepping every `400ms`), covering mountain peaks, forest canopies, rooftops/battlements, coastlines, and ornate map border corners while avoiding text plaques, compass, lava, and the yellow route corridor.
-     - Honors `prefers-reduced-motion: reduce` (shows gentle static winter dusting & unmoving festive lights without continuous motion).
+   - **Advent Dec 1 → Dec 25 Checkpointed Snow Progression (`1/25` per day over `30s` catch-up):**
+     - **Daily Calendar Target:** From **December 1 through December 25**, target map snow coverage increases by **`1/25` (`4%`) each day** (`Dec 1 = 1/25`, `Dec 8 = 8/25`, ..., `Dec 25+ / Jan = 25/25 = 100%` full coverage until the season ends; `0` prior to Dec 1). Terrain thresholds are quantile-normalized after organic peak-distance sorting so each `1/25` daily step adds an exact, visible `4%` layer radiating from mountain peaks → slopes → forests → valleys/lowlands while keeping water, Mordor/Mount Doom, plaques, and the golden route clear.
+     - **Per-User Checkpoint & `30s` Catch-Up:** Each user's last-seen snow coverage fraction (`fellowship_snow_checkpoint_v1:<seasonKey>:<userId>`) is saved locally. Reopening the app on the same day immediately displays the checkpointed coverage. Opening on a later day (e.g., 1 day later for `+1/25`, or 7 days later for `+7/25`, or first open of the season from `0`) starts from the user's previous checkpoint and slowly settles the new snow up to today's target over **`30 seconds`** (`SNOW_ACCUMULATION_DURATION_MS = 30_000`), saving incremental progress along the way and automatically catching up if midnight crosses while open.
+     - **Non-Destructive Stage QA Preview Overrides:** Optional URL parameters (`?snowDay=25` or `?snowFromDay=1&snowDay=8`) allow testing multi-day catch-up or Christmas Day full coverage on Stage without altering the user's persisted checkpoint.
+   - **Falling Pixel Snow:** Map-locked falling pixel snowflakes drift smoothly across Middle-earth (`overlayPane` `<canvas>`, `zIndex: 660`).
+   - Honors `prefers-reduced-motion: reduce` (renders today's seasonal target fraction statically without motion).
    - **Frosty Ring & Map-Locked Touring Santa Sleigh (Tappable Dialog):**
      - Soft icy-twinkle aura around the Fellowship Ring marker (`.fellowship-ring--christmas`).
      - **Map-space `L.svgOverlay` (`zIndex: 700`, `interactive: true`):** Santa's reindeer sleigh lives directly in `1448×1086` Middle-earth map coordinates (`86×26` map units), so panning/scrolling moves around him and zooming scales him proportionally with castles and runners (never screen-fixed).
@@ -77,16 +79,18 @@ Add a lightweight, **$0 / zero image-gen quota** **Christmas Edition** powered b
 - Uses `useSyncExternalStore` (with `CustomEvent("fellowship:event-effects-change")` on write + `storage` listener) so `LoadingRing`, `MapView`, and `Settings` update synchronously across the whole app when toggled.
 - Exports `useReducedMotion()` helper listening to `window.matchMedia("(prefers-reduced-motion: reduce)")`.
 
-### 3.3 Building Lights, Snow Accumulation & Santa Tour Data (`src/lib/christmasMapData.ts`)
+### 3.3 Building Lights, Advent Checkpointed Snow & Santa Tour Data (`src/lib/christmasMapData.ts`)
 - Exports `CHRISTMAS_STRUCTURES`: verified map-space (`1448×1086`) bulb strings placed accurately on architectural roofs, spires, eaves, gables, arches, and battlements (never on route milestone circles).
-- Exports `SNOW_ACCUMULATION_DRIFTS` (`SNOW_ACCUMULATION_DURATION_MS = 30_000`) sampled across mountain slopes, treetops, rooftops, coasts, and ornate borders (strictly excluding text labels, compass, route path, and Mount Doom lava).
+- Exports `getSnowTerrainCells()`, `visibleSnowCells(progress)`, `SNOW_ACCUMULATION_DURATION_MS = 30_000`, `computeAdventSnowTarget(now)`, `getAdventSeasonKey(now)`, and `computeSnowCatchUpProgress(startFraction, targetFraction, elapsedMs, reducedMotion)`. After sorting terrain cells by peak distance & coarse noise, thresholds are quantile-normalized `(i + 1) / cells.length` so each `1/25` Advent day adds a consistent `4%` layer of Middle-earth.
+- Exports `SNOW_CHECKPOINT_KEY_PREFIX` / `getSnowCheckpoint(seasonKey, userId)` / `setSnowCheckpoint(seasonKey, fraction, userId)` / `readSnowPreviewOverride(search)` in `src/lib/eventMode.ts` for per-user, per-season local persistence and non-destructive Stage QA previews (`?snowDay=` / `?snowFromDay=`).
 - Exports `SANTA_TOUR_STOPS` (all 9 structures), `computeSantaPose(elapsedMs, reducedMotion)` (arc-length-parameterized closed centripetal Catmull-Rom tour with direction flipping), `SANTA_DIALOG_LINES` (8 escalating quotes), and `getSantaDialogLine(tapCount)`.
 
 ### 3.4 Map Effects (`src/components/MapChristmasOverlay.tsx` + `src/components/MapView.tsx`)
 - Rendered only when `isEventActive("christmas") && eventEffectsEnabled`:
-  - **Map-Space `L.svgOverlay` (`zIndex: 150`, `interactive: false`):** Renders twinkling building lights + progressive accumulating snow `<rect>` clusters gated by `accumulationProgress` (`0.06` -> `1` over `30s`, updating every `400ms`).
-  - **Map-Space Santa `L.svgOverlay` (`zIndex: 700`, `interactive: true`):** Renders native-grid pixel Santa sleigh (`86×26` map units) inside Leaflet CRS.Simple coordinates so pan/scroll and zoom keep Santa's position and size strictly locked to the map, visiting all 9 structures continuously. Tapping Santa advances session dialog (`SANTA_DIALOG_LINES`), shows a map-tracked `.speech-bubble`, and freezes flight elapsed time while dialog is open.
-  - **Viewport Falling Snow `<canvas>` (`pointer-events: none`):** Renders ~52 pixel-locked falling snowflakes (`2px`/`3px` squares) plus a gentle bottom border frost drift.
+  - **Map-Locked Terrain Snow Accumulation Canvas (`zIndex: 145`):** Renders immediately from the user's checkpointed fraction (`startFraction`, or `0` on first visit of the season) and, when today's Advent target (`targetFraction`) is higher, smoothly fills the delta (`startFraction -> targetFraction`) over `30s` (`SNOW_ACCUMULATION_DURATION_MS`), persisting incremental checkpoints (`localStorage`) and automatically advancing if midnight rolls over while open.
+  - **Map-Space `L.svgOverlay` (`zIndex: 150`, `interactive: false`):** Renders twinkling building lights on all 9 structures.
+  - **Map-Locked Falling Snow `<canvas>` (`zIndex: 660`, `pointer-events: none`):** Renders `320` map-space falling pixel snowflakes.
+  - **Map-Space Santa `L.svgOverlay` (`zIndex: 700`, `interactive: false` stage + interactive group):** Renders native-grid pixel Santa sleigh (`86×26` map units) inside Leaflet CRS.Simple coordinates visiting all 9 structures continuously even during zoom, with tap-to-pause 8-step session dialog.
   - **Frosty Ring Aura:** Applies `.fellowship-ring--christmas` cool icy-blue/gold shimmer when Christmas mode is active.
 
 ---

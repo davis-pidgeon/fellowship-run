@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ROUTE } from "../../shared/route.js";
 import {
+  CHRISTMAS_ADVENT_DAYS,
   CHRISTMAS_LIGHT_BULBS,
   CHRISTMAS_LIGHT_STRUCTURES,
   MAP_HEIGHT,
@@ -9,9 +10,11 @@ import {
   SANTA_TOUR_DURATION_MS,
   SANTA_TOUR_STOPS,
   SNOW_ACCUMULATION_DURATION_MS,
+  computeAdventSnowTarget,
   computeSantaPose,
-  computeSnowAccumulation,
+  computeSnowCatchUpProgress,
   createMapSnowflakes,
+  getAdventSeasonKey,
   getSantaDialogLine,
   getSnowTerrainCells,
   visibleSnowCells,
@@ -84,21 +87,44 @@ describe("src/lib/christmasMapData", () => {
     expect(cells.filter((c) => c.x >= 1220 && c.x <= 1320 && c.y >= 120 && c.y <= 240)).toHaveLength(0);
   });
 
-  it("accumulates snow faster (~16s), builds map-locked snowflakes, and offers static winter coverage under reduced motion", () => {
-    expect(SNOW_ACCUMULATION_DURATION_MS).toBeLessThanOrEqual(20_000);
-    expect(computeSnowAccumulation(0, false)).toBeCloseTo(0.08, 3);
-    const mid = computeSnowAccumulation(SNOW_ACCUMULATION_DURATION_MS / 2, false);
-    expect(mid).toBeGreaterThan(0.5);
-    expect(mid).toBeLessThan(0.6);
-    expect(computeSnowAccumulation(SNOW_ACCUMULATION_DURATION_MS * 2, false)).toBe(1);
+  it("computes uniform 1/25 Advent snow progression (Dec 1..25 -> Jan) and 30s catch-up interpolation", () => {
+    expect(CHRISTMAS_ADVENT_DAYS).toBe(25);
+    expect(SNOW_ACCUMULATION_DURATION_MS).toBe(30_000);
 
-    expect(computeSnowAccumulation(0, true)).toBe(0.55);
+    // Calendar progression: 1/25 on Dec 1 -> 25/25 on Dec 25..31 -> stays 1 in Jan; 0 off-season
+    expect(computeAdventSnowTarget(new Date(2026, 10, 30, 12, 0))).toBe(0);
+    expect(computeAdventSnowTarget(new Date(2026, 11, 1, 9, 0))).toBeCloseTo(1 / 25, 6);
+    expect(computeAdventSnowTarget(new Date(2026, 11, 8, 12, 0))).toBeCloseTo(8 / 25, 6);
+    expect(computeAdventSnowTarget(new Date(2026, 11, 24, 23, 59))).toBeCloseTo(24 / 25, 6);
+    expect(computeAdventSnowTarget(new Date(2026, 11, 25, 0, 1))).toBe(1);
+    expect(computeAdventSnowTarget(new Date(2026, 11, 31, 18, 0))).toBe(1);
+    expect(computeAdventSnowTarget(new Date(2027, 0, 3, 12, 0))).toBe(1);
+
+    // Holiday season key links Dec 2026 and Jan 2027 together
+    expect(getAdventSeasonKey(new Date(2026, 11, 25))).toBe("2026");
+    expect(getAdventSeasonKey(new Date(2027, 0, 2))).toBe("2026");
+
+    // Quantile-normalized thresholds give ~4% of snowable area per 1/25 day
+    const total = getSnowTerrainCells().length;
+    const dec1Count = visibleSnowCells(1 / 25).length;
+    const dec8Count = visibleSnowCells(8 / 25).length;
+    const dec15Count = visibleSnowCells(15 / 25).length;
+    const dec25Count = visibleSnowCells(1).length;
+    expect(dec1Count / total).toBeCloseTo(1 / 25, 2);
+    expect(dec8Count / total).toBeCloseTo(8 / 25, 2);
+    expect(dec15Count / total).toBeCloseTo(15 / 25, 2);
+    expect(dec25Count).toBe(total);
     expect(visibleSnowCells(0)).toHaveLength(0);
-    const halfVisible = visibleSnowCells(0.5);
-    const fullVisible = visibleSnowCells(1);
-    expect(halfVisible.length).toBeGreaterThan(0);
-    expect(halfVisible.length).toBeLessThan(fullVisible.length);
-    expect(fullVisible).toHaveLength(getSnowTerrainCells().length);
+
+    // Waiting 7 days (1/25 -> 8/25) smoothly fills +7/25 over 30 seconds
+    expect(computeSnowCatchUpProgress(1 / 25, 8 / 25, 0, false)).toBeCloseTo(1 / 25, 6);
+    expect(computeSnowCatchUpProgress(1 / 25, 8 / 25, 15_000, false)).toBeCloseTo(4.5 / 25, 6);
+    expect(computeSnowCatchUpProgress(1 / 25, 8 / 25, 30_000, false)).toBeCloseTo(8 / 25, 6);
+    expect(computeSnowCatchUpProgress(1 / 25, 8 / 25, 60_000, false)).toBeCloseTo(8 / 25, 6);
+
+    // Same-day revisit stays at target; reduced motion jumps straight to target
+    expect(computeSnowCatchUpProgress(8 / 25, 8 / 25, 0, false)).toBeCloseTo(8 / 25, 6);
+    expect(computeSnowCatchUpProgress(1 / 25, 8 / 25, 0, true)).toBeCloseTo(8 / 25, 6);
 
     const flakes = createMapSnowflakes();
     expect(flakes.length).toBeGreaterThanOrEqual(250);

@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-24.md",
   "approvedOption": "Option A with house/castle lights + accumulating snow revisions",
   "createdAt": "2026-12-08T04:21:30Z",
-  "updatedAt": "2026-12-08T16:05:00Z",
+  "updatedAt": "2026-12-08T17:52:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -152,12 +152,49 @@
     },
     {
       "id": "t12",
+      "title": "Normalize terrain snow thresholds for uniform 1/25 daily steps and add Advent calendar target & per-user checkpoint helpers",
+      "files": [
+        "src/lib/christmasMapData.ts",
+        "src/lib/christmasMapData.test.ts",
+        "src/lib/eventMode.ts",
+        "src/lib/eventMode.test.ts"
+      ],
+      "acceptance": "Quantile-normalized snow thresholds yield ~4% snow area per 1/25 day from Dec 1 to Dec 25 (100% Dec 25+/Jan), SNOW_ACCUMULATION_DURATION_MS=30000, per-user localStorage checkpoint & preview override helpers tested and passing",
+      "status": "done",
+      "completedAt": "2026-12-08T17:54:20Z"
+    },
+    {
+      "id": "t13",
+      "title": "Wire checkpointed Dec 1-25 snow progression, 30s animated catch-up, midnight rollover, and updated release/event copy",
+      "files": [
+        "src/components/MapChristmasOverlay.tsx",
+        "src/components/MapView.tsx",
+        "src/components/MapView.test.tsx",
+        "src/pages/Dashboard.tsx",
+        "shared/events.ts",
+        "shared/release-notes.ts"
+      ],
+      "acceptance": "Map starts from user's last-seen snow checkpoint, smoothly fills new daily fraction over 30s, persists incremental checkpoints, handles midnight rollover and reduced motion, and passes npm test + npm run build",
+      "status": "in_progress"
+    },
+    {
+      "id": "t14",
+      "title": "Push release/next-release, verify live Stage Preview (Dec 1->8 30s catch-up, Dec 8 revisit persistence, Dec 25 full coverage), update Stage alias, upload previews, return PIDG-24 to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-24.json"
+      ],
+      "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, PNG/GIF previews uploaded to PIDG-24, t15 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
+      "status": "pending"
+    },
+    {
+      "id": "t15",
       "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
       "files": [
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-24 moved to pipeline:released",
-      "status": "waiting_approval"
+      "status": "pending"
     }
   ]
 }

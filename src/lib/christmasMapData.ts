@@ -275,16 +275,67 @@ export function getSnowTerrainCells(): readonly SnowTerrainCell[] {
   }
 
   cells.sort((a, b) => a.threshold - b.threshold);
+  // Quantile-normalize thresholds after organic peak-distance sorting so each
+  // 1/25 Advent day (Dec 1..25) adds an even ~4% layer of snow across Middle-earth.
+  const totalSorted = cells.length;
+  for (let i = 0; i < totalSorted; i++) {
+    cells[i].threshold = (i + 1) / totalSorted;
+  }
   cachedSnowCells = cells;
   return cachedSnowCells;
 }
 
-export const SNOW_ACCUMULATION_DURATION_MS = 16_000;
+export const SNOW_ACCUMULATION_DURATION_MS = 30_000;
+export const CHRISTMAS_ADVENT_DAYS = 25;
 
-export function computeSnowAccumulation(elapsedMs: number, reducedMotion: boolean): number {
-  if (reducedMotion) return 0.55;
-  if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) return 0.08;
-  return Math.min(1, Math.max(0.08, 0.08 + (elapsedMs / SNOW_ACCUMULATION_DURATION_MS) * 0.92));
+function clampFraction(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(1, Math.max(0, value));
+}
+
+/**
+ * Holiday season identifier so December and the following January share the
+ * same season key (maintaining full Dec 25+ coverage until the season ends).
+ */
+export function getAdventSeasonKey(now: Date = new Date()): string {
+  const year = now.getFullYear();
+  return String(now.getMonth() === 0 ? year - 1 : year);
+}
+
+/**
+ * Returns daily snow coverage target in [0, 1]:
+ * - Dec 1..25: day / 25 (1/25 more each day)
+ * - Dec 25..31 & January: 1 (full 25/25 snow until the season ends)
+ * - Feb..Nov: 0
+ */
+export function computeAdventSnowTarget(now: Date = new Date()): number {
+  const month = now.getMonth();
+  if (month === 11) {
+    const day = Math.min(CHRISTMAS_ADVENT_DAYS, Math.max(1, now.getDate()));
+    return day / CHRISTMAS_ADVENT_DAYS;
+  }
+  if (month === 0) {
+    return 1;
+  }
+  return 0;
+}
+
+/**
+ * Interpolates from a user's last-seen checkpoint up to today's target over
+ * SNOW_ACCUMULATION_DURATION_MS (30s). Reduced motion jumps directly to target.
+ */
+export function computeSnowCatchUpProgress(
+  startFraction: number,
+  targetFraction: number,
+  elapsedMs: number,
+  reducedMotion: boolean
+): number {
+  const target = clampFraction(targetFraction);
+  const start = Math.min(target, clampFraction(startFraction));
+  if (reducedMotion || start >= target) return target;
+  if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) return start;
+  const ratio = Math.min(1, elapsedMs / SNOW_ACCUMULATION_DURATION_MS);
+  return start + (target - start) * ratio;
 }
 
 export function visibleSnowCells(progress: number): readonly SnowTerrainCell[] {
