@@ -129,7 +129,7 @@ export const CHRISTMAS_LIGHT_BULBS: readonly BuildingLightBulb[] = CHRISTMAS_LIG
     }))
 );
 
-export type SnowTerrainKind = 1 | 2 | 3 | 4;
+export type SnowTerrainKind = 1 | 2 | 3 | 4 | 5;
 
 export interface SnowTerrainCell {
   x: number;
@@ -147,7 +147,7 @@ function hashCell(x: number, y: number): number {
 }
 
 function coarseSnowNoise(gx: number, gy: number): number {
-  const step = 10;
+  const step = 20;
   const bx = Math.floor(gx / step);
   const by = Math.floor(gy / step);
   const fx = (gx % step) / step;
@@ -165,31 +165,33 @@ function coarseSnowNoise(gx: number, gy: number): number {
 
 function snowFillForCell(
   kind: SnowTerrainKind,
-  gy: number,
   h: number,
   peakProx: number
 ): string {
   if (kind === 1) {
-    return h > 0.4 ? "rgba(255, 255, 255, 0.84)" : "rgba(236, 247, 255, 0.76)";
+    return h > 0.4 ? "rgba(255, 255, 255, 0.88)" : "rgba(238, 248, 255, 0.80)";
+  }
+  if (kind === 5) {
+    // Crisp bright roof, battlement, and Hobbit-dome snow caps distinct from ground & clean walls
+    return h > 0.25 ? "rgba(255, 255, 255, 0.92)" : "rgba(240, 249, 255, 0.84)";
   }
   if (kind === 3) {
-    return gy % 2 === 0 && h > 0.3
-      ? "rgba(232, 245, 255, 0.65)"
-      : "rgba(195, 220, 245, 0.37)";
+    // Crisp snow resting atop upper tree crowns & sunlit boughs above clean dark undersides & trunks
+    return h > 0.3 ? "rgba(252, 254, 255, 0.89)" : "rgba(230, 245, 255, 0.78)";
   }
   if (peakProx < 0.35) {
-    return h > 0.4 ? "rgba(224, 240, 254, 0.69)" : "rgba(210, 232, 250, 0.57)";
+    return h > 0.4 ? "rgba(222, 239, 254, 0.68)" : "rgba(208, 230, 249, 0.56)";
   }
-  return h > 0.35 ? "rgba(242, 249, 255, 0.76)" : "rgba(222, 238, 252, 0.67)";
+  return h > 0.35 ? "rgba(238, 247, 255, 0.72)" : "rgba(218, 236, 251, 0.63)";
 }
 
 let cachedSnowCells: readonly SnowTerrainCell[] | null = null;
 
 /**
  * Decodes the RLE Middle-earth terrain mask into sorted progressive snow cells:
- * mountain peaks first, radiating organically down slopes into forests and
- * grasslands/valleys (zero rectangular box seams) while keeping seas, rivers,
- * Mordor/Mount Doom, plaques, and route clear.
+ * mountain peaks first, radiating organically down slopes into roof/tree caps and
+ * ground/valleys (zero rectangular box seams) while keeping seas, rivers,
+ * Mordor/Mount Doom, plaques, building walls, tree trunks, and route clear.
  */
 export function getSnowTerrainCells(): readonly SnowTerrainCell[] {
   if (cachedSnowCells) return cachedSnowCells;
@@ -210,7 +212,7 @@ export function getSnowTerrainCells(): readonly SnowTerrainCell[] {
     const count = run > 0 ? run : 1;
     run = 0;
     const val = code - 97;
-    if (val >= 1 && val <= 4) {
+    if (val >= 1 && val <= 5) {
       const limit = Math.min(totalCells, idx + count);
       for (let cellIndex = idx; cellIndex < limit; cellIndex++) {
         grid[cellIndex] = val;
@@ -250,16 +252,18 @@ export function getSnowTerrainCells(): readonly SnowTerrainCell[] {
     for (let gx = 0; gx < SNOW_GRID_COLS; gx++) {
       const cellIndex = rowOff + gx;
       const val = grid[cellIndex];
-      if (val < 1 || val > 4) continue;
+      if (val < 1 || val > 5) continue;
       const kind = val as SnowTerrainKind;
       const h = hashCell(gx, gy);
       const cluster = coarseSnowNoise(gx, gy) * 0.72 + h * 0.28;
-      const peakProx = Math.min(1, peakDist[cellIndex] / 18);
+      const peakProx = Math.min(1, peakDist[cellIndex] / 36);
       let threshold: number;
       if (kind === 1) {
-        threshold = 0.01 + cluster * 0.24;
+        threshold = 0.01 + cluster * 0.22;
+      } else if (kind === 5) {
+        threshold = 0.1 + peakProx * 0.24 + cluster * 0.36;
       } else if (kind === 3) {
-        threshold = 0.22 + peakProx * 0.14 + cluster * 0.48;
+        threshold = 0.15 + peakProx * 0.16 + cluster * 0.45;
       } else {
         threshold = 0.12 + peakProx * 0.36 + cluster * 0.50;
       }
@@ -269,7 +273,7 @@ export function getSnowTerrainCells(): readonly SnowTerrainCell[] {
         size: SNOW_GRID_CELL,
         kind,
         threshold: Math.min(1, Math.max(0.01, threshold)),
-        fill: snowFillForCell(kind, gy, h, peakProx),
+        fill: snowFillForCell(kind, h, peakProx),
       });
     }
   }

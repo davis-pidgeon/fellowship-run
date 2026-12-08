@@ -192,12 +192,44 @@
     },
     {
       "id": "t15",
+      "title": "Replace rectangular location cutouts in christmasTerrainMask.ts with pixel-accurate terrain, roof/ledge, and tree-canopy classification",
+      "files": [
+        "src/lib/christmasTerrainMask.ts"
+      ],
+      "acceptance": "Zero rectangular exclusion boxes around Minas Tirith, Rivendell, Moria, South Ruin, SW Watchtower, Bag End, Shire Cottage, or SE mountains; plaques, water, Mordor, and route stay crisp and snow-free",
+      "status": "done",
+      "completedAt": "2026-12-08T18:39:15Z"
+    },
+    {
+      "id": "t16",
+      "title": "Differentiate roof/ledge snow caps, clean walls/doors, and tree-canopy snow caps in christmasMapData.ts and MapChristmasOverlay.tsx",
+      "files": [
+        "src/lib/christmasMapData.ts",
+        "src/lib/christmasMapData.test.ts",
+        "src/components/MapChristmasOverlay.tsx"
+      ],
+      "acceptance": "Ground snow reaches building edges organically; castle roofs/spires/ledges hold distinct snow caps while vertical walls/doors stay clean; tree canopies hold snow caps above dark undersides and trunks; npm test + npm run build pass",
+      "status": "done",
+      "completedAt": "2026-12-08T18:39:15Z"
+    },
+    {
+      "id": "t17",
+      "title": "Push release/next-release, verify live Stage Preview across all locations and trees, update Stage alias, upload close-up PNGs, return PIDG-24 to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-24.json"
+      ],
+      "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, close-up location & tree PNGs uploaded to PIDG-24, t18 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
+      "status": "in_progress"
+    },
+    {
+      "id": "t18",
       "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
       "files": [
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-24 moved to pipeline:released",
-      "status": "waiting_approval"
+      "status": "pending"
     }
   ]
 }

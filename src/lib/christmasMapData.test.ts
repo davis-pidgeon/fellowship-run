@@ -60,13 +60,20 @@ describe("src/lib/christmasMapData", () => {
     let cntMtnPeak = 0;
     let sumGrass = 0;
     let cntGrass = 0;
+    let outOfBounds = 0;
+    let unsorted = 0;
     for (const cell of cells) {
-      expect(cell.x).toBeGreaterThanOrEqual(16);
-      expect(cell.x + cell.size).toBeLessThanOrEqual(MAP_WIDTH - 16);
-      expect(cell.y).toBeGreaterThanOrEqual(16);
-      expect(cell.y + cell.size).toBeLessThanOrEqual(MAP_HEIGHT - 16);
-      expect(cell.threshold).toBeGreaterThanOrEqual(prevThreshold);
-      expect(cell.threshold).toBeLessThanOrEqual(1);
+      if (
+        cell.x < 16 ||
+        cell.x + cell.size > MAP_WIDTH - 16 ||
+        cell.y < 16 ||
+        cell.y + cell.size > MAP_HEIGHT - 16
+      ) {
+        outOfBounds++;
+      }
+      if (cell.threshold < prevThreshold || cell.threshold > 1) {
+        unsorted++;
+      }
       prevThreshold = cell.threshold;
       if (cell.kind === 1) {
         sumMtnPeak += cell.threshold;
@@ -76,6 +83,8 @@ describe("src/lib/christmasMapData", () => {
         cntGrass++;
       }
     }
+    expect(outOfBounds).toBe(0);
+    expect(unsorted).toBe(0);
 
     // Mountain peaks accumulate earlier than temperate lowlands
     expect(sumMtnPeak / cntMtnPeak).toBeLessThan(sumGrass / cntGrass);
@@ -85,6 +94,15 @@ describe("src/lib/christmasMapData", () => {
     expect(cells.filter((c) => c.x >= 444 && c.x <= 584 && c.y >= 154 && c.y <= 184)).toHaveLength(0);
     expect(cells.filter((c) => c.x >= 60 && c.x <= 140 && c.y >= 460 && c.y <= 560)).toHaveLength(0);
     expect(cells.filter((c) => c.x >= 1220 && c.x <= 1320 && c.y >= 120 && c.y <= 240)).toHaveLength(0);
+
+    // Differentiated roof/battlement snow caps (kind 5) and raised tree-canopy snow caps (kind 3) exist
+    const roofCaps = cells.filter((c) => c.kind === 5);
+    const treeCaps = cells.filter((c) => c.kind === 3);
+    expect(roofCaps.length).toBeGreaterThan(400);
+    expect(treeCaps.length).toBeGreaterThan(10_000);
+    // Rivendell courtyard lawn and Shire coastal bluff receive ground snow with no rectangular cutout
+    expect(cells.some((c) => c.kind === 4 && c.x >= 480 && c.x <= 530 && c.y >= 304 && c.y <= 322)).toBe(true);
+    expect(cells.some((c) => c.kind === 4 && c.x >= 110 && c.x <= 135 && c.y >= 310 && c.y <= 345)).toBe(true);
   });
 
   it("computes uniform 1/25 Advent snow progression (Dec 1..25 -> Jan) and 30s catch-up interpolation", () => {
