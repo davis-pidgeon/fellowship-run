@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-24.md",
   "approvedOption": "Option A with house/castle lights + accumulating snow revisions",
   "createdAt": "2026-12-08T04:21:30Z",
-  "updatedAt": "2026-12-08T04:50:00Z",
+  "updatedAt": "2026-12-08T12:07:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -107,7 +107,9 @@
         "pipeline/active/PIDG-24.json"
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, screenshots uploaded to PIDG-24, t9 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T12:07:00Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-5vg0a2reu-fellowship81.vercel.app): snow accumulation grew 47 -> 130 drifts in 5.5s (30s duration), Santa toured structures in map coordinates (flyDist 93.56px -> frozen 0px during dialog -> resumed 214.23px), zoomed 66px -> 267px proportional to map, panned 231.05px with map, cycled all 8 exact dialog lines + repeating '…..', reset to 'ho ho ho' on reload, and 50/50 Vitest files (274/274 tests) + tsc/vite build passed."
     },
     {
       "id": "t9",
@@ -116,7 +118,7 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-24 moved to pipeline:released",
-      "status": "pending"
+      "status": "waiting_approval"
     }
   ]
 }
