@@ -16,6 +16,8 @@ import {
   enablePushNotifications,
   getPushSupportState,
 } from "../lib/pushClient";
+import { ACTIVE_EVENT } from "../../shared/events.js";
+import { useEventEffectsEnabled } from "../lib/eventMode";
 
 // Gear button + modal to change your character, color, What's New inbox, and push notifications.
 export function Settings({
@@ -44,6 +46,7 @@ export function Settings({
     () => me.user.seenReleaseIds ?? []
   );
   const [lightbox, setLightbox] = useState<LightboxContent | null>(null);
+  const [eventEffectsEnabled, setEventEffectsEnabled] = useEventEffectsEnabled();
   const navigate = useNavigate();
   const pushSupport = getPushSupportState();
 
@@ -341,6 +344,31 @@ export function Settings({
                   {testPushOk && <p className="settings-notif-ok" role="status">{testPushOk}</p>}
                   {pushError && <p className="settings-notif-error" role="alert">{pushError}</p>}
                 </section>
+
+                {ACTIVE_EVENT && (
+                  <section className="settings-events" aria-label="Events">
+                    <div className="settings-events-head">
+                      <h3>Events</h3>
+                      <span className="settings-event-pill">{ACTIVE_EVENT.badge}</span>
+                    </div>
+                    <div className="settings-notif-row">
+                      <div className="settings-notif-copy">
+                        <span className="settings-notif-title">Event Effects</span>
+                        <span className="settings-notif-desc">{ACTIVE_EVENT.description}</span>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={eventEffectsEnabled}
+                        aria-label="Event Effects"
+                        className={"settings-switch" + (eventEffectsEnabled ? " on" : "")}
+                        onClick={() => setEventEffectsEnabled(!eventEffectsEnabled)}
+                      >
+                        <span className="settings-switch-thumb" />
+                      </button>
+                    </div>
+                  </section>
+                )}
 
                 {me.isAdmin && (
                   <button

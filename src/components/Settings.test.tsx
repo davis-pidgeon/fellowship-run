@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { Settings } from "./Settings";
 import type { MeResponse } from "../api-client";
+import { EVENT_EFFECTS_STORAGE_KEY } from "../lib/eventMode";
 
 const baseMe: MeResponse = {
   user: {
@@ -52,6 +53,7 @@ afterEach(() => {
   (window as unknown as { PushManager?: unknown }).PushManager = originalPushManager;
   (window as unknown as { Notification?: unknown }).Notification = originalNotification;
   window.matchMedia = originalMatchMedia;
+  window.localStorage.removeItem(EVENT_EFFECTS_STORAGE_KEY);
   vi.unstubAllGlobals();
 });
 
@@ -283,5 +285,28 @@ describe("Settings notifications toggle", () => {
       </MemoryRouter>
     );
     expect(screen.getByRole("heading", { level: 2, name: /What's New/i })).toBeInTheDocument();
+  });
+
+  it("renders Events section and persists Event Effects switch toggle", () => {
+    render(
+      <MemoryRouter>
+        <Settings me={baseMe} refresh={vi.fn()} />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+
+    expect(screen.getByRole("heading", { level: 3, name: "Events" })).toBeInTheDocument();
+    expect(screen.getByText(/Christmas Edition/i)).toBeInTheDocument();
+
+    const eventToggle = screen.getByRole("switch", { name: "Event Effects" });
+    expect(eventToggle).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.click(eventToggle);
+    expect(eventToggle).toHaveAttribute("aria-checked", "false");
+    expect(window.localStorage.getItem(EVENT_EFFECTS_STORAGE_KEY)).toBe("0");
+
+    fireEvent.click(eventToggle);
+    expect(eventToggle).toHaveAttribute("aria-checked", "true");
+    expect(window.localStorage.getItem(EVENT_EFFECTS_STORAGE_KEY)).toBe("1");
   });
 });

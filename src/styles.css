@@ -107,6 +107,50 @@ html, body { margin: 0; background: #14100a; overscroll-behavior: none; -webkit-
   12%  { opacity: 0.85; background: #e8c96a; box-shadow: 0 0 0 1px #6b4a2b; }
   40%, 100% { opacity: 0.18; background: #8a6b42; box-shadow: 0 0 0 1px #4a3a26; }
 }
+.pixel-ring--christmas span.bulb-red {
+  --bulb-hot: #ff6b6b;
+  --bulb-mid: #e53935;
+  --bulb-dim: #7f1d1d;
+  --bulb-glow: rgba(239, 68, 68, 0.9);
+  animation-name: pixel-ring-christmas;
+}
+.pixel-ring--christmas span.bulb-green {
+  --bulb-hot: #86efac;
+  --bulb-mid: #22c55e;
+  --bulb-dim: #14532d;
+  --bulb-glow: rgba(34, 197, 94, 0.9);
+  animation-name: pixel-ring-christmas;
+}
+.pixel-ring--christmas span.bulb-gold {
+  --bulb-hot: #fef08a;
+  --bulb-mid: #facc15;
+  --bulb-dim: #713f12;
+  --bulb-glow: rgba(250, 204, 21, 0.9);
+  animation-name: pixel-ring-christmas;
+}
+.pixel-ring--christmas span.bulb-ice {
+  --bulb-hot: #e0f2fe;
+  --bulb-mid: #38bdf8;
+  --bulb-dim: #0c4a6e;
+  --bulb-glow: rgba(56, 189, 248, 0.9);
+  animation-name: pixel-ring-christmas;
+}
+@keyframes pixel-ring-christmas {
+  0%        { opacity: 1;    background: var(--bulb-hot); box-shadow: 0 0 0 1px #1f170f, 0 0 8px var(--bulb-glow); }
+  14%       { opacity: 0.92; background: var(--bulb-mid); box-shadow: 0 0 0 1px #1f170f, 0 0 4px var(--bulb-glow); }
+  42%, 100% { opacity: 0.48; background: var(--bulb-dim); box-shadow: 0 0 0 1px #1f170f; }
+}
+.loading-event-badge {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #8a6b42;
+  background: rgba(30, 22, 14, 0.9);
+  color: #f6ecc9;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
 
 /* Backpack / journey-log button (bottom-right) */
 .backpack-btn { position: absolute; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 1000;
@@ -1047,4 +1091,36 @@ input, textarea, select {
   object-fit: cover;
   border-radius: 4px;
   display: block;
+}
+
+/* Settings -> Events section */
+.settings-events {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #b89b6a;
+  text-align: left;
+  color: #2b2016;
+}
+.settings-events-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.settings-events-head h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #4a2f12;
+}
+.settings-event-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #2e7d32;
+  background: rgba(46, 125, 50, 0.14);
+  color: #1b5e20;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.3px;
 }

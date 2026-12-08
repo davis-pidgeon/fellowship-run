@@ -1,0 +1,83 @@
+{
+  "issueId": "PIDG-24",
+  "title": "Christmas edition",
+  "projectSlug": "fellowship-run",
+  "branch": "release/next-release",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-24.md",
+  "approvedOption": "Option A with house/castle lights + accumulating snow revisions",
+  "createdAt": "2026-12-08T04:21:30Z",
+  "updatedAt": "2026-12-08T04:24:10Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Add reusable event registry, client store, Christmas LoadingRing, and Settings -> Events toggle",
+      "files": [
+        "shared/events.ts",
+        "shared/events.test.ts",
+        "src/lib/eventMode.ts",
+        "src/lib/eventMode.test.ts",
+        "src/components/LoadingRing.tsx",
+        "src/components/LoadingRing.test.tsx",
+        "src/components/Settings.tsx",
+        "src/components/Settings.test.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "ACTIVE_EVENT registry, localStorage reactive store, Christmas chasing-lights LoadingRing, and Settings Events toggle pass Vitest + npm run build",
+      "status": "done",
+      "completedAt": "2026-12-08T04:24:00Z"
+    },
+    {
+      "id": "t2",
+      "title": "Define map-space house/castle Christmas light strings and deterministic snow accumulation spots",
+      "files": [
+        "src/lib/christmasMapData.ts",
+        "src/lib/christmasMapData.test.ts"
+      ],
+      "acceptance": "Accurate architectural light coordinates on Bag End, Rivendell, SW tower, Moria arch, Lothlorien pavilion, South ruin, Minas Tirith, Black Gate (no milestone circles) and ~600+ clean snow accumulation spots avoiding plaques/route; unit tests + npm run build pass",
+      "status": "in_progress"
+    },
+    {
+      "id": "t3",
+      "title": "Build MapChristmasOverlay (building lights, falling & accumulating snow, frosty Ring, flying Santa) and wire into MapView",
+      "files": [
+        "src/components/MapChristmasOverlay.tsx",
+        "src/components/MapView.tsx",
+        "src/components/MapView.test.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "MapChristmasOverlay renders map-locked building lights + progressive snow accumulation + falling snow + flying Santa + frosty Ring when enabled, unmounts cleanly when toggled off, respects reduced motion, and passes npm test + npm run build",
+      "status": "pending"
+    },
+    {
+      "id": "t4",
+      "title": "Update What's New release notes and capture Stage QA screenshots",
+      "files": [
+        "shared/release-notes.ts",
+        "shared/release-notes.test.ts",
+        "public/releases/"
+      ],
+      "acceptance": "Release notes include Christmas Edition + Events toggle with compressed screenshots; full npm test + npm run build pass",
+      "status": "pending"
+    },
+    {
+      "id": "t5",
+      "title": "Push release/next-release, verify Stage Preview, update Stage alias, upload QA screenshots, move PIDG-24 to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-24.json"
+      ],
+      "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, screenshots uploaded to PIDG-24, t6 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
+      "status": "pending"
+    },
+    {
+      "id": "t6",
+      "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
+      "files": [
+        "pipeline/CONTEXT.md"
+      ],
+      "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-24 moved to pipeline:released",
+      "status": "pending"
+    }
+  ]
+}
