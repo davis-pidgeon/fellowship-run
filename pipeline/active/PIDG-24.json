@@ -146,7 +146,9 @@
         "pipeline/active/PIDG-24.json"
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, progression screenshots/animation uploaded to PIDG-24, t12 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T15:54:00Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-amo4i0ncl-fellowship81.vercel.app): terrain snow grew 16,316 -> 89,884 -> 148,748 -> 149,432 sampled pixels over ~16s keeping seas/rivers/Mordor/plaques/route clear; snowfall canvas moved & scaled strictly with map across pan/zoom (5120x3840 -> 10240x7680); Santa kept translating continuously during zoom (1195.53,642.84 -> 1177.63,648.55 during zoom -> 1152.42,654.51 after zoom, scaling 321x142px -> 642x284px) and paused on tap with 'ho ho ho'; 50/50 Vitest files (274/274 tests) + tsc/vite build passed."
     },
     {
       "id": "t12",
