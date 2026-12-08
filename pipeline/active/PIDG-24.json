@@ -77,12 +77,45 @@
     },
     {
       "id": "t6",
+      "title": "Speed up map snow accumulation (~30s) and add closed 9-structure Catmull-Rom Santa tour & dialog helpers in christmasMapData.ts",
+      "files": [
+        "src/lib/christmasMapData.ts",
+        "src/lib/christmasMapData.test.ts"
+      ],
+      "acceptance": "SNOW_ACCUMULATION_DURATION_MS reduced to 30000ms, SANTA_TOUR_STOPS covers all 9 structures in closed spline with computeSantaPose() & 8-step SANTA_DIALOG_LINES, unit tests + npm run build pass",
+      "status": "done",
+      "completedAt": "2026-12-08T11:49:20Z"
+    },
+    {
+      "id": "t7",
+      "title": "Move Santa sleigh into map-space L.svgOverlay (zoom/pan proportional), wire structure tour, tap-to-stop speech bubble, and update MapView/styles/tests",
+      "files": [
+        "src/components/MapChristmasOverlay.tsx",
+        "src/components/MapView.tsx",
+        "src/components/MapView.test.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "Santa scales with map zoom, pans with map, visits all 9 structures, stops flying while speech bubble is open, cycles exact 8-step session dialog resetting on app reopen, and npm test + npm run build pass",
+      "status": "in_progress"
+    },
+    {
+      "id": "t8",
+      "title": "Push release/next-release, verify live Stage Preview (zoom/pan/tap/dialog/snow), update Stage alias, upload QA screenshots, return PIDG-24 to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-24.json"
+      ],
+      "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, screenshots uploaded to PIDG-24, t9 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
+      "status": "pending"
+    },
+    {
+      "id": "t9",
       "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
       "files": [
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-24 moved to pipeline:released",
-      "status": "waiting_approval"
+      "status": "pending"
     }
   ]
 }

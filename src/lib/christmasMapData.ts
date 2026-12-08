@@ -607,16 +607,161 @@ export const SNOW_ACCUMULATION_DRIFTS: readonly SnowDriftTuple[] = [
   [564, 540, 6, 2, 1.0],
 ];
 
-export const SNOW_ACCUMULATION_DURATION_MS = 75_000;
+export const SNOW_ACCUMULATION_DURATION_MS = 30_000;
 
 export function computeSnowAccumulation(elapsedMs: number, reducedMotion: boolean): number {
   if (reducedMotion) return 0.45;
-  if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) return 0.04;
-  return Math.min(1, Math.max(0.04, 0.04 + (elapsedMs / SNOW_ACCUMULATION_DURATION_MS) * 0.96));
+  if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) return 0.06;
+  return Math.min(1, Math.max(0.06, 0.06 + (elapsedMs / SNOW_ACCUMULATION_DURATION_MS) * 0.94));
 }
 
 export function visibleSnowDrifts(progress: number): readonly SnowDriftTuple[] {
   if (progress <= 0) return [];
   if (progress >= 1) return SNOW_ACCUMULATION_DRIFTS;
   return SNOW_ACCUMULATION_DRIFTS.filter(([, , , , threshold]) => threshold <= progress);
+}
+
+export interface SantaTourStop {
+  structureId: string;
+  label: string;
+  x: number;
+  y: number;
+}
+
+export interface SantaPose {
+  x: number;
+  y: number;
+  facingLeft: boolean;
+}
+
+export const SANTA_MAP_WIDTH = 86;
+export const SANTA_MAP_HEIGHT = 26;
+export const SANTA_TOUR_DURATION_MS = 45_000;
+export const SANTA_DIALOG_DURATION_MS = 3400;
+
+/**
+ * Closed Middle-earth tour hovering cleanly over every structure on the map
+ * (fly-over path without landing yet).
+ */
+export const SANTA_TOUR_STOPS: readonly SantaTourStop[] = [
+  { structureId: "bag-end", label: "Bag End", x: 196, y: 282 },
+  { structureId: "shire-cottage", label: "Shire Hobbit Hole", x: 290, y: 192 },
+  { structureId: "rivendell", label: "Rivendell", x: 522, y: 192 },
+  { structureId: "moria-arch", label: "Doors of Durin", x: 730, y: 262 },
+  { structureId: "lothlorien-pavilion", label: "Lothlorien", x: 876, y: 390 },
+  { structureId: "minas-tirith", label: "Minas Tirith", x: 1030, y: 604 },
+  { structureId: "black-gate", label: "The Black Gate", x: 1270, y: 602 },
+  { structureId: "south-ruin", label: "Southern Stone Ruin", x: 728, y: 748 },
+  { structureId: "sw-tower", label: "Western Watchtower", x: 409, y: 568 },
+];
+
+export const SANTA_DIALOG_LINES = [
+  "ho ho ho",
+  "merry Christmas",
+  "have you been a good boy",
+  "okay, calm down guy",
+  "seriously man I have a job to do",
+  "aren't you on a mission",
+  "dude leave me alone",
+  "…..",
+] as const;
+
+export function getSantaDialogLine(tapCount: number): string {
+  const safeIdx = Math.min(Math.max(0, tapCount - 1), SANTA_DIALOG_LINES.length - 1);
+  return SANTA_DIALOG_LINES[safeIdx];
+}
+
+interface TourPoint {
+  x: number;
+  y: number;
+}
+
+interface TourSample extends TourPoint {
+  cumLen: number;
+}
+
+function lerpPoint(a: TourPoint, b: TourPoint, ta: number, tb: number, t: number): TourPoint {
+  const denom = tb - ta || 1;
+  const w1 = (tb - t) / denom;
+  const w2 = (t - ta) / denom;
+  return { x: a.x * w1 + b.x * w2, y: a.y * w1 + b.y * w2 };
+}
+
+function catmullRomStep(tPrev: number, a: TourPoint, b: TourPoint): number {
+  return tPrev + Math.pow(Math.max(Math.hypot(b.x - a.x, b.y - a.y), 1e-3), 0.5);
+}
+
+function buildSantaTourSamples(stops: readonly SantaTourStop[], stepsPerSeg = 20): {
+  samples: TourSample[];
+  totalLength: number;
+} {
+  const n = stops.length;
+  const raw: TourPoint[] = [];
+  for (let i = 0; i < n; i++) {
+    const p0 = stops[(i - 1 + n) % n];
+    const p1 = stops[i];
+    const p2 = stops[(i + 1) % n];
+    const p3 = stops[(i + 2) % n];
+    const t0 = 0;
+    const t1 = catmullRomStep(t0, p0, p1);
+    const t2 = catmullRomStep(t1, p1, p2);
+    const t3 = catmullRomStep(t2, p2, p3);
+    for (let s = 0; s < stepsPerSeg; s++) {
+      const u = s / stepsPerSeg;
+      const t = t1 + u * (t2 - t1);
+      const a1 = lerpPoint(p0, p1, t0, t1, t);
+      const a2 = lerpPoint(p1, p2, t1, t2, t);
+      const a3 = lerpPoint(p2, p3, t2, t3, t);
+      const b1 = lerpPoint(a1, a2, t0, t2, t);
+      const b2 = lerpPoint(a2, a3, t1, t3, t);
+      raw.push(lerpPoint(b1, b2, t1, t2, t));
+    }
+  }
+  raw.push({ x: stops[0].x, y: stops[0].y });
+
+  const samples: TourSample[] = [];
+  let cumLen = 0;
+  for (let i = 0; i < raw.length; i++) {
+    if (i > 0) {
+      cumLen += Math.hypot(raw[i].x - raw[i - 1].x, raw[i].y - raw[i - 1].y);
+    }
+    samples.push({ x: raw[i].x, y: raw[i].y, cumLen });
+  }
+  return { samples, totalLength: cumLen };
+}
+
+const SANTA_TOUR = buildSantaTourSamples(SANTA_TOUR_STOPS);
+
+export function computeSantaPose(elapsedMs: number, reducedMotion: boolean): SantaPose {
+  if (reducedMotion || !Number.isFinite(elapsedMs) || elapsedMs <= 0) {
+    return {
+      x: SANTA_TOUR_STOPS[0].x,
+      y: SANTA_TOUR_STOPS[0].y,
+      facingLeft: false,
+    };
+  }
+  const wrappedMs = ((elapsedMs % SANTA_TOUR_DURATION_MS) + SANTA_TOUR_DURATION_MS) % SANTA_TOUR_DURATION_MS;
+  const targetLen = (wrappedMs / SANTA_TOUR_DURATION_MS) * SANTA_TOUR.totalLength;
+  const { samples } = SANTA_TOUR;
+
+  let lo = 0;
+  let hi = samples.length - 1;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (samples[mid].cumLen <= targetLen) lo = mid;
+    else hi = mid;
+  }
+
+  const s0 = samples[lo];
+  const s1 = samples[Math.min(lo + 1, samples.length - 1)];
+  const segLen = s1.cumLen - s0.cumLen || 1;
+  const frac = Math.min(1, Math.max(0, (targetLen - s0.cumLen) / segLen));
+  const x = s0.x + (s1.x - s0.x) * frac;
+  const baseY = s0.y + (s1.y - s0.y) * frac;
+  const bobY = Math.sin(elapsedMs * 0.004) * 2.5;
+  return {
+    x,
+    y: baseY + bobY,
+    facingLeft: s1.x - s0.x < 0,
+  };
 }

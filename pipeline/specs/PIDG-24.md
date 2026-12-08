@@ -29,13 +29,15 @@ Add a lightweight, **$0 / zero image-gen quota** **Christmas Edition** powered b
        - **Southwest Stone Watchtower** (crenellated parapet) & **South-Center Stone Ruin/Cottage** (gable roof & lintel)
        - **Minas Tirith** (white citadel spire & curved castle tiers)
        - **The Black Gate** (twin Mordor towers, gatehouse gable & battlements)
-   - **Falling Pixel Snow + Slowly Accumulating Snow Over Time:**
+   - **Falling Pixel Snow + Faster Accumulating Snow Over Time:**
      - Lightweight viewport Canvas overlay above the map (`pointer-events: none`) rendering crisp `2×2` / `3×3` falling pixel snowflakes with gentle drift.
-     - **Map-space Accumulating Snow (`L.svgOverlay` / pixel-locked to `1448×1086`):** Snow dusting and drifts slowly settle and accumulate across Middle-earth over time (mountain peaks, forest canopies, rooftops/battlements, coastlines, and ornate map border corners), carefully avoiding text plaques, compass, lava, and the yellow route corridor—plus a subtle frosted edge drift along the bottom viewport border.
+     - **Map-space Accumulating Snow (`L.svgOverlay` / pixel-locked to `1448×1086`):** Snow dusting and drifts settle and accumulate across Middle-earth roughly 2.5× faster (`~30s` full coverage, stepping every `400ms`), covering mountain peaks, forest canopies, rooftops/battlements, coastlines, and ornate map border corners while avoiding text plaques, compass, lava, and the yellow route corridor.
      - Honors `prefers-reduced-motion: reduce` (shows gentle static winter dusting & unmoving festive lights without continuous motion).
-   - **Frosty Ring & Flying Pixel Santa Sleigh:**
+   - **Frosty Ring & Map-Locked Touring Santa Sleigh (Tappable Dialog):**
      - Soft icy-twinkle aura around the Fellowship Ring marker (`.fellowship-ring--christmas`).
-     - Native-grid pixel-art Santa & reindeer sleigh gliding periodically across the upper map sky with a tiny pixel stardust trail (`pointer-events: none`).
+     - **Map-space `L.svgOverlay` (`zIndex: 700`, `interactive: true`):** Santa's reindeer sleigh lives directly in `1448×1086` Middle-earth map coordinates (`86×26` map units), so panning/scrolling moves around him and zooming scales him proportionally with castles and runners (never screen-fixed).
+     - Flies a continuous smooth closed Catmull-Rom tour visiting **all 9 structures on the map** (`Bag End → Shire Hobbit Hole → Rivendell → Doors of Durin → Lothlórien → Minas Tirith → The Black Gate → Southern Stone Ruin → Western Watchtower → Bag End`), automatically facing the direction of travel without landing yet.
+     - **Interactive Tap Dialog (Session-Scoped):** Tapping Santa immediately stops his flight (`paused` while any dialog bubble is visible) and cycles through his 8 escalating lines (`"ho ho ho"`, `"merry Christmas"`, `"have you been a good boy"`, `"okay, calm down guy"`, `"seriously man I have a job to do"`, `"aren't you on a mission"`, `"dude leave me alone"`, then `"….."` on every subsequent tap) until the user next opens the app (in-memory session reset, not persisted in `localStorage`). Once the bubble auto-closes (`~3.4s`) or the user taps away on the map, Santa resumes flying smoothly from his exact stopped coordinates.
 4. **Settings → Events Section (`src/components/Settings.tsx`):**
    - When `ACTIVE_EVENT` is non-null, render an **Events** section inside Settings showing the active event badge (`🎄 Christmas Edition`) and an **Event Effects** switch (`.settings-switch`).
    - Toggling **Event Effects** updates `LoadingRing`, map snowfall & accumulation, house/castle lights, frosty Ring, and Santa sleigh immediately without needing a page reload.
@@ -75,16 +77,17 @@ Add a lightweight, **$0 / zero image-gen quota** **Christmas Edition** powered b
 - Uses `useSyncExternalStore` (with `CustomEvent("fellowship:event-effects-change")` on write + `storage` listener) so `LoadingRing`, `MapView`, and `Settings` update synchronously across the whole app when toggled.
 - Exports `useReducedMotion()` helper listening to `window.matchMedia("(prefers-reduced-motion: reduce)")`.
 
-### 3.3 Building Lights & Snow Accumulation Data (`src/lib/christmasMapData.ts`)
+### 3.3 Building Lights, Snow Accumulation & Santa Tour Data (`src/lib/christmasMapData.ts`)
 - Exports `CHRISTMAS_STRUCTURES`: verified map-space (`1448×1086`) bulb strings placed accurately on architectural roofs, spires, eaves, gables, arches, and battlements (never on route milestone circles).
-- Exports `SNOW_ACCUMULATION_SPOTS`: deterministic `(x, y, size, threshold)` snow pixels sampled from `src/assets/map.png` across mountain slopes, treetops, rooftops, coasts, and ornate borders (strictly excluding text labels, compass, route path, and Mount Doom lava).
+- Exports `SNOW_ACCUMULATION_DRIFTS` (`SNOW_ACCUMULATION_DURATION_MS = 30_000`) sampled across mountain slopes, treetops, rooftops, coasts, and ornate borders (strictly excluding text labels, compass, route path, and Mount Doom lava).
+- Exports `SANTA_TOUR_STOPS` (all 9 structures), `computeSantaPose(elapsedMs, reducedMotion)` (arc-length-parameterized closed centripetal Catmull-Rom tour with direction flipping), `SANTA_DIALOG_LINES` (8 escalating quotes), and `getSantaDialogLine(tapCount)`.
 
 ### 3.4 Map Effects (`src/components/MapChristmasOverlay.tsx` + `src/components/MapView.tsx`)
 - Rendered only when `isEventActive("christmas") && eventEffectsEnabled`:
-  - **Map-Space `L.svgOverlay` (`zIndex: 150`, `interactive: false`):** Renders twinkling building lights (CSS stepped twinkle animations) + progressive accumulating snow `<rect>` clusters gated by `accumulationProgress` (`0` -> `1` over ~75 seconds, updating smoothly at low frequency so pan/zoom stay 60fps).
-  - **Viewport Falling Snow `<canvas>` (`pointer-events: none`):** Renders ~50 pixel-locked falling snowflakes (`2px`/`3px` squares) plus a gentle bottom border frost drift that thickens subtly with `accumulationProgress`.
+  - **Map-Space `L.svgOverlay` (`zIndex: 150`, `interactive: false`):** Renders twinkling building lights + progressive accumulating snow `<rect>` clusters gated by `accumulationProgress` (`0.06` -> `1` over `30s`, updating every `400ms`).
+  - **Map-Space Santa `L.svgOverlay` (`zIndex: 700`, `interactive: true`):** Renders native-grid pixel Santa sleigh (`86×26` map units) inside Leaflet CRS.Simple coordinates so pan/scroll and zoom keep Santa's position and size strictly locked to the map, visiting all 9 structures continuously. Tapping Santa advances session dialog (`SANTA_DIALOG_LINES`), shows a map-tracked `.speech-bubble`, and freezes flight elapsed time while dialog is open.
+  - **Viewport Falling Snow `<canvas>` (`pointer-events: none`):** Renders ~52 pixel-locked falling snowflakes (`2px`/`3px` squares) plus a gentle bottom border frost drift.
   - **Frosty Ring Aura:** Applies `.fellowship-ring--christmas` cool icy-blue/gold shimmer when Christmas mode is active.
-  - **Flying Pixel Santa Sleigh:** Native-grid pixel-art SVG sleigh + reindeer gliding periodically across the upper map viewport with a twinkling pixel stardust trail (`pointer-events: none`).
 
 ---
 
