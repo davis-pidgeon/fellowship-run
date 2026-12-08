@@ -169,20 +169,20 @@ function snowFillForCell(
   peakProx: number
 ): string {
   if (kind === 1) {
-    return h > 0.4 ? "rgba(255, 255, 255, 0.88)" : "rgba(238, 248, 255, 0.80)";
+    return h > 0.4 ? "rgba(255, 255, 255, 0.89)" : "rgba(238, 248, 255, 0.81)";
   }
   if (kind === 5) {
     // Crisp bright roof, battlement, and Hobbit-dome snow caps distinct from ground & clean walls
-    return h > 0.25 ? "rgba(255, 255, 255, 0.92)" : "rgba(240, 249, 255, 0.84)";
+    return h > 0.2 ? "rgba(255, 255, 255, 0.94)" : "rgba(242, 250, 255, 0.88)";
   }
   if (kind === 3) {
     // Crisp snow resting atop upper tree crowns & sunlit boughs above clean dark undersides & trunks
-    return h > 0.3 ? "rgba(252, 254, 255, 0.89)" : "rgba(230, 245, 255, 0.78)";
+    return h > 0.25 ? "rgba(255, 255, 255, 0.92)" : "rgba(236, 247, 255, 0.83)";
   }
   if (peakProx < 0.35) {
-    return h > 0.4 ? "rgba(222, 239, 254, 0.68)" : "rgba(208, 230, 249, 0.56)";
+    return h > 0.35 ? "rgba(236, 247, 255, 0.74)" : "rgba(218, 236, 251, 0.65)";
   }
-  return h > 0.35 ? "rgba(238, 247, 255, 0.72)" : "rgba(218, 236, 251, 0.63)";
+  return h > 0.4 ? "rgba(220, 238, 253, 0.66)" : "rgba(206, 228, 247, 0.56)";
 }
 
 let cachedSnowCells: readonly SnowTerrainCell[] | null = null;

@@ -89,9 +89,9 @@ describe("src/lib/christmasMapData", () => {
     // Mountain peaks accumulate earlier than temperate lowlands
     expect(sumMtnPeak / cntMtnPeak).toBeLessThan(sumGrass / cntGrass);
 
-    // Confirm THE SHIRE and RIVENDELL plaques, Western Sea, and Mount Doom stay snow-free
-    expect(cells.filter((c) => c.x >= 126 && c.x <= 254 && c.y >= 250 && c.y <= 280)).toHaveLength(0);
-    expect(cells.filter((c) => c.x >= 444 && c.x <= 584 && c.y >= 154 && c.y <= 184)).toHaveLength(0);
+    // Confirm THE SHIRE and RIVENDELL plaques, Western Sea, and Mount Doom stay snow-free (tight to plaque borders)
+    expect(cells.filter((c) => c.x >= 128 && c.x <= 256 && c.y >= 246 && c.y <= 282)).toHaveLength(0);
+    expect(cells.filter((c) => c.x >= 456 && c.x <= 586 && c.y >= 154 && c.y <= 190)).toHaveLength(0);
     expect(cells.filter((c) => c.x >= 60 && c.x <= 140 && c.y >= 460 && c.y <= 560)).toHaveLength(0);
     expect(cells.filter((c) => c.x >= 1220 && c.x <= 1320 && c.y >= 120 && c.y <= 240)).toHaveLength(0);
 
@@ -103,6 +103,28 @@ describe("src/lib/christmasMapData", () => {
     // Rivendell courtyard lawn and Shire coastal bluff receive ground snow with no rectangular cutout
     expect(cells.some((c) => c.kind === 4 && c.x >= 480 && c.x <= 530 && c.y >= 304 && c.y <= 322)).toBe(true);
     expect(cells.some((c) => c.kind === 4 && c.x >= 110 && c.x <= 135 && c.y >= 310 && c.y <= 345)).toBe(true);
+
+    // Every snow-zone landmark has roof/ledge snow caps while vertical stone walls, arches, and bridges stay clean
+    expect(roofCaps.some((c) => c.x >= 160 && c.x <= 225 && c.y >= 288 && c.y <= 314)).toBe(true); // Bag End roof
+    expect(roofCaps.some((c) => c.x >= 274 && c.x <= 298 && c.y >= 208 && c.y <= 216)).toBe(true); // Shire cottage dome
+    expect(roofCaps.filter((c) => c.x >= 272 && c.x <= 302 && c.y >= 200 && c.y <= 205)).toHaveLength(0); // No flat rectangle bar
+    expect(roofCaps.some((c) => c.x >= 480 && c.x <= 570 && c.y >= 200 && c.y <= 250)).toBe(true); // Rivendell spires
+    expect(roofCaps.some((c) => c.x >= 710 && c.x <= 750 && c.y >= 275 && c.y <= 298)).toBe(true); // Moria gable
+    expect(roofCaps.some((c) => c.x >= 852 && c.x <= 864 && c.y >= 400 && c.y <= 420)).toBe(true); // Lothlorien pavilion
+    expect(roofCaps.some((c) => c.x >= 394 && c.x <= 422 && c.y >= 585 && c.y <= 592)).toBe(true); // SW watchtower parapet
+    expect(roofCaps.some((c) => c.x >= 712 && c.x <= 744 && c.y >= 765 && c.y <= 775)).toBe(true); // South ruin crest
+    expect(roofCaps.some((c) => c.x >= 1022 && c.x <= 1036 && c.y >= 618 && c.y <= 634)).toBe(true); // Minas Tirith spire
+
+    // Vertical stone walls/arches/bridges & Rauros->Minas Tirith golden trail orbs remain snow-free
+    expect(cells.filter((c) => c.x >= 712 && c.x <= 744 && c.y >= 806 && c.y <= 828)).toHaveLength(0); // South ruin lower arches
+    expect(cells.filter((c) => c.x >= 398 && c.x <= 418 && c.y >= 606 && c.y <= 654)).toHaveLength(0); // SW tower stone shaft/base
+    expect(cells.filter((c) => c.x >= 518 && c.x <= 536 && c.y >= 326 && c.y <= 346)).toHaveLength(0); // Rivendell stone bridge
+    expect(cells.filter((c) => c.x >= 948 && c.x <= 954 && c.y >= 580 && c.y <= 586)).toHaveLength(0); // Rauros->Minas Tirith trail orb
+    expect(cells.filter((c) => c.x >= 982 && c.x <= 988 && c.y >= 638 && c.y <= 644)).toHaveLength(0); // Trail orb near Minas Tirith
+
+    // Isolated Shire pine trees hold raised canopy caps above clean trunks
+    expect(treeCaps.some((c) => c.x >= 280 && c.x <= 292 && c.y >= 438 && c.y <= 450)).toBe(true);
+    expect(cells.filter((c) => c.x >= 285 && c.x <= 287 && c.y >= 456 && c.y <= 459)).toHaveLength(0);
   });
 
   it("computes uniform 1/25 Advent snow progression (Dec 1..25 -> Jan) and 30s catch-up interpolation", () => {
