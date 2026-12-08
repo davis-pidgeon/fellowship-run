@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-24.md",
   "approvedOption": "Option A with house/castle lights + accumulating snow revisions",
   "createdAt": "2026-12-08T04:21:30Z",
-  "updatedAt": "2026-12-08T19:07:00Z",
+  "updatedAt": "2026-12-08T19:15:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -233,7 +233,8 @@
         "src/lib/christmasMapData.test.ts"
       ],
       "acceptance": "Lothlorien & pine trees hold coherent snow caps above clean dark undersides/trunks/pavilion; Rauros->Minas Tirith path & Minas Tirith slopes have snow up to tight orbs & outer castle walls; all 8 plaques have zero snow on gold borders; npm test + npm run build pass",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T19:15:30Z"
     },
     {
       "id": "t19",
@@ -243,7 +244,7 @@
         "pipeline/active/PIDG-24.json"
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app (Dec 8 & Dec 25), close-up PNGs uploaded to PIDG-24, t20 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t20",

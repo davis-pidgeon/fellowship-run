@@ -89,9 +89,11 @@ describe("src/lib/christmasMapData", () => {
     // Mountain peaks accumulate earlier than temperate lowlands
     expect(sumMtnPeak / cntMtnPeak).toBeLessThan(sumGrass / cntGrass);
 
-    // Confirm THE SHIRE and RIVENDELL plaques, Western Sea, and Mount Doom stay snow-free (tight to plaque borders)
-    expect(cells.filter((c) => c.x >= 128 && c.x <= 256 && c.y >= 246 && c.y <= 282)).toHaveLength(0);
-    expect(cells.filter((c) => c.x >= 456 && c.x <= 586 && c.y >= 154 && c.y <= 190)).toHaveLength(0);
+    // Confirm THE SHIRE, RIVENDELL, LOTHLORIEN, RAUROS FALLS plaques, Western Sea, and Mount Doom stay snow-free (tight to gold borders)
+    expect(cells.filter((c) => c.x >= 126 && c.x <= 256 && c.y >= 242 && c.y <= 284)).toHaveLength(0);
+    expect(cells.filter((c) => c.x >= 455 && c.x <= 586 && c.y >= 152 && c.y <= 192)).toHaveLength(0);
+    expect(cells.filter((c) => c.x >= 844 && c.x <= 987 && c.y >= 331 && c.y <= 371)).toHaveLength(0);
+    expect(cells.filter((c) => c.x >= 927 && c.x <= 1031 && c.y >= 507 && c.y <= 570)).toHaveLength(0);
     expect(cells.filter((c) => c.x >= 60 && c.x <= 140 && c.y >= 460 && c.y <= 560)).toHaveLength(0);
     expect(cells.filter((c) => c.x >= 1220 && c.x <= 1320 && c.y >= 120 && c.y <= 240)).toHaveLength(0);
 
@@ -124,7 +126,13 @@ describe("src/lib/christmasMapData", () => {
 
     // Isolated Shire pine trees hold raised canopy caps above clean trunks
     expect(treeCaps.some((c) => c.x >= 280 && c.x <= 292 && c.y >= 438 && c.y <= 450)).toBe(true);
-    expect(cells.filter((c) => c.x >= 285 && c.x <= 287 && c.y >= 456 && c.y <= 459)).toHaveLength(0);
+    expect(cells.filter((c) => c.x >= 282 && c.x <= 286 && c.y >= 457 && c.y <= 460)).toHaveLength(0);
+
+    // Lothlorien stone pavilion pillars & fence stay clean, and Minas Tirith outer hillside snow hugs clean front walls
+    expect(cells.filter((c) => c.x >= 844 && c.x <= 922 && c.y >= 424 && c.y <= 460)).toHaveLength(0);
+    expect(cells.some((c) => c.kind === 4 && c.x >= 956 && c.x <= 976 && c.y >= 600 && c.y <= 630)).toBe(true);
+    expect(cells.some((c) => c.kind === 4 && c.x >= 1060 && c.x <= 1110 && c.y >= 640 && c.y <= 685)).toBe(true);
+    expect(cells.filter((c) => c.kind === 4 && c.x >= 990 && c.x <= 1070 && c.y >= 742 && c.y <= 754)).toHaveLength(0);
   });
 
   it("computes uniform 1/25 Advent snow progression (Dec 1..25 -> Jan) and 30s catch-up interpolation", () => {

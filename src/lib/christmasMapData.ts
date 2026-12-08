@@ -255,7 +255,11 @@ export function getSnowTerrainCells(): readonly SnowTerrainCell[] {
       if (val < 1 || val > 5) continue;
       const kind = val as SnowTerrainKind;
       const h = hashCell(gx, gy);
-      const cluster = coarseSnowNoise(gx, gy) * 0.72 + h * 0.28;
+      const spatialNoise = coarseSnowNoise(gx, gy);
+      const cluster =
+        kind === 3 || kind === 5
+          ? spatialNoise * 0.92 + h * 0.08
+          : spatialNoise * 0.78 + h * 0.22;
       const peakProx = Math.min(1, peakDist[cellIndex] / 36);
       let threshold: number;
       if (kind === 1) {
@@ -263,7 +267,8 @@ export function getSnowTerrainCells(): readonly SnowTerrainCell[] {
       } else if (kind === 5) {
         threshold = 0.1 + peakProx * 0.24 + cluster * 0.36;
       } else if (kind === 3) {
-        threshold = 0.15 + peakProx * 0.16 + cluster * 0.45;
+        const canopyCluster = coarseSnowNoise(gx, gy) * 0.88 + h * 0.12;
+        threshold = 0.15 + peakProx * 0.16 + canopyCluster * 0.45;
       } else {
         threshold = 0.12 + peakProx * 0.36 + cluster * 0.50;
       }
