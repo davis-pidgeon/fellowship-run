@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-24.md",
   "approvedOption": "Option A with house/castle lights + accumulating snow revisions",
   "createdAt": "2026-12-08T04:21:30Z",
-  "updatedAt": "2026-12-08T12:07:00Z",
+  "updatedAt": "2026-12-08T16:05:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -147,8 +147,8 @@
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, progression screenshots/animation uploaded to PIDG-24, t12 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
       "status": "done",
-      "completedAt": "2026-12-08T15:54:00Z",
-      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-amo4i0ncl-fellowship81.vercel.app): terrain snow grew 16,316 -> 89,884 -> 148,748 -> 149,432 sampled pixels over ~16s keeping seas/rivers/Mordor/plaques/route clear; snowfall canvas moved & scaled strictly with map across pan/zoom (5120x3840 -> 10240x7680); Santa kept translating continuously during zoom (1195.53,642.84 -> 1177.63,648.55 during zoom -> 1152.42,654.51 after zoom, scaling 321x142px -> 642x284px) and paused on tap with 'ho ho ho'; 50/50 Vitest files (274/274 tests) + tsc/vite build passed."
+      "completedAt": "2026-12-08T16:05:00Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-idfzlqaot-fellowship81.vercel.app after peak-distance seamless snow gradient polish): terrain snow grew 141,056 -> 329,024 -> 526,688 -> 595,504 -> 597,728 non-zero pixels over ~18.5s with zero rectangular seams while keeping seas/rivers/Mordor/plaques/route clear; snowfall, accumulation, and lights stayed locked 0.00px across (-190, -116) map pan; Santa scaled 280.85x124.32 -> 561.7x248.63 while advancing continuously mid-zoom (1112.07 -> 1128.42 -> 1133.22 -> 1138.03 -> 1160.09) and paused on click with 'ho ho ho'; Settings Events toggle visible with 0 console/page errors; 50/50 Vitest files (274/274 tests) + tsc/vite build passed."
     },
     {
       "id": "t12",
