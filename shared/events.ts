@@ -15,7 +15,7 @@ export const ACTIVE_EVENT: AppEvent | null = {
   id: "christmas",
   name: "Christmas Edition",
   badge: "🎄 Christmas Edition",
-  description: "Festive loading lights, falling & accumulating map snow, lit houses & castles, and Santa sleigh.",
+  description: "Festive loading lights, Dec 1–25 daily Advent snow buildup, lit houses & castles, and Santa sleigh.",
 };
 
 export function isEventActive(

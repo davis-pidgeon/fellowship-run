@@ -138,6 +138,7 @@ export default function Dashboard({
         onNavigate={() => setPanelCollapsed(true)}
         openedQuestIds={openedQuests}
         onSelectRunner={onSelectRunner}
+        currentUserId={me?.user.id ?? globalData?.user.id}
       />
       {me && view !== "global" && (
         <StatsPanel

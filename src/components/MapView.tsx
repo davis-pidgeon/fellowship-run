@@ -309,6 +309,7 @@ export function MapView({
   openedQuestIds,
   onSelectRunner,
   ghosts,
+  currentUserId,
 }: {
   members: Member[];
   fellowshipMiles: number;
@@ -319,6 +320,7 @@ export function MapView({
   openedQuestIds: string[];
   onSelectRunner: (members: Member[], pt: { x: number; y: number }) => void;
   ghosts?: Ghost[];
+  currentUserId?: string;
 }) {
   const [t, setT] = useState(0);
   const [following, setFollowing] = useState(true);
@@ -423,7 +425,13 @@ export function MapView({
         <CameraFollow targetMiles={myMiles * t} following={following} />
         <FocusFlyer members={members} focus={focus} />
         <ImageOverlay url={mapUrl} bounds={bounds} zIndex={0} />
-        {christmasEnabled && <MapChristmasLayer bounds={bounds} reducedMotion={reducedMotion} />}
+        {christmasEnabled && (
+          <MapChristmasLayer
+            bounds={bounds}
+            reducedMotion={reducedMotion}
+            currentUserId={currentUserId}
+          />
+        )}
 
         {orderedMembers.map((m, i) => {
           const offset = (i - (count - 1) / 2) * STAGGER;

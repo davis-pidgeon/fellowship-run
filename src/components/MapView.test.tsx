@@ -2,12 +2,19 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, act, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import type { Member } from "../api-client";
-import { EVENT_EFFECTS_STORAGE_KEY, setEventEffectsEnabled } from "../lib/eventMode";
+import {
+  EVENT_EFFECTS_STORAGE_KEY,
+  SNOW_CHECKPOINT_STORAGE_PREFIX,
+  getSnowCheckpoint,
+  setEventEffectsEnabled,
+  setSnowCheckpoint,
+} from "../lib/eventMode";
 import {
   MAP_HEIGHT,
   MAP_WIDTH,
   SANTA_DIALOG_DURATION_MS,
   SANTA_DIALOG_LINES,
+  SNOW_ACCUMULATION_DURATION_MS,
   resetSantaSessionDialog,
 } from "../lib/christmasMapData";
 
@@ -218,6 +225,11 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     for (const k of Object.keys(mapHandlers)) delete mapHandlers[k];
     resetSantaSessionDialog();
     window.localStorage.removeItem(EVENT_EFFECTS_STORAGE_KEY);
+    for (const k of Object.keys(window.localStorage)) {
+      if (k.startsWith(SNOW_CHECKPOINT_STORAGE_PREFIX)) {
+        window.localStorage.removeItem(k);
+      }
+    }
     canvasFillRect.mockClear();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
       clearRect: vi.fn(),
@@ -237,6 +249,12 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
 
   afterEach(() => {
     window.localStorage.removeItem(EVENT_EFFECTS_STORAGE_KEY);
+    for (const k of Object.keys(window.localStorage)) {
+      if (k.startsWith(SNOW_CHECKPOINT_STORAGE_PREFIX)) {
+        window.localStorage.removeItem(k);
+      }
+    }
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -453,5 +471,78 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     });
     expect(screen.queryByTestId("santa-speech-bubble")).not.toBeInTheDocument();
     vi.useRealTimers();
+  });
+
+  it("checkpoints Advent Dec 1-25 snow per user, smoothly catches up 7/25 over 30s, keeps same-day revisits steady, and handles midnight rollover", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) =>
+      window.setTimeout(() => {
+        nowMs += 200;
+        cb(nowMs);
+      }, 200)
+    );
+    vi.setSystemTime(new Date(2026, 11, 8, 23, 59, 45)); // Dec 8, 15s before midnight
+    setEventEffectsEnabled(true);
+    setSnowCheckpoint("2026", 1 / 25, "u1", new Date(2026, 11, 1, 10, 0, 0));
+
+    const { unmount } = render(
+      <MapView
+        members={[makeMember("u1", 100)]}
+        fellowshipMiles={100}
+        focus={null}
+        myMiles={100}
+        onOpenQuest={vi.fn()}
+        onNavigate={vi.fn()}
+        openedQuestIds={[]}
+        onSelectRunner={vi.fn()}
+        currentUserId="u1"
+      />
+    );
+
+    const canvas = screen.getByTestId("map-snow-accumulation-canvas");
+    expect(canvas.dataset.snowStart).toBe("0.0400");
+    expect(canvas.dataset.snowTarget).toBe("0.3200");
+    expect(canvas.dataset.snowProgress).toBe("0.0400");
+
+    // Halfway through 30s (at midnight rollover: 15s elapsed = Dec 9 00:00:00)
+    act(() => {
+      vi.advanceTimersByTime(SNOW_ACCUMULATION_DURATION_MS / 2);
+    });
+    const midProgress = Number(canvas.dataset.snowProgress);
+    expect(midProgress).toBeCloseTo(4.5 / 25, 2);
+
+    // Finish remaining 15s -> reaches Dec 8 target (8/25), or advances toward Dec 9 (9/25)
+    act(() => {
+      vi.advanceTimersByTime(SNOW_ACCUMULATION_DURATION_MS / 2 + 200);
+    });
+    expect(Number(canvas.dataset.snowProgress)).toBeGreaterThanOrEqual(8 / 25 - 0.001);
+
+    // Trigger midnight check cleanly (Dec 9 -> 9/25 = 0.3600)
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(canvas.dataset.snowTarget).toBe("0.3600");
+    expect(Number(canvas.dataset.snowProgress)).toBeCloseTo(0.36, 3);
+    expect(getSnowCheckpoint("2026", "u1")?.fraction).toBeCloseTo(0.36, 3);
+
+    // Reopening later on Dec 9 starts directly at 0.3600 with no reset
+    unmount();
+    render(
+      <MapView
+        members={[makeMember("u1", 100)]}
+        fellowshipMiles={100}
+        focus={null}
+        myMiles={100}
+        onOpenQuest={vi.fn()}
+        onNavigate={vi.fn()}
+        openedQuestIds={[]}
+        onSelectRunner={vi.fn()}
+        currentUserId="u1"
+      />
+    );
+    const revisitedCanvas = screen.getByTestId("map-snow-accumulation-canvas");
+    expect(revisitedCanvas.dataset.snowStart).toBe("0.3600");
+    expect(revisitedCanvas.dataset.snowTarget).toBe("0.3600");
+    expect(revisitedCanvas.dataset.snowProgress).toBe("0.3600");
   });
 });

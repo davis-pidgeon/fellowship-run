@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-24.md",
   "approvedOption": "Option A with house/castle lights + accumulating snow revisions",
   "createdAt": "2026-12-08T04:21:30Z",
-  "updatedAt": "2026-12-08T17:52:00Z",
+  "updatedAt": "2026-12-08T17:59:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -175,7 +175,8 @@
         "shared/release-notes.ts"
       ],
       "acceptance": "Map starts from user's last-seen snow checkpoint, smoothly fills new daily fraction over 30s, persists incremental checkpoints, handles midnight rollover and reduced motion, and passes npm test + npm run build",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T17:59:00Z"
     },
     {
       "id": "t14",
@@ -185,7 +186,7 @@
         "pipeline/active/PIDG-24.json"
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, PNG/GIF previews uploaded to PIDG-24, t15 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t15",

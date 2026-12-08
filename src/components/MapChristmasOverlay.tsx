@@ -10,13 +10,20 @@ import {
   SANTA_MAP_HEIGHT,
   SANTA_MAP_WIDTH,
   SANTA_TOUR_STOPS,
+  computeAdventSnowTarget,
   computeSantaPose,
-  computeSnowAccumulation,
+  computeSnowCatchUpProgress,
   createMapSnowflakes,
+  getAdventSeasonKey,
   getSnowTerrainCells,
   nextSantaSessionDialogLine,
   type SantaPose,
 } from "../lib/christmasMapData";
+import {
+  getSnowCheckpoint,
+  readSnowPreviewOverride,
+  setSnowCheckpoint,
+} from "../lib/eventMode";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -217,17 +224,20 @@ function createSantaGroup(): {
 
 /**
  * Map-locked Christmas layer rendering:
- * 1) Faster progressive terrain-aware snow accumulation canvas (zIndex: 145) covering
- *    mountains -> forests -> habitable land while leaving seas, rivers, Mordor/Mount Doom,
+ * 1) Checkpointed Advent Dec 1–25 terrain-aware snow accumulation canvas (zIndex: 145)
+ *    starting from the user's last-seen checkpoint and smoothly filling up to today's
+ *    daily 1/25 target (100% Dec 25+) over 30s while keeping seas, rivers, Mordor,
  *    text plaques, and route trail clear.
  * 2) Architectural house/castle/tower Christmas lights SVG overlay (zIndex: 150).
  */
 export function MapChristmasLayer({
   bounds,
   reducedMotion,
+  currentUserId,
 }: {
   bounds: L.LatLngBoundsExpression;
   reducedMotion: boolean;
+  currentUserId?: string;
 }) {
   const map = useMap();
 
@@ -246,8 +256,39 @@ export function MapChristmasLayer({
     }
 
     const cells = getSnowTerrainCells();
-    const startMs = Date.now();
+    const previewOverride = readSnowPreviewOverride();
+    const initialNow = new Date();
+    let activeSeasonKey = getAdventSeasonKey(initialNow);
+    let activeTarget = previewOverride
+      ? previewOverride.targetFraction
+      : computeAdventSnowTarget(initialNow);
+    const storedCheckpoint = previewOverride
+      ? null
+      : getSnowCheckpoint(activeSeasonKey, currentUserId);
+    let activeStart = previewOverride
+      ? previewOverride.startFraction
+      : Math.min(activeTarget, storedCheckpoint?.fraction ?? 0);
+    let startMs = Date.now();
     let cursor = 0;
+    let latestProgress = reducedMotion ? activeTarget : activeStart;
+    let lastPersistedProgress = previewOverride ? 1 : (storedCheckpoint?.fraction ?? 0);
+    let lastPersistAtMs = 0;
+
+    const persistProgress = (fraction: number, force = false) => {
+      if (previewOverride) return;
+      if (fraction <= lastPersistedProgress + 0.0005) return;
+      const nowMs = Date.now();
+      if (!force && nowMs - lastPersistAtMs < 1000) return;
+      lastPersistedProgress = fraction;
+      lastPersistAtMs = nowMs;
+      setSnowCheckpoint(activeSeasonKey, fraction, currentUserId, new Date(nowMs));
+    };
+
+    const syncDataset = (progress: number) => {
+      snowCanvas.dataset.snowStart = activeStart.toFixed(4);
+      snowCanvas.dataset.snowTarget = activeTarget.toFixed(4);
+      snowCanvas.dataset.snowProgress = progress.toFixed(4);
+    };
 
     const paintUpTo = (progress: number) => {
       if (!ctx) return;
@@ -259,18 +300,106 @@ export function MapChristmasLayer({
       }
     };
 
-    paintUpTo(computeSnowAccumulation(0, reducedMotion));
+    const initialProgress = computeSnowCatchUpProgress(
+      activeStart,
+      activeTarget,
+      0,
+      reducedMotion
+    );
+    latestProgress = initialProgress;
+    paintUpTo(initialProgress);
+    syncDataset(initialProgress);
+    if (reducedMotion) {
+      persistProgress(initialProgress, true);
+    }
 
     let timer: ReturnType<typeof setInterval> | undefined;
-    if (!reducedMotion && ctx) {
+    const stopCatchUpTimer = () => {
+      if (timer !== undefined) {
+        clearInterval(timer);
+        timer = undefined;
+      }
+    };
+
+    const startCatchUpTimer = () => {
+      if (reducedMotion || !ctx || timer !== undefined || latestProgress >= activeTarget) {
+        return;
+      }
       timer = setInterval(() => {
-        const nextAcc = computeSnowAccumulation(Date.now() - startMs, false);
+        const nextAcc = computeSnowCatchUpProgress(
+          activeStart,
+          activeTarget,
+          Date.now() - startMs,
+          false
+        );
+        latestProgress = nextAcc;
         paintUpTo(nextAcc);
-        if (nextAcc >= 1 && timer !== undefined) {
-          clearInterval(timer);
-          timer = undefined;
+        syncDataset(nextAcc);
+        const done = nextAcc >= activeTarget;
+        persistProgress(nextAcc, done);
+        if (done) {
+          stopCatchUpTimer();
         }
       }, 200);
+    };
+
+    startCatchUpTimer();
+
+    const checkDateRollover = () => {
+      if (previewOverride) return;
+      const now = new Date();
+      const nextSeason = getAdventSeasonKey(now);
+      const nextTarget = computeAdventSnowTarget(now);
+      if (nextSeason !== activeSeasonKey) {
+        stopCatchUpTimer();
+        activeSeasonKey = nextSeason;
+        activeStart = 0;
+        activeTarget = nextTarget;
+        startMs = Date.now();
+        cursor = 0;
+        ctx?.clearRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
+        lastPersistedProgress = 0;
+        latestProgress = reducedMotion ? nextTarget : 0;
+        paintUpTo(latestProgress);
+        syncDataset(latestProgress);
+        if (reducedMotion) {
+          persistProgress(latestProgress, true);
+        } else {
+          startCatchUpTimer();
+        }
+        return;
+      }
+      if (nextTarget > activeTarget) {
+        activeStart = latestProgress;
+        activeTarget = nextTarget;
+        startMs = Date.now();
+        if (reducedMotion) {
+          latestProgress = nextTarget;
+          paintUpTo(nextTarget);
+          syncDataset(nextTarget);
+          persistProgress(nextTarget, true);
+        } else {
+          syncDataset(latestProgress);
+          startCatchUpTimer();
+        }
+      }
+    };
+
+    const dateCheckTimer = previewOverride ? undefined : setInterval(checkDateRollover, 60_000);
+    const onVisibility = () => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        checkDateRollover();
+      }
+    };
+    const onPageHide = () => {
+      if (Date.now() - startMs >= 400) {
+        persistProgress(latestProgress, true);
+      }
+    };
+    if (!previewOverride && typeof window !== "undefined") {
+      window.addEventListener("focus", checkDateRollover);
+      window.addEventListener("pagehide", onPageHide);
+      document.addEventListener("visibilitychange", onVisibility);
     }
 
     let overlay: L.SVGOverlay | null = null;
@@ -312,11 +441,20 @@ export function MapChristmasLayer({
     }
 
     return () => {
-      if (timer !== undefined) clearInterval(timer);
+      if (Date.now() - startMs >= 400) {
+        persistProgress(latestProgress, true);
+      }
+      stopCatchUpTimer();
+      if (dateCheckTimer !== undefined) clearInterval(dateCheckTimer);
+      if (!previewOverride && typeof window !== "undefined") {
+        window.removeEventListener("focus", checkDateRollover);
+        window.removeEventListener("pagehide", onPageHide);
+        document.removeEventListener("visibilitychange", onVisibility);
+      }
       detachSnow();
       overlay?.remove();
     };
-  }, [map, bounds, reducedMotion]);
+  }, [map, bounds, reducedMotion, currentUserId]);
 
   return null;
 }
