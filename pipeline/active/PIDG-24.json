@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-24.md",
   "approvedOption": "Option A with house/castle lights + accumulating snow revisions",
   "createdAt": "2026-12-08T04:21:30Z",
-  "updatedAt": "2026-12-08T17:59:00Z",
+  "updatedAt": "2026-12-08T18:06:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -186,7 +186,9 @@
         "pipeline/active/PIDG-24.json"
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, PNG/GIF previews uploaded to PIDG-24, t15 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T18:06:00Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-akrno2ucc-fellowship81.vercel.app): ?snowFromDay=1&snowDay=8 smoothly caught up 0.0400 -> 0.1653 -> 0.2697 -> 0.3200 (36,352 -> 98,816 -> 161,184 -> 191,264 px) over ~30s without overwriting stored checkpoint; real Dec 8 first visit caught up 0.0000 -> 0.3200 (191,264 px) and persisted per-user checkpoint (fellowship_snow_checkpoint_v1:2026:31568b02-c868-45b4-84e7-fb6a1bbfcb30), and reload stayed steady at start=0.3200 target=0.3200 progress=0.3200; ?snowFromDay=25&snowDay=25 rendered 100% coverage (597,728 px); Santa tap dialog ('ho ho ho'), Settings Events & What's New copy verified with 0 console/page errors; 50/50 Vitest files (277/277 tests) + tsc/vite build passed; 12/12 Vercel api/ cap preserved."
     },
     {
       "id": "t15",
@@ -195,7 +197,7 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-24 moved to pipeline:released",
-      "status": "pending"
+      "status": "waiting_approval"
     }
   ]
 }
