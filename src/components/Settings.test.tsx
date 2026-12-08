@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { Settings } from "./Settings";
 import type { MeResponse } from "../api-client";
@@ -295,8 +295,9 @@ describe("Settings notifications toggle", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
 
-    expect(screen.getByRole("heading", { level: 3, name: "Events" })).toBeInTheDocument();
-    expect(screen.getByText(/Christmas Edition/i)).toBeInTheDocument();
+    const eventsSection = screen.getByRole("region", { name: "Events" });
+    expect(within(eventsSection).getByRole("heading", { level: 3, name: "Events" })).toBeInTheDocument();
+    expect(within(eventsSection).getByText(/Christmas Edition/i)).toBeInTheDocument();
 
     const eventToggle = screen.getByRole("switch", { name: "Event Effects" });
     expect(eventToggle).toHaveAttribute("aria-checked", "true");

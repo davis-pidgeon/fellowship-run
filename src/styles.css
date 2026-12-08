@@ -116,6 +116,10 @@ html, body { margin: 0; background: #14100a; overscroll-behavior: none; -webkit-
   12%  { opacity: 0.85; background: #e8c96a; box-shadow: 0 0 0 1px #6b4a2b; }
   40%, 100% { opacity: 0.18; background: #8a6b42; box-shadow: 0 0 0 1px #4a3a26; }
 }
+.pixel-ring--christmas span {
+  background: var(--bulb-dim);
+  box-shadow: 0 0 0 1px #1f170f;
+}
 .pixel-ring--christmas span.bulb-red {
   --bulb-hot: #ff6b6b;
   --bulb-mid: #e53935;

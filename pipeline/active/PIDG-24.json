@@ -60,7 +60,8 @@
         "public/releases/"
       ],
       "acceptance": "Release notes include Christmas Edition + Events toggle with compressed screenshots; full npm test + npm run build pass",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T04:44:05Z"
     },
     {
       "id": "t5",
@@ -70,7 +71,7 @@
         "pipeline/active/PIDG-24.json"
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, screenshots uploaded to PIDG-24, t6 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t6",

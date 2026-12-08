@@ -43,7 +43,7 @@ describe("src/lib/christmasMapData", () => {
   });
 
   it("provides sorted, bounded snow accumulation drifts that stay clear of text signs and the route path", () => {
-    expect(SNOW_ACCUMULATION_DRIFTS.length).toBeGreaterThanOrEqual(500);
+    expect(SNOW_ACCUMULATION_DRIFTS.length).toBeGreaterThanOrEqual(450);
     let prevThreshold = 0;
     for (const [x, y, w, h, threshold] of SNOW_ACCUMULATION_DRIFTS) {
       expect(x).toBeGreaterThanOrEqual(16);

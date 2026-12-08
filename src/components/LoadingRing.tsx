@@ -24,7 +24,7 @@ export function LoadingRing({ label = "Loading…" }: { label?: string }) {
             className={christmas ? `bulb-${BULB_COLORS[i % BULB_COLORS.length]}` : undefined}
             style={{
               transform: `rotate(${(i * 360) / SEGMENTS}deg) translateY(-38px)`,
-              animationDelay: `${(i * 1.2) / SEGMENTS}s`,
+              animationDelay: `${-((SEGMENTS - i) * 1.2) / SEGMENTS}s`,
             }}
           />
         ))}

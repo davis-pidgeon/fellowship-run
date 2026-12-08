@@ -47,7 +47,10 @@ export function MapChristmasLayer({
       "data-testid": "map-christmas-svg",
     });
 
-    const snowGroup = svgEl("g", { "data-layer": "snow-drifts" });
+    const snowGroup = svgEl("g", {
+      "data-layer": "snow-drifts",
+      "fill-opacity": "0.75",
+    });
     const startMs = Date.now();
     const initialAcc = computeSnowAccumulation(0, reducedMotion);
     const driftRefs: { el: SVGRectElement; threshold: number }[] = [];
@@ -56,9 +59,10 @@ export function MapChristmasLayer({
       const rect = svgEl("rect", {
         x,
         y,
-        width,
+        width: Math.min(width, 8),
         height,
-        fill: width >= 7 ? "#eef7ff" : "#dceeff",
+        rx: 0.9,
+        fill: width >= 7 ? "#eef7ff" : "#dbeeff",
         class: "map-snow-drift",
         opacity: threshold <= initialAcc ? "1" : "0",
       });
@@ -200,12 +204,12 @@ export function MapChristmasViewport({ reducedMotion }: { reducedMotion: boolean
       const acc = computeSnowAccumulation(elapsed, reducedMotion);
 
       // Subtle stepped snowdrift along the bottom viewport rim growing over time
-      const driftMaxH = Math.round(2 + acc * 8);
-      ctx.fillStyle = "rgba(232, 244, 255, 0.72)";
-      const step = 12;
+      const driftMaxH = Math.round(1 + acc * 5);
+      ctx.fillStyle = "rgba(232, 244, 255, 0.45)";
+      const step = 10;
       for (let bx = 0; bx < width; bx += step) {
-        const wave = Math.sin(bx * 0.045) * 0.5 + 0.5;
-        const hBar = Math.max(1, Math.round(driftMaxH * (0.45 + 0.55 * wave)));
+        const wave = Math.sin(bx * 0.05) * 0.5 + 0.5;
+        const hBar = Math.max(1, Math.round(driftMaxH * (0.4 + 0.6 * wave)));
         ctx.fillRect(bx, height - hBar, step, hBar);
       }
 

@@ -22,6 +22,32 @@ export interface ReleaseNoteEntry {
  */
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    id: "2026-12-08-christmas-edition",
+    date: "2026-12-08",
+    title: "Christmas Edition & Event Mode",
+    summary:
+      "Celebrate the holidays across Middle-earth with festive loading lights, twinkling houses & castles, accumulating snow, Santa's sleigh, and an Events toggle in Settings.",
+    highlights: [
+      "Holiday-Lit Middle-earth: Twinkling pixel Christmas lights along Bag End, Rivendell castle & bridge, watchtowers, Minas Tirith, and the Black Gate.",
+      "Falling & Accumulating Snow + Santa: Pixel snowflakes drift down and slowly settle around the map over time while Santa's reindeer sleigh flies overhead.",
+      "Christmas Lights Loader & Settings → Events: Chasing holiday lights on startup with an Event Effects switch in Settings to toggle seasonal themes anytime.",
+    ],
+    screenshots: [
+      {
+        src: "/releases/2026-12-08-christmas-map.png",
+        alt: "Middle-earth map with holiday-lit castles, accumulating snow, and flying Santa",
+        caption: "Holiday lights on Middle-earth castles & houses with accumulating snow",
+      },
+      {
+        src: "/releases/2026-12-08-christmas-events.png",
+        alt: "Events toggle inside Settings",
+        caption: "Toggle Event Effects anytime under Settings → Events",
+      },
+    ],
+    pushTitle: "🎄 Christmas Edition in Fellowship Run!",
+    pushBody: "Holiday lights on Middle-earth houses & castles, accumulating snow, and Santa's sleigh are live!",
+  },
+  {
     id: "2026-12-next-release",
     date: "2026-12-05",
     title: "Universal Cloaks, Armor & What's New",
