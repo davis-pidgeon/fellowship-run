@@ -13,7 +13,7 @@ import { baseSpriteFor } from "../lib/figure";
 import { composeFigure } from "../lib/composeFigure";
 import { isEventActive } from "../../shared/events.js";
 import { useEventEffectsEnabled, useReducedMotion } from "../lib/eventMode";
-import { MapChristmasLayer, MapChristmasViewport } from "./MapChristmasOverlay";
+import { MapChristmasLayer, MapChristmasSantaLayer, MapChristmasViewport } from "./MapChristmasOverlay";
 
 const HEIGHT = 1086;
 const WIDTH = 1448;
@@ -456,6 +456,7 @@ export function MapView({
           icon={christmasEnabled ? fellowshipChristmasIcon : fellowshipIcon}
           interactive={false}
         />
+        {christmasEnabled && <MapChristmasSantaLayer reducedMotion={reducedMotion} />}
       </MapContainer>
       {christmasEnabled && <MapChristmasViewport reducedMotion={reducedMotion} />}
     </div>

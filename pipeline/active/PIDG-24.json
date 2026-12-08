@@ -96,7 +96,8 @@
         "src/styles.css"
       ],
       "acceptance": "Santa scales with map zoom, pans with map, visits all 9 structures, stops flying while speech bubble is open, cycles exact 8-step session dialog resetting on app reopen, and npm test + npm run build pass",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T11:53:10Z"
     },
     {
       "id": "t8",
@@ -106,7 +107,7 @@
         "pipeline/active/PIDG-24.json"
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, screenshots uploaded to PIDG-24, t9 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t9",

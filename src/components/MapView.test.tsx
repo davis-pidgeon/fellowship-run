@@ -3,6 +3,13 @@ import { render, act, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import type { Member } from "../api-client";
 import { EVENT_EFFECTS_STORAGE_KEY, setEventEffectsEnabled } from "../lib/eventMode";
+import {
+  SANTA_DIALOG_DURATION_MS,
+  SANTA_DIALOG_LINES,
+  SANTA_MAP_HEIGHT,
+  SANTA_MAP_WIDTH,
+  resetSantaSessionDialog,
+} from "../lib/christmasMapData";
 
 interface CapturedOverlay {
   url: string;
@@ -16,6 +23,10 @@ interface CapturedPolyline {
 
 interface CapturedSvgLayer {
   el: SVGElement;
+  bounds: [[number, number], [number, number]];
+  options?: { interactive?: boolean; zIndex?: number };
+  boundsHistory: [[number, number], [number, number]][];
+  handlers: Record<string, ((e?: unknown) => void)[]>;
   removed: boolean;
 }
 
@@ -23,22 +34,52 @@ const capturedOverlays: CapturedOverlay[] = [];
 const capturedPolylines: CapturedPolyline[] = [];
 const capturedIcons: string[] = [];
 const capturedSvgLayers: CapturedSvgLayer[] = [];
+const mapHandlers: Record<string, ((e?: unknown) => void)[]> = {};
 const canvasFillRect = vi.fn();
 
 vi.mock("leaflet", () => ({
   default: {
     CRS: { Simple: {} },
+    DomEvent: {
+      stopPropagation: vi.fn(),
+    },
     icon: (opts: { className?: string }) => ({ className: opts?.className ?? "" }),
-    svgOverlay: (el: SVGElement) => {
-      const layer: CapturedSvgLayer = { el, removed: false };
+    svgOverlay: (
+      el: SVGElement,
+      bounds: [[number, number], [number, number]],
+      options?: { interactive?: boolean; zIndex?: number }
+    ) => {
+      const layer: CapturedSvgLayer = {
+        el,
+        bounds,
+        options,
+        boundsHistory: [bounds],
+        handlers: {},
+        removed: false,
+      };
+      const api = {
+        on: (ev: string, fn: (e?: unknown) => void) => {
+          layer.handlers[ev] = layer.handlers[ev] ?? [];
+          layer.handlers[ev].push(fn);
+          return api;
+        },
+        off: (ev: string, fn: (e?: unknown) => void) => {
+          layer.handlers[ev] = (layer.handlers[ev] ?? []).filter((f) => f !== fn);
+          return api;
+        },
+        setBounds: (nextBounds: [[number, number], [number, number]]) => {
+          layer.bounds = nextBounds;
+          layer.boundsHistory.push(nextBounds);
+          return api;
+        },
+        remove: () => {
+          layer.removed = true;
+        },
+      };
       return {
         addTo: () => {
           capturedSvgLayers.push(layer);
-          return {
-            remove: () => {
-              layer.removed = true;
-            },
-          };
+          return api;
         },
       };
     },
@@ -54,12 +95,17 @@ vi.mock("react-leaflet", () => {
     getMinZoom: () => 0,
     setZoom: vi.fn(),
     getContainer: () => document.createElement("div"),
-    on: vi.fn(),
-    off: vi.fn(),
+    on: (ev: string, fn: (e?: unknown) => void) => {
+      mapHandlers[ev] = mapHandlers[ev] ?? [];
+      mapHandlers[ev].push(fn);
+    },
+    off: (ev: string, fn: (e?: unknown) => void) => {
+      mapHandlers[ev] = (mapHandlers[ev] ?? []).filter((f) => f !== fn);
+    },
     panTo: vi.fn(),
     flyTo: vi.fn(),
-    getBounds: () => ({ contains: () => false }),
-    latLngToContainerPoint: () => ({ x: 100, y: 100 }),
+    getBounds: () => ({ contains: () => true }),
+    latLngToContainerPoint: () => ({ x: 320, y: 240 }),
   };
   return {
     MapContainer: ({ children }: { children?: ReactNode }) => <div data-testid="map-container">{children}</div>,
@@ -115,6 +161,8 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     capturedPolylines.length = 0;
     capturedIcons.length = 0;
     capturedSvgLayers.length = 0;
+    for (const k of Object.keys(mapHandlers)) delete mapHandlers[k];
+    resetSantaSessionDialog();
     window.localStorage.removeItem(EVENT_EFFECTS_STORAGE_KEY);
     canvasFillRect.mockClear();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
@@ -204,7 +252,7 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     expect(footY(shuffledRunners[1])).toBeCloseTo(footY(u2), 3);
   });
 
-  it("mounts building Christmas lights, snow accumulation/falling snow, Santa sleigh, and frosty Ring when enabled and unmounts cleanly on toggle off", () => {
+  it("mounts building Christmas lights, snow accumulation/falling snow, map-locked Santa, and frosty Ring when enabled and unmounts cleanly on toggle off", () => {
     setEventEffectsEnabled(true);
     render(
       <MapView
@@ -220,22 +268,116 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     );
 
     expect(screen.getByTestId("christmas-snow-canvas")).toBeInTheDocument();
-    expect(screen.getByTestId("christmas-santa")).toBeInTheDocument();
     expect(canvasFillRect).toHaveBeenCalled();
     expect(capturedIcons.some((c) => c.includes("fellowship-ring--christmas"))).toBe(true);
 
-    const activeSvg = capturedSvgLayers.find((l) => !l.removed);
-    expect(activeSvg).toBeDefined();
-    expect(activeSvg!.el.querySelector('[data-layer="building-lights"]')).not.toBeNull();
-    expect(activeSvg!.el.querySelector('[data-layer="snow-drifts"]')).not.toBeNull();
+    const activeSvgs = capturedSvgLayers.filter((l) => !l.removed);
+    const mapLayer = activeSvgs.find((l) => l.el.querySelector('[data-layer="building-lights"]'));
+    const santaLayer = activeSvgs.find((l) => l.el.getAttribute("data-testid") === "christmas-santa");
+
+    expect(mapLayer).toBeDefined();
+    expect(mapLayer!.el.querySelector('[data-layer="snow-drifts"]')).not.toBeNull();
+    expect(santaLayer).toBeDefined();
+    expect(santaLayer!.options?.interactive).toBe(true);
+    expect(santaLayer!.options?.zIndex).toBe(700);
+    // Bounds are locked in map coordinates (SANTA_MAP_WIDTH x SANTA_MAP_HEIGHT) so zoom scales Santa
+    const [[south, west], [north, east]] = santaLayer!.bounds;
+    expect(east - west).toBeCloseTo(SANTA_MAP_WIDTH, 2);
+    expect(north - south).toBeCloseTo(SANTA_MAP_HEIGHT, 2);
 
     act(() => {
       setEventEffectsEnabled(false);
     });
 
     expect(screen.queryByTestId("christmas-snow-canvas")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("christmas-santa")).not.toBeInTheDocument();
-    expect(activeSvg!.removed).toBe(true);
+    expect(mapLayer!.removed).toBe(true);
+    expect(santaLayer!.removed).toBe(true);
     expect(capturedIcons[capturedIcons.length - 1]).toBe("fellowship-ring");
+  });
+
+  it("stops Santa while dialog is visible, cycles all 8 escalating lines, resets on reopen, and resumes flying on dismiss", async () => {
+    setEventEffectsEnabled(true);
+    const { unmount } = render(
+      <MapView
+        members={[makeMember("u1", 100)]}
+        fellowshipMiles={100}
+        focus={null}
+        myMiles={100}
+        onOpenQuest={vi.fn()}
+        onNavigate={vi.fn()}
+        openedQuestIds={[]}
+        onSelectRunner={vi.fn()}
+      />
+    );
+
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 25));
+    });
+
+    const santaLayer = capturedSvgLayers.find(
+      (l) => !l.removed && l.el.getAttribute("data-testid") === "christmas-santa"
+    )!;
+    expect(santaLayer).toBeDefined();
+    expect(santaLayer.boundsHistory.length).toBeGreaterThan(1);
+
+    const clickSanta = () => {
+      act(() => {
+        for (const fn of santaLayer.handlers.click ?? []) fn({ originalEvent: {} });
+      });
+    };
+
+    // Tap through all 8 exact dialog lines + verify repeating "….."
+    for (const expectedLine of [...SANTA_DIALOG_LINES, "….."]) {
+      clickSanta();
+      expect(screen.getByTestId("santa-speech-bubble")).toHaveTextContent(expectedLine);
+    }
+
+    // While dialog is open, Santa stops flying (boundsHistory does not advance)
+    const frozenCount = santaLayer.boundsHistory.length;
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 25));
+    });
+    expect(santaLayer.boundsHistory.length).toBe(frozenCount);
+
+    // Clicking the map background closes dialog and lets Santa resume flying
+    act(() => {
+      for (const fn of mapHandlers.click ?? []) fn({});
+    });
+    expect(screen.queryByTestId("santa-speech-bubble")).not.toBeInTheDocument();
+
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 25));
+    });
+    expect(santaLayer.boundsHistory.length).toBeGreaterThan(frozenCount);
+
+    // Wait for auto-dismiss timing helper to also behave cleanly on fresh app open
+    unmount();
+    resetSantaSessionDialog();
+    vi.useFakeTimers();
+    render(
+      <MapView
+        members={[makeMember("u1", 100)]}
+        fellowshipMiles={100}
+        focus={null}
+        myMiles={100}
+        onOpenQuest={vi.fn()}
+        onNavigate={vi.fn()}
+        openedQuestIds={[]}
+        onSelectRunner={vi.fn()}
+      />
+    );
+    const freshSanta = capturedSvgLayers.find(
+      (l) => !l.removed && l.el.getAttribute("data-testid") === "christmas-santa"
+    )!;
+    act(() => {
+      for (const fn of freshSanta.handlers.click ?? []) fn({ originalEvent: {} });
+    });
+    expect(screen.getByTestId("santa-speech-bubble")).toHaveTextContent("ho ho ho");
+
+    act(() => {
+      vi.advanceTimersByTime(SANTA_DIALOG_DURATION_MS + 50);
+    });
+    expect(screen.queryByTestId("santa-speech-bubble")).not.toBeInTheDocument();
+    vi.useRealTimers();
   });
 });

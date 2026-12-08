@@ -1,12 +1,20 @@
-import { useEffect, useRef } from "react";
-import { useMap } from "react-leaflet";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import {
   CHRISTMAS_LIGHT_BULBS,
   MAP_HEIGHT,
   MAP_WIDTH,
+  SANTA_DIALOG_DURATION_MS,
+  SANTA_MAP_HEIGHT,
+  SANTA_MAP_WIDTH,
+  SANTA_TOUR_STOPS,
   SNOW_ACCUMULATION_DRIFTS,
+  computeSantaPose,
   computeSnowAccumulation,
+  nextSantaSessionDialogLine,
+  type SantaPose,
 } from "../lib/christmasMapData";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -20,6 +28,85 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
     node.setAttribute(k, String(v));
   }
   return node;
+}
+
+function santaBoundsAt(x: number, y: number): L.LatLngBoundsExpression {
+  const lat = MAP_HEIGHT - y;
+  return [
+    [lat - SANTA_MAP_HEIGHT / 2, x - SANTA_MAP_WIDTH / 2],
+    [lat + SANTA_MAP_HEIGHT / 2, x + SANTA_MAP_WIDTH / 2],
+  ];
+}
+
+function createSantaSvg(): { svg: SVGSVGElement; flipGroup: SVGGElement } {
+  const svg = svgEl("svg", {
+    viewBox: "0 0 72 22",
+    preserveAspectRatio: "xMidYMid meet",
+    "shape-rendering": "crispEdges",
+    class: "christmas-santa-overlay",
+    "data-testid": "christmas-santa",
+    role: "button",
+    "aria-label": "Santa sleigh",
+    tabindex: "0",
+  });
+
+  const flipGroup = svgEl("g", { "data-santa-flip": "false" });
+  // Transparent full-box hit area so mobile taps anywhere on the sleigh/reindeer register cleanly
+  flipGroup.appendChild(svgEl("rect", { x: 0, y: 0, width: 72, height: 22, fill: "rgba(0,0,0,0)" }));
+
+  const rects: readonly [number, number, number, number, string, number?][] = [
+    // Pixel stardust trail
+    [2, 12, 2, 2, "#fef08a", 0.65],
+    [7, 14, 2, 2, "#bae6fd", 0.8],
+    [11, 10, 2, 2, "#fde047", 0.9],
+    [15, 13, 2, 2, "#e0f2fe", 0.95],
+    // Gift sack
+    [18, 8, 6, 6, "#7c2d12"],
+    [19, 7, 4, 1, "#9a3412"],
+    // Santa Claus
+    [25, 3, 3, 2, "#dc2626"],
+    [24, 4, 1, 2, "#ffffff"],
+    [25, 5, 4, 1, "#ffffff"],
+    [25, 6, 4, 2, "#fed7aa"],
+    [26, 8, 4, 2, "#ffffff"],
+    [24, 9, 6, 5, "#dc2626"],
+    [28, 10, 2, 1, "#facc15"],
+    // Red & gold sleigh
+    [18, 12, 14, 4, "#b91c1c"],
+    [32, 11, 3, 4, "#dc2626"],
+    [16, 17, 20, 2, "#facc15"],
+    [35, 15, 2, 3, "#facc15"],
+    [21, 16, 2, 1, "#facc15"],
+    [30, 16, 2, 1, "#facc15"],
+    // Reins
+    [34, 12, 25, 1, "#fcd34d", 0.85],
+    // Back reindeer
+    [40, 11, 8, 4, "#78350f"],
+    [46, 8, 3, 4, "#92400e"],
+    [48, 8, 3, 2, "#92400e"],
+    [46, 5, 1, 3, "#d6b88d"],
+    [45, 6, 3, 1, "#d6b88d"],
+    [40, 15, 2, 3, "#78350f"],
+    [46, 15, 2, 3, "#78350f"],
+    // Lead reindeer (Rudolph)
+    [55, 10, 8, 4, "#92400e"],
+    [61, 7, 3, 4, "#b45309"],
+    [63, 7, 3, 2, "#b45309"],
+    [66, 8, 2, 2, "#ef4444"],
+    [61, 4, 1, 3, "#fde68a"],
+    [60, 5, 3, 1, "#fde68a"],
+    [55, 14, 2, 3, "#92400e"],
+    [62, 14, 2, 3, "#92400e"],
+  ];
+
+  for (const [x, y, width, height, fill, opacity] of rects) {
+    const attrs: Record<string, string | number> = { x, y, width, height, fill };
+    if (opacity !== undefined) attrs.opacity = opacity;
+    flipGroup.appendChild(svgEl("rect", attrs));
+  }
+
+  svg.appendChild(flipGroup);
+  return { svg, flipGroup };
 }
 
 /**
@@ -114,7 +201,7 @@ export function MapChristmasLayer({
           clearInterval(timer);
           timer = undefined;
         }
-      }, 1500);
+      }, 400);
     }
 
     return () => {
@@ -124,6 +211,196 @@ export function MapChristmasLayer({
   }, [map, bounds, reducedMotion]);
 
   return null;
+}
+
+interface SantaDialogState {
+  text: string;
+  x: number;
+  y: number;
+}
+
+/**
+ * Map-locked interactive Santa sleigh rendered inside Leaflet via L.svgOverlay so
+ * Santa scales with map zoom, moves freely in Middle-earth coordinates across all
+ * 9 map structures, stops flying while speaking, and advances per-session dialog.
+ */
+export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boolean }) {
+  const map = useMap();
+  const [dialog, setDialog] = useState<SantaDialogState | null>(null);
+  const [screen, setScreen] = useState<{ x: number; y: number } | null>(null);
+
+  const flightElapsedRef = useRef(0);
+  const pausedRef = useRef(false);
+  const poseRef = useRef<SantaPose>({
+    x: SANTA_TOUR_STOPS[0].x,
+    y: SANTA_TOUR_STOPS[0].y,
+    facingLeft: false,
+  });
+  const dismissTimerRef = useRef<number | null>(null);
+
+  const syncBubbleScreen = useCallback(
+    (d: SantaDialogState | null) => {
+      if (!d) {
+        setScreen(null);
+        return;
+      }
+      const lat = MAP_HEIGHT - d.y;
+      if (!map.getBounds().contains([lat, d.x])) {
+        setScreen(null);
+        return;
+      }
+      const topLat = MAP_HEIGHT - (d.y - SANTA_MAP_HEIGHT / 2);
+      const cp = map.latLngToContainerPoint([topLat, d.x]);
+      setScreen({ x: cp.x, y: cp.y });
+    },
+    [map]
+  );
+
+  useEffect(() => {
+    syncBubbleScreen(dialog);
+  }, [dialog, syncBubbleScreen]);
+
+  useMapEvents({
+    move: () => syncBubbleScreen(dialog),
+    zoom: () => syncBubbleScreen(dialog),
+  });
+
+  useEffect(() => {
+    if (typeof L.svgOverlay !== "function") return;
+
+    const { svg, flipGroup } = createSantaSvg();
+    let currentFacingLeft = poseRef.current.facingLeft;
+    const applyPose = (pose: SantaPose) => {
+      poseRef.current = pose;
+      if (pose.facingLeft !== currentFacingLeft) {
+        currentFacingLeft = pose.facingLeft;
+        flipGroup.setAttribute("data-santa-flip", pose.facingLeft ? "true" : "false");
+        if (pose.facingLeft) {
+          flipGroup.setAttribute("transform", "translate(72 0) scale(-1 1)");
+        } else {
+          flipGroup.removeAttribute("transform");
+        }
+      }
+    };
+
+    const initialPose = computeSantaPose(flightElapsedRef.current, reducedMotion);
+    applyPose(initialPose);
+
+    const overlay = L.svgOverlay(svg, santaBoundsAt(initialPose.x, initialPose.y), {
+      interactive: true,
+      zIndex: 700,
+      bubblingMouseEvents: false,
+    }).addTo(map) as L.SVGOverlay;
+
+    const clearDialog = () => {
+      if (dismissTimerRef.current !== null) {
+        window.clearTimeout(dismissTimerRef.current);
+        dismissTimerRef.current = null;
+      }
+      pausedRef.current = false;
+      setDialog(null);
+    };
+
+    const handleSantaTap = (e?: L.LeafletEvent | Event) => {
+      if (e && "originalEvent" in e && e.originalEvent) {
+        L.DomEvent?.stopPropagation?.(e.originalEvent as Event);
+      }
+      if (e && typeof (e as Event).stopPropagation === "function") {
+        (e as Event).stopPropagation();
+      } else if (e) {
+        L.DomEvent?.stopPropagation?.(e as unknown as L.DomEvent.PropagableEvent);
+      }
+
+      pausedRef.current = true;
+      const line = nextSantaSessionDialogLine();
+      setDialog({
+        text: line,
+        x: poseRef.current.x,
+        y: poseRef.current.y,
+      });
+
+      if (dismissTimerRef.current !== null) {
+        window.clearTimeout(dismissTimerRef.current);
+      }
+      dismissTimerRef.current = window.setTimeout(() => {
+        dismissTimerRef.current = null;
+        pausedRef.current = false;
+        setDialog(null);
+      }, SANTA_DIALOG_DURATION_MS);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleSantaTap(e);
+      }
+    };
+    svg.addEventListener("keydown", onKeyDown);
+
+    const hasLeafletOn = typeof overlay.on === "function";
+    if (hasLeafletOn) {
+      overlay.on("click", handleSantaTap);
+    } else {
+      svg.addEventListener("click", handleSantaTap);
+    }
+
+    const onMapClick = () => {
+      if (pausedRef.current) clearDialog();
+    };
+    map.on("click", onMapClick);
+
+    let raf = 0;
+    let prevPerf = performance.now();
+    if (!reducedMotion) {
+      const tick = (now: number) => {
+        const dt = Math.min(100, Math.max(0, now - prevPerf));
+        prevPerf = now;
+        if (!pausedRef.current && !document.hidden) {
+          flightElapsedRef.current += dt;
+          const nextPose = computeSantaPose(flightElapsedRef.current, false);
+          applyPose(nextPose);
+          if (typeof overlay.setBounds === "function") {
+            overlay.setBounds(santaBoundsAt(nextPose.x, nextPose.y) as L.LatLngBounds);
+          }
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      if (dismissTimerRef.current !== null) {
+        window.clearTimeout(dismissTimerRef.current);
+        dismissTimerRef.current = null;
+      }
+      pausedRef.current = false;
+      svg.removeEventListener("keydown", onKeyDown);
+      if (hasLeafletOn) {
+        overlay.off?.("click", handleSantaTap);
+      } else {
+        svg.removeEventListener("click", handleSantaTap);
+      }
+      map.off("click", onMapClick);
+      overlay.remove();
+    };
+  }, [map, reducedMotion]);
+
+  if (!dialog || !screen) return null;
+
+  const clampedX = Math.min(Math.max(screen.x, 96), window.innerWidth - 96);
+  const clampedY = Math.min(Math.max(screen.y, 72), window.innerHeight - 40);
+
+  return createPortal(
+    <div
+      data-testid="santa-speech-bubble"
+      className="speech-bubble santa-speech-bubble"
+      style={{ left: clampedX, top: clampedY }}
+    >
+      {dialog.text}
+    </div>,
+    document.body
+  );
 }
 
 interface Snowflake {
@@ -162,8 +439,7 @@ function createFlakes(w: number, h: number): Snowflake[] {
 }
 
 /**
- * Viewport-space falling pixel snow + bottom border frost accumulation +
- * flying pixel Santa sleigh (always visible regardless of zoom/pan location).
+ * Viewport-space falling pixel snow + bottom border frost accumulation.
  */
 export function MapChristmasViewport({ reducedMotion }: { reducedMotion: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -266,67 +542,6 @@ export function MapChristmasViewport({ reducedMotion }: { reducedMotion: boolean
         data-testid="christmas-snow-canvas"
         className="christmas-snow-canvas"
       />
-      <div
-        data-testid="christmas-santa"
-        className={"christmas-santa-track" + (reducedMotion ? " is-static" : "")}
-      >
-        <svg
-          className="christmas-santa-svg"
-          viewBox="0 0 72 22"
-          width="144"
-          height="44"
-          shapeRendering="crispEdges"
-        >
-          {/* Pixel stardust trail */}
-          <rect x="2" y="12" width="2" height="2" fill="#fef08a" opacity="0.65" />
-          <rect x="7" y="14" width="2" height="2" fill="#bae6fd" opacity="0.8" />
-          <rect x="11" y="10" width="2" height="2" fill="#fde047" opacity="0.9" />
-          <rect x="15" y="13" width="2" height="2" fill="#e0f2fe" opacity="0.95" />
-
-          {/* Gift sack */}
-          <rect x="18" y="8" width="6" height="6" fill="#7c2d12" />
-          <rect x="19" y="7" width="4" height="1" fill="#9a3412" />
-
-          {/* Santa Claus */}
-          <rect x="25" y="3" width="3" height="2" fill="#dc2626" />
-          <rect x="24" y="4" width="1" height="2" fill="#ffffff" />
-          <rect x="25" y="5" width="4" height="1" fill="#ffffff" />
-          <rect x="25" y="6" width="4" height="2" fill="#fed7aa" />
-          <rect x="26" y="8" width="4" height="2" fill="#ffffff" />
-          <rect x="24" y="9" width="6" height="5" fill="#dc2626" />
-          <rect x="28" y="10" width="2" height="1" fill="#facc15" />
-
-          {/* Red & gold sleigh */}
-          <rect x="18" y="12" width="14" height="4" fill="#b91c1c" />
-          <rect x="32" y="11" width="3" height="4" fill="#dc2626" />
-          <rect x="16" y="17" width="20" height="2" fill="#facc15" />
-          <rect x="35" y="15" width="2" height="3" fill="#facc15" />
-          <rect x="21" y="16" width="2" height="1" fill="#facc15" />
-          <rect x="30" y="16" width="2" height="1" fill="#facc15" />
-
-          {/* Reins */}
-          <rect x="34" y="12" width="25" height="1" fill="#fcd34d" opacity="0.85" />
-
-          {/* Back reindeer */}
-          <rect x="40" y="11" width="8" height="4" fill="#78350f" />
-          <rect x="46" y="8" width="3" height="4" fill="#92400e" />
-          <rect x="48" y="8" width="3" height="2" fill="#92400e" />
-          <rect x="46" y="5" width="1" height="3" fill="#d6b88d" />
-          <rect x="45" y="6" width="3" height="1" fill="#d6b88d" />
-          <rect x="40" y="15" width="2" height="3" fill="#78350f" />
-          <rect x="46" y="15" width="2" height="3" fill="#78350f" />
-
-          {/* Lead reindeer (Rudolph) */}
-          <rect x="55" y="10" width="8" height="4" fill="#92400e" />
-          <rect x="61" y="7" width="3" height="4" fill="#b45309" />
-          <rect x="63" y="7" width="3" height="2" fill="#b45309" />
-          <rect x="66" y="8" width="2" height="2" fill="#ef4444" />
-          <rect x="61" y="4" width="1" height="3" fill="#fde68a" />
-          <rect x="60" y="5" width="3" height="1" fill="#fde68a" />
-          <rect x="55" y="14" width="2" height="3" fill="#92400e" />
-          <rect x="62" y="14" width="2" height="3" fill="#92400e" />
-        </svg>
-      </div>
     </div>
   );
 }
