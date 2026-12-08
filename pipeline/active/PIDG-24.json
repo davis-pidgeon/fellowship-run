@@ -286,7 +286,8 @@
         "src/pages/Dashboard.tsx"
       ],
       "acceptance": "Santa starts happy for a few taps, escalates through polite -> annoyed -> done with random lines per category, cools down 1 category at a time over idle time, uses admin-configured lines, and passes Vitest + build",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T19:46:15Z"
     },
     {
       "id": "t23",
@@ -300,7 +301,8 @@
         "shared/release-notes.ts"
       ],
       "acceptance": "Admin menu has clean tabs including Santa Dialog editor to add/edit/remove sayings per category and save to Supabase; npm test and npm run build pass",
-      "status": "pending"
+      "status": "done",
+      "completedAt": "2026-12-08T19:46:15Z"
     },
     {
       "id": "t24",
@@ -310,7 +312,7 @@
         "pipeline/active/PIDG-24.json"
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, screenshots uploaded to PIDG-24, t25 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t25",

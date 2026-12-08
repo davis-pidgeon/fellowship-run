@@ -139,6 +139,7 @@ export default function Dashboard({
         openedQuestIds={openedQuests}
         onSelectRunner={onSelectRunner}
         currentUserId={me?.user.id ?? globalData?.user.id}
+        santaDialog={me?.santaDialog ?? globalData?.santaDialog}
       />
       {me && view !== "global" && (
         <StatsPanel

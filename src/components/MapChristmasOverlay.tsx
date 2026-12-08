@@ -15,8 +15,12 @@ import {
   computeSnowCatchUpProgress,
   createMapSnowflakes,
   getAdventSeasonKey,
+  getSantaSessionCategory,
   getSnowTerrainCells,
-  nextSantaSessionDialogLine,
+  nextSantaSessionDialog,
+  normalizeSantaDialogMap,
+  type SantaDialogCategory,
+  type SantaDialogMap,
   type SantaPose,
 } from "../lib/christmasMapData";
 import {
@@ -543,6 +547,7 @@ export function MapChristmasSnowfallLayer({
 
 interface SantaDialogState {
   text: string;
+  category: SantaDialogCategory;
   x: number;
   y: number;
 }
@@ -551,18 +556,25 @@ interface SantaDialogState {
  * Map-locked interactive Santa sleigh rendered inside a fixed-bounds full-map
  * L.svgOverlay so Santa scales with map zoom, moves freely across all 9 structures
  * WITHOUT ever pausing during zoom gestures, stops flying while speaking, and
- * cycles per-session dialog resetting when the user reopens the app.
+ * uses categorized escalating dialog with randomness and idle cooldown.
  */
 export function MapChristmasSantaLayer({
   bounds,
   reducedMotion,
+  santaDialog,
 }: {
   bounds: L.LatLngBoundsExpression;
   reducedMotion: boolean;
+  santaDialog?: SantaDialogMap;
 }) {
   const map = useMap();
   const [dialog, setDialog] = useState<SantaDialogState | null>(null);
   const [screen, setScreen] = useState<{ x: number; y: number } | null>(null);
+  const santaDialogRef = useRef<SantaDialogMap>(normalizeSantaDialogMap(santaDialog));
+
+  useEffect(() => {
+    santaDialogRef.current = normalizeSantaDialogMap(santaDialog);
+  }, [santaDialog]);
 
   const flightElapsedRef = useRef(0);
   const pausedRef = useRef(false);
@@ -613,6 +625,7 @@ export function MapChristmasSantaLayer({
     });
 
     const { santaGroup, flipGroup } = createSantaGroup();
+    santaGroup.setAttribute("data-santa-category", getSantaSessionCategory());
     svg.appendChild(santaGroup);
 
     let currentFacingLeft = poseRef.current.facingLeft;
@@ -653,9 +666,11 @@ export function MapChristmasSantaLayer({
       }
 
       pausedRef.current = true;
-      const line = nextSantaSessionDialogLine();
+      const reply = nextSantaSessionDialog(santaDialogRef.current);
+      santaGroup.setAttribute("data-santa-category", reply.category);
       setDialog({
-        text: line,
+        text: reply.text,
+        category: reply.category,
         x: poseRef.current.x,
         y: poseRef.current.y,
       });
@@ -699,7 +714,12 @@ export function MapChristmasSantaLayer({
       raf = requestAnimationFrame(tick);
     }
 
+    const cooldownTimer = window.setInterval(() => {
+      santaGroup.setAttribute("data-santa-category", getSantaSessionCategory());
+    }, 1000);
+
     return () => {
+      window.clearInterval(cooldownTimer);
       if (raf) cancelAnimationFrame(raf);
       if (dismissTimerRef.current !== null) {
         window.clearTimeout(dismissTimerRef.current);
@@ -721,7 +741,8 @@ export function MapChristmasSantaLayer({
   return createPortal(
     <div
       data-testid="santa-speech-bubble"
-      className="speech-bubble santa-speech-bubble"
+      data-santa-category={dialog.category}
+      className={`speech-bubble santa-speech-bubble santa-speech-bubble--${dialog.category}`}
       style={{ left: clampedX, top: clampedY }}
     >
       {dialog.text}

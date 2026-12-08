@@ -10,10 +10,11 @@ import {
   setSnowCheckpoint,
 } from "../lib/eventMode";
 import {
+  DEFAULT_SANTA_DIALOG,
   MAP_HEIGHT,
   MAP_WIDTH,
+  SANTA_COOLDOWN_STEP_MS,
   SANTA_DIALOG_DURATION_MS,
-  SANTA_DIALOG_LINES,
   SNOW_ACCUMULATION_DURATION_MS,
   resetSantaSessionDialog,
 } from "../lib/christmasMapData";
@@ -371,8 +372,14 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     expect(capturedIcons[capturedIcons.length - 1]).toBe("fellowship-ring");
   });
 
-  it("keeps Santa flying smoothly during zoom, stops while dialog is visible, cycles all 8 escalating lines, resets on reopen, and resumes flying on dismiss", async () => {
+  it("keeps Santa flying smoothly during zoom, stops while dialog is visible, escalates across all 4 categories with cooldown & custom dialog, resets on reopen, and resumes flying on dismiss", async () => {
     setEventEffectsEnabled(true);
+    const customDialog = {
+      happy: ["festive greeting 1", "festive greeting 2"],
+      polite: ["polite chat 1", "polite chat 2"],
+      annoyed: ["annoyed grumble 1", "annoyed grumble 2"],
+      done: ["done silence 1", "done silence 2"],
+    };
     const { unmount } = render(
       <MapView
         members={[makeMember("u1", 100)]}
@@ -383,6 +390,7 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
         onNavigate={vi.fn()}
         openedQuestIds={[]}
         onSelectRunner={vi.fn()}
+        santaDialog={customDialog}
       />
     );
 
@@ -417,10 +425,22 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
       });
     };
 
-    // Tap through all 8 exact dialog lines + verify repeating "….."
-    for (const expectedLine of [...SANTA_DIALOG_LINES, "….."]) {
+    // Tap through 10 times: 3 happy -> 3 polite -> 3 annoyed -> 1 done (random within each category, no back-to-back repeats)
+    const expectedOrder = [
+      "happy", "happy", "happy",
+      "polite", "polite", "polite",
+      "annoyed", "annoyed", "annoyed",
+      "done", "done",
+    ] as const;
+    let prevText = "";
+    for (const expectedCat of expectedOrder) {
       clickSanta();
-      expect(screen.getByTestId("santa-speech-bubble")).toHaveTextContent(expectedLine);
+      const bubble = screen.getByTestId("santa-speech-bubble");
+      expect(bubble).toHaveAttribute("data-santa-category", expectedCat);
+      const txt = bubble.textContent ?? "";
+      expect(customDialog[expectedCat]).toContain(txt);
+      expect(txt).not.toBe(prevText);
+      prevText = txt;
     }
 
     // While dialog is open, Santa stops flying (transform does not advance)
@@ -464,12 +484,30 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     act(() => {
       freshSanta.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
-    expect(screen.getByTestId("santa-speech-bubble")).toHaveTextContent("ho ho ho");
+    const freshBubble = screen.getByTestId("santa-speech-bubble");
+    expect(freshBubble).toHaveAttribute("data-santa-category", "happy");
+    expect(DEFAULT_SANTA_DIALOG.happy).toContain(freshBubble.textContent ?? "");
 
     act(() => {
       vi.advanceTimersByTime(SANTA_DIALOG_DURATION_MS + 50);
     });
     expect(screen.queryByTestId("santa-speech-bubble")).not.toBeInTheDocument();
+
+    // Escalate to "done" then verify one-category-at-a-time cooldown over idle time
+    for (let i = 0; i < 9; i++) {
+      act(() => {
+        freshSanta.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      });
+    }
+    expect(screen.getByTestId("santa-speech-bubble")).toHaveAttribute("data-santa-category", "done");
+
+    act(() => {
+      vi.advanceTimersByTime(SANTA_COOLDOWN_STEP_MS);
+    });
+    act(() => {
+      freshSanta.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(screen.getByTestId("santa-speech-bubble")).toHaveAttribute("data-santa-category", "annoyed");
     vi.useRealTimers();
   });
 

@@ -29,7 +29,7 @@ export const RELEASE_NOTES: ReleaseNoteEntry[] = [
       "Celebrate the holidays across Middle-earth with festive loading lights, twinkling houses & castles, Dec 1–25 daily Advent snow buildup, Santa's sleigh, and an Events toggle in Settings.",
     highlights: [
       "Holiday-Lit Middle-earth: Twinkling pixel Christmas lights along Bag End, Rivendell castle & bridge, watchtowers, Minas Tirith, and the Black Gate.",
-      "Advent Snow (Dec 1–25) & Touring Santa: Map snow grows 1/25 each day until full coverage on Christmas Day (catching up smoothly over 30s from your last visit) while Santa's map-locked sleigh visits every landmark—tap him for festive (and increasingly grumpy) chat!",
+      "Advent Snow (Dec 1–25) & Touring Santa: Map snow grows 1/25 each day until full coverage on Christmas Day (catching up smoothly over 30s from your last visit) while Santa's map-locked sleigh visits every landmark—tap him for randomized festive-to-grumpy chat that cools down over time!",
       "Christmas Lights Loader & Settings → Events: Chasing holiday lights on startup with an Event Effects switch in Settings to toggle seasonal themes anytime.",
     ],
     screenshots: [

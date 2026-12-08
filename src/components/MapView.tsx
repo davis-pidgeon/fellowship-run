@@ -12,6 +12,7 @@ import mapUrl from "../assets/map.png";
 import { baseSpriteFor } from "../lib/figure";
 import { composeFigure } from "../lib/composeFigure";
 import { isEventActive } from "../../shared/events.js";
+import type { SantaDialogMap } from "../../shared/santa-dialog.js";
 import { useEventEffectsEnabled, useReducedMotion } from "../lib/eventMode";
 import {
   MapChristmasLayer,
@@ -310,6 +311,7 @@ export function MapView({
   onSelectRunner,
   ghosts,
   currentUserId,
+  santaDialog,
 }: {
   members: Member[];
   fellowshipMiles: number;
@@ -321,6 +323,7 @@ export function MapView({
   onSelectRunner: (members: Member[], pt: { x: number; y: number }) => void;
   ghosts?: Ghost[];
   currentUserId?: string;
+  santaDialog?: SantaDialogMap;
 }) {
   const [t, setT] = useState(0);
   const [following, setFollowing] = useState(true);
@@ -469,7 +472,13 @@ export function MapView({
           interactive={false}
         />
         {christmasEnabled && <MapChristmasSnowfallLayer bounds={bounds} reducedMotion={reducedMotion} />}
-        {christmasEnabled && <MapChristmasSantaLayer bounds={bounds} reducedMotion={reducedMotion} />}
+        {christmasEnabled && (
+          <MapChristmasSantaLayer
+            bounds={bounds}
+            reducedMotion={reducedMotion}
+            santaDialog={santaDialog}
+          />
+        )}
       </MapContainer>
     </div>
   );

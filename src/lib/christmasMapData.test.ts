@@ -6,7 +6,7 @@ import {
   CHRISTMAS_LIGHT_STRUCTURES,
   MAP_HEIGHT,
   MAP_WIDTH,
-  SANTA_DIALOG_LINES,
+  SANTA_COOLDOWN_STEP_MS,
   SANTA_TOUR_DURATION_MS,
   SANTA_TOUR_STOPS,
   SNOW_ACCUMULATION_DURATION_MS,
@@ -15,10 +15,13 @@ import {
   computeSnowCatchUpProgress,
   createMapSnowflakes,
   getAdventSeasonKey,
-  getSantaDialogLine,
+  getSantaSessionCategory,
   getSnowTerrainCells,
+  nextSantaSessionDialog,
+  resetSantaSessionDialog,
   visibleSnowCells,
 } from "./christmasMapData";
+import { DEFAULT_SANTA_DIALOG } from "../../shared/santa-dialog";
 
 describe("src/lib/christmasMapData", () => {
   it("places holiday light strings on houses, castles, towers, ruins, and bridges (not milestone circles)", () => {
@@ -209,21 +212,25 @@ describe("src/lib/christmasMapData", () => {
       facingLeft: false,
     });
 
-    // Exact 8-step escalating dialog repeating "….." on subsequent taps
-    expect(SANTA_DIALOG_LINES).toEqual([
-      "ho ho ho",
-      "merry Christmas",
-      "have you been a good boy",
-      "okay, calm down guy",
-      "seriously man I have a job to do",
-      "aren't you on a mission",
-      "dude leave me alone",
-      "…..",
-    ]);
-    for (let tap = 1; tap <= SANTA_DIALOG_LINES.length; tap++) {
-      expect(getSantaDialogLine(tap)).toBe(SANTA_DIALOG_LINES[tap - 1]);
+    // Session-scoped categorized Santa dialog escalates across 4 categories, picks randomly, and cools down 1 category at a time
+    resetSantaSessionDialog();
+    expect(getSantaSessionCategory(1000)).toBe("happy");
+    const categories: string[] = [];
+    for (let i = 0; i < 11; i++) {
+      const reply = nextSantaSessionDialog(DEFAULT_SANTA_DIALOG, 1000 + i * 200, () => 0.25);
+      categories.push(reply.category);
+      expect(DEFAULT_SANTA_DIALOG[reply.category]).toContain(reply.text);
     }
-    expect(getSantaDialogLine(9)).toBe("…..");
-    expect(getSantaDialogLine(25)).toBe("…..");
+    expect(categories).toEqual([
+      "happy", "happy", "happy",
+      "polite", "polite", "polite",
+      "annoyed", "annoyed", "annoyed",
+      "done", "done",
+    ]);
+    // Waiting 1 cooldown step drops from "done" -> "annoyed" (one category at a time)
+    expect(getSantaSessionCategory(1000 + 10 * 200 + SANTA_COOLDOWN_STEP_MS)).toBe("annoyed");
+    expect(getSantaSessionCategory(1000 + 10 * 200 + SANTA_COOLDOWN_STEP_MS * 2)).toBe("polite");
+    expect(getSantaSessionCategory(1000 + 10 * 200 + SANTA_COOLDOWN_STEP_MS * 3)).toBe("happy");
+    resetSantaSessionDialog();
   });
 });

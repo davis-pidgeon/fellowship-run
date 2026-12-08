@@ -4,6 +4,33 @@ import {
   SNOW_GRID_ROWS,
   SNOW_TERRAIN_RLE,
 } from "./christmasTerrainMask";
+import {
+  DEFAULT_SANTA_DIALOG,
+  SANTA_COOLDOWN_STEP_MS,
+  SANTA_DIALOG_CATEGORIES,
+  SANTA_TAPS_PER_CATEGORY,
+  advanceSantaMoodOnTap,
+  coolDownSantaMood,
+  createInitialSantaMood,
+  normalizeSantaDialogMap,
+  type SantaDialogCategory,
+  type SantaDialogMap,
+  type SantaMoodState,
+} from "../../shared/santa-dialog";
+
+export {
+  DEFAULT_SANTA_DIALOG,
+  SANTA_COOLDOWN_STEP_MS,
+  SANTA_DIALOG_CATEGORIES,
+  SANTA_TAPS_PER_CATEGORY,
+  advanceSantaMoodOnTap,
+  coolDownSantaMood,
+  createInitialSantaMood,
+  normalizeSantaDialogMap,
+  type SantaDialogCategory,
+  type SantaDialogMap,
+  type SantaMoodState,
+};
 
 export const MAP_WIDTH = 1448;
 export const MAP_HEIGHT = 1086;
@@ -428,33 +455,40 @@ export const SANTA_TOUR_STOPS: readonly SantaTourStop[] = [
   { structureId: "sw-tower", label: "Western Watchtower", x: 409, y: 568 },
 ];
 
-export const SANTA_DIALOG_LINES = [
-  "ho ho ho",
-  "merry Christmas",
-  "have you been a good boy",
-  "okay, calm down guy",
-  "seriously man I have a job to do",
-  "aren't you on a mission",
-  "dude leave me alone",
-  "…..",
-] as const;
+// In-memory per-app-open mood & tap counter (intentionally NOT persisted in
+// localStorage so Santa resets cleanly the next time the user opens the app).
+let santaSessionMood: SantaMoodState = createInitialSantaMood();
 
-export function getSantaDialogLine(tapCount: number): string {
-  const safeIdx = Math.min(Math.max(0, tapCount - 1), SANTA_DIALOG_LINES.length - 1);
-  return SANTA_DIALOG_LINES[safeIdx];
+export function nextSantaSessionDialog(
+  dialog: SantaDialogMap = DEFAULT_SANTA_DIALOG,
+  nowMs: number = Date.now(),
+  rng: () => number = Math.random
+): { text: string; category: SantaDialogCategory; tapsInCategory: number } {
+  const normalized = normalizeSantaDialogMap(dialog);
+  const res = advanceSantaMoodOnTap(santaSessionMood, normalized, nowMs, rng);
+  santaSessionMood = res.state;
+  return {
+    text: res.text,
+    category: res.category,
+    tapsInCategory: res.state.tapsInCategory,
+  };
 }
 
-// In-memory per-app-open tap counter (intentionally NOT persisted in localStorage
-// so Santa's dialog resets cleanly the next time the user opens the app).
-let santaSessionTapCount = 0;
+export function nextSantaSessionDialogLine(
+  dialog: SantaDialogMap = DEFAULT_SANTA_DIALOG,
+  nowMs: number = Date.now(),
+  rng: () => number = Math.random
+): string {
+  return nextSantaSessionDialog(dialog, nowMs, rng).text;
+}
 
-export function nextSantaSessionDialogLine(): string {
-  santaSessionTapCount += 1;
-  return getSantaDialogLine(santaSessionTapCount);
+export function getSantaSessionCategory(nowMs: number = Date.now()): SantaDialogCategory {
+  santaSessionMood = coolDownSantaMood(santaSessionMood, nowMs);
+  return SANTA_DIALOG_CATEGORIES[santaSessionMood.categoryIndex];
 }
 
 export function resetSantaSessionDialog(): void {
-  santaSessionTapCount = 0;
+  santaSessionMood = createInitialSantaMood();
 }
 
 interface TourPoint {
