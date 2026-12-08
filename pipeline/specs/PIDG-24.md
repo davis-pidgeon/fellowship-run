@@ -39,7 +39,10 @@ Add a lightweight, **$0 / zero image-gen quota** **Christmas Edition** powered b
      - Soft icy-twinkle aura around the Fellowship Ring marker (`.fellowship-ring--christmas`).
      - **Map-space `L.svgOverlay` (`zIndex: 700`, `interactive: true`):** Santa's reindeer sleigh lives directly in `1448×1086` Middle-earth map coordinates (`86×26` map units), so panning/scrolling moves around him and zooming scales him proportionally with castles and runners (never screen-fixed).
      - Flies a continuous smooth closed Catmull-Rom tour visiting **all 9 structures on the map** (`Bag End → Shire Hobbit Hole → Rivendell → Doors of Durin → Lothlórien → Minas Tirith → The Black Gate → Southern Stone Ruin → Western Watchtower → Bag End`), automatically facing the direction of travel without landing yet.
-     - **Interactive Tap Dialog (Session-Scoped):** Tapping Santa immediately stops his flight (`paused` while any dialog bubble is visible) and cycles through his 8 escalating lines (`"ho ho ho"`, `"merry Christmas"`, `"have you been a good boy"`, `"okay, calm down guy"`, `"seriously man I have a job to do"`, `"aren't you on a mission"`, `"dude leave me alone"`, then `"….."` on every subsequent tap) until the user next opens the app (in-memory session reset, not persisted in `localStorage`). Once the bubble auto-closes (`~3.4s`) or the user taps away on the map, Santa resumes flying smoothly from his exact stopped coordinates.
+     - **Interactive Tap Dialog (Categorized Escalation, Randomness & Cooldown + Admin Editor):**
+       - Santa dialog lines live in 4 escalating categories: **Happy / Merry** (`happy`), **Polite** (`polite`), **Annoyed** (`annoyed`), and **Done With You** (`done`), editable per-category from a dedicated **Santa Dialog** tab in `/admin` (persisted in Supabase `santa_dialog_settings`, with built-in funny defaults).
+       - Santa starts in **Happy / Merry** for the first `3` taps, then escalates one category every `3` taps (`happy -> polite -> annoyed -> done`). Each tap picks a random line from the active category (avoiding immediate back-to-back repeats when multiple lines exist).
+       - Over idle time (`15s` per category step), Santa cools down **one category at a time** back toward **Happy / Merry** (`done -> annoyed -> polite -> happy`). Once the bubble auto-closes (`~3.4s`) or the user taps away on the map, Santa resumes flying smoothly from his exact stopped coordinates.
 4. **Settings → Events Section (`src/components/Settings.tsx`):**
    - When `ACTIVE_EVENT` is non-null, render an **Events** section inside Settings showing the active event badge (`🎄 Christmas Edition`) and an **Event Effects** switch (`.settings-switch`).
    - Toggling **Event Effects** updates `LoadingRing`, map snowfall & accumulation, house/castle lights, frosty Ring, and Santa sleigh immediately without needing a page reload.
@@ -52,17 +55,20 @@ Add a lightweight, **$0 / zero image-gen quota** **Christmas Edition** powered b
 
 - **In Scope:**
   - `shared/events.ts` + `shared/events.test.ts`
+  - `shared/santa-dialog.ts` + `shared/santa-dialog.test.ts`
+  - `supabase/migrations/0010_santa_dialog.sql`
+  - `api/_lib/santaDialog.ts` + `api/_lib/santaDialog.test.ts` + `api/me.ts` + `api/admin/members.ts`
   - `src/lib/eventMode.ts` + `src/lib/eventMode.test.ts`
   - `src/lib/christmasMapData.ts` + `src/lib/christmasMapData.test.ts`
   - `src/components/LoadingRing.tsx` + `src/components/LoadingRing.test.tsx` + `src/styles.css`
   - `src/components/MapChristmasOverlay.tsx` + `src/components/MapView.tsx` + `src/components/MapView.test.tsx`
   - `src/components/Settings.tsx` + `src/components/Settings.test.tsx`
+  - `src/pages/Admin.tsx` + `src/pages/Admin.test.tsx` + `src/components/AdminSantaDialogPanel.tsx` + `src/components/AdminSantaDialogPanel.test.tsx`
   - `shared/release-notes.ts` + `shared/release-notes.test.ts` + Stage screenshots in `public/releases/`
   - Unit tests (`Vitest`) + `npm run build` + Stage Preview verification (`https://fellowship-run-stage.vercel.app`)
 - **Out of Scope / Non-Goals:**
   - Zero AI image generation (no hero portrait edits or wearable Santa hats in `Gear Up` during quota cooldown; strictly respects the no-sticker-stamping rule)
   - Zero new `api/` serverless functions (stays strictly at `12/12` on Vercel Hobby)
-  - Zero DB schema migrations required (instant pre-auth `LoadingRing` support via `localStorage`)
   - No changes to route coordinates, mileage math, or `1/7` character sprites
 
 ---

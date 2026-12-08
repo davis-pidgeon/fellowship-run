@@ -250,12 +250,75 @@
     },
     {
       "id": "t20",
+      "title": "Add shared/santa-dialog.ts (4 categories, random pick, escalation & 1-category-at-a-time cooldown), 0010_santa_dialog.sql, and apply to Stage DB",
+      "files": [
+        "shared/santa-dialog.ts",
+        "shared/santa-dialog.test.ts",
+        "supabase/migrations/0010_santa_dialog.sql"
+      ],
+      "acceptance": "4 categories (happy, polite, annoyed, done) with Davis's funny defaults, tap escalation, random non-repeating picks, one-category-at-a-time cooldown, validation, and Stage migration applied cleanly",
+      "status": "done",
+      "completedAt": "2026-12-08T19:42:30Z"
+    },
+    {
+      "id": "t21",
+      "title": "Add api/_lib/santaDialog.ts, wire GET /api/me + GET/PUT /api/admin/members?kind=santa-dialog (12/12 api cap), and update api-client.ts",
+      "files": [
+        "api/_lib/santaDialog.ts",
+        "api/_lib/santaDialog.test.ts",
+        "api/me.ts",
+        "api/admin/members.ts",
+        "src/api-client.ts"
+      ],
+      "acceptance": "Admin GET/PUT persists sanitized Santa dialog categories in Supabase; GET /api/me returns santaDialog with default fallback; 12/12 Vercel api/ limit preserved; tests pass",
+      "status": "in_progress"
+    },
+    {
+      "id": "t22",
+      "title": "Wire categorized Santa dialog, randomness, escalation & cooldown into christmasMapData.ts, MapChristmasOverlay.tsx, MapView.tsx, and Dashboard.tsx",
+      "files": [
+        "src/lib/christmasMapData.ts",
+        "src/lib/christmasMapData.test.ts",
+        "src/components/MapChristmasOverlay.tsx",
+        "src/components/MapView.tsx",
+        "src/components/MapView.test.tsx",
+        "src/pages/Dashboard.tsx"
+      ],
+      "acceptance": "Santa starts happy for a few taps, escalates through polite -> annoyed -> done with random lines per category, cools down 1 category at a time over idle time, uses admin-configured lines, and passes Vitest + build",
+      "status": "pending"
+    },
+    {
+      "id": "t23",
+      "title": "Add tabbed Admin UI and Santa Dialog editor tab (Admin.tsx, AdminSantaDialogPanel.tsx, styles, tests, release notes)",
+      "files": [
+        "src/pages/Admin.tsx",
+        "src/pages/Admin.test.tsx",
+        "src/components/AdminSantaDialogPanel.tsx",
+        "src/components/AdminSantaDialogPanel.test.tsx",
+        "src/styles.css",
+        "shared/release-notes.ts"
+      ],
+      "acceptance": "Admin menu has clean tabs including Santa Dialog editor to add/edit/remove sayings per category and save to Supabase; npm test and npm run build pass",
+      "status": "pending"
+    },
+    {
+      "id": "t24",
+      "title": "Push release/next-release, verify live Stage Preview (Santa escalation/cooldown + Admin Santa Dialog tab), update Stage alias, upload QA PNGs, return PIDG-24 to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-24.json"
+      ],
+      "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, screenshots uploaded to PIDG-24, t25 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
+      "status": "pending"
+    },
+    {
+      "id": "t25",
       "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
       "files": [
         "pipeline/CONTEXT.md"
       ],
-      "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-24 moved to pipeline:released",
-      "status": "waiting_approval"
+      "acceptance": "0010_santa_dialog.sql applied to Prod, release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-24 moved to pipeline:released",
+      "status": "pending"
     }
   ]
 }
