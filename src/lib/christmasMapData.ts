@@ -163,17 +163,22 @@ function coarseSnowNoise(gx: number, gy: number): number {
   return top + (bot - top) * sy;
 }
 
-function snowFillForCell(kind: SnowTerrainKind, gy: number, h: number): string {
+function snowFillForCell(
+  kind: SnowTerrainKind,
+  gy: number,
+  h: number,
+  peakProx: number
+): string {
   if (kind === 1) {
     return h > 0.4 ? "rgba(255, 255, 255, 0.84)" : "rgba(236, 247, 255, 0.76)";
-  }
-  if (kind === 2) {
-    return "rgba(205, 226, 248, 0.49)";
   }
   if (kind === 3) {
     return gy % 2 === 0 && h > 0.3
       ? "rgba(232, 245, 255, 0.65)"
       : "rgba(195, 220, 245, 0.37)";
+  }
+  if (peakProx < 0.35) {
+    return h > 0.4 ? "rgba(224, 240, 254, 0.69)" : "rgba(210, 232, 250, 0.57)";
   }
   return h > 0.35 ? "rgba(242, 249, 255, 0.76)" : "rgba(222, 238, 252, 0.67)";
 }
@@ -182,12 +187,17 @@ let cachedSnowCells: readonly SnowTerrainCell[] | null = null;
 
 /**
  * Decodes the RLE Middle-earth terrain mask into sorted progressive snow cells:
- * mountain peaks first, then mountain slopes & forests, then grasslands/valleys,
- * while keeping seas, rivers, Mordor/Mount Doom, plaques, and route clear.
+ * mountain peaks first, radiating organically down slopes into forests and
+ * grasslands/valleys (zero rectangular box seams) while keeping seas, rivers,
+ * Mordor/Mount Doom, plaques, and route clear.
  */
 export function getSnowTerrainCells(): readonly SnowTerrainCell[] {
   if (cachedSnowCells) return cachedSnowCells;
-  const cells: SnowTerrainCell[] = [];
+  const totalCells = SNOW_GRID_COLS * SNOW_GRID_ROWS;
+  const grid = new Uint8Array(totalCells);
+  const peakDist = new Uint16Array(totalCells);
+  peakDist.fill(999);
+
   let idx = 0;
   let run = 0;
 
@@ -201,35 +211,67 @@ export function getSnowTerrainCells(): readonly SnowTerrainCell[] {
     run = 0;
     const val = code - 97;
     if (val >= 1 && val <= 4) {
-      const kind = val as SnowTerrainKind;
-      for (let k = 0; k < count; k++) {
-        const cellIndex = idx + k;
-        const gx = cellIndex % SNOW_GRID_COLS;
-        const gy = Math.floor(cellIndex / SNOW_GRID_COLS);
-        if (gy >= SNOW_GRID_ROWS) break;
-        const h = hashCell(gx, gy);
-        const cluster = coarseSnowNoise(gx, gy) * 0.72 + h * 0.28;
-        let threshold: number;
-        if (kind === 1) {
-          threshold = 0.01 + cluster * 0.28;
-        } else if (kind === 2) {
-          threshold = 0.14 + cluster * 0.34;
-        } else if (kind === 3) {
-          threshold = 0.28 + cluster * 0.38;
-        } else {
-          threshold = 0.45 + cluster * 0.54;
-        }
-        cells.push({
-          x: gx * SNOW_GRID_CELL,
-          y: gy * SNOW_GRID_CELL,
-          size: SNOW_GRID_CELL,
-          kind,
-          threshold: Math.min(1, Math.max(0.01, threshold)),
-          fill: snowFillForCell(kind, gy, h),
-        });
+      const limit = Math.min(totalCells, idx + count);
+      for (let cellIndex = idx; cellIndex < limit; cellIndex++) {
+        grid[cellIndex] = val;
+        if (val === 1) peakDist[cellIndex] = 0;
       }
     }
     idx += count;
+  }
+
+  // Two-pass Manhattan distance transform from snowy peaks (kind === 1)
+  for (let gy = 0; gy < SNOW_GRID_ROWS; gy++) {
+    const rowOff = gy * SNOW_GRID_COLS;
+    for (let gx = 0; gx < SNOW_GRID_COLS; gx++) {
+      const i = rowOff + gx;
+      let d = peakDist[i];
+      if (gx > 0 && peakDist[i - 1] + 1 < d) d = peakDist[i - 1] + 1;
+      if (gy > 0 && peakDist[i - SNOW_GRID_COLS] + 1 < d) d = peakDist[i - SNOW_GRID_COLS] + 1;
+      peakDist[i] = d;
+    }
+  }
+  for (let gy = SNOW_GRID_ROWS - 1; gy >= 0; gy--) {
+    const rowOff = gy * SNOW_GRID_COLS;
+    for (let gx = SNOW_GRID_COLS - 1; gx >= 0; gx--) {
+      const i = rowOff + gx;
+      let d = peakDist[i];
+      if (gx + 1 < SNOW_GRID_COLS && peakDist[i + 1] + 1 < d) d = peakDist[i + 1] + 1;
+      if (gy + 1 < SNOW_GRID_ROWS && peakDist[i + SNOW_GRID_COLS] + 1 < d) {
+        d = peakDist[i + SNOW_GRID_COLS] + 1;
+      }
+      peakDist[i] = d;
+    }
+  }
+
+  const cells: SnowTerrainCell[] = [];
+  for (let gy = 0; gy < SNOW_GRID_ROWS; gy++) {
+    const rowOff = gy * SNOW_GRID_COLS;
+    for (let gx = 0; gx < SNOW_GRID_COLS; gx++) {
+      const cellIndex = rowOff + gx;
+      const val = grid[cellIndex];
+      if (val < 1 || val > 4) continue;
+      const kind = val as SnowTerrainKind;
+      const h = hashCell(gx, gy);
+      const cluster = coarseSnowNoise(gx, gy) * 0.72 + h * 0.28;
+      const peakProx = Math.min(1, peakDist[cellIndex] / 18);
+      let threshold: number;
+      if (kind === 1) {
+        threshold = 0.01 + cluster * 0.24;
+      } else if (kind === 3) {
+        threshold = 0.22 + peakProx * 0.14 + cluster * 0.48;
+      } else {
+        threshold = 0.12 + peakProx * 0.36 + cluster * 0.50;
+      }
+      cells.push({
+        x: gx * SNOW_GRID_CELL,
+        y: gy * SNOW_GRID_CELL,
+        size: SNOW_GRID_CELL,
+        kind,
+        threshold: Math.min(1, Math.max(0.01, threshold)),
+        fill: snowFillForCell(kind, gy, h, peakProx),
+      });
+    }
   }
 
   cells.sort((a, b) => a.threshold - b.threshold);
