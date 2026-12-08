@@ -312,7 +312,9 @@
         "pipeline/active/PIDG-24.json"
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, screenshots uploaded to PIDG-24, t25 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T19:54:30Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-2wbavgh7n-fellowship81.vercel.app): 0010_santa_dialog.sql applied to Stage Supabase (plnfdfszuzomoumowasz); GET /api/me returned santaDialog categories [happy, polite, annoyed, done]; tapping Santa 10 times escalated happy (1-3) -> polite (4-6) -> annoyed (7-9) -> done (10) with randomized lines; waiting 15.5s cooled Santa 1 step from done -> annoyed; /admin Santa Dialog tab edited/added/saved custom saying ('Stage QA sleigh bells!') and persisted to /api/me before resetting cleanly to defaults; 0 post-login console/page errors; 54/54 Vitest files (286/286 tests) + tsc/vite build passed; 12/12 Vercel api/ cap preserved."
     },
     {
       "id": "t25",
@@ -321,7 +323,7 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "0010_santa_dialog.sql applied to Prod, release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-24 moved to pipeline:released",
-      "status": "pending"
+      "status": "waiting_approval"
     }
   ]
 }
