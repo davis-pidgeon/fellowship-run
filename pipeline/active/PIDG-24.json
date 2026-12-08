@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-24.md",
   "approvedOption": "Option A with house/castle lights + accumulating snow revisions",
   "createdAt": "2026-12-08T04:21:30Z",
-  "updatedAt": "2026-12-08T19:15:30Z",
+  "updatedAt": "2026-12-08T19:18:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -244,7 +244,9 @@
         "pipeline/active/PIDG-24.json"
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app (Dec 8 & Dec 25), close-up PNGs uploaded to PIDG-24, t20 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T19:18:30Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-ci6wmgsf8-fellowship81.vercel.app): Dec 25 (1.0000) rendered 553,268 live snow pixels with 0 alpha on sea, Mount Doom, Rivendell/Lothlorien/Rauros plaques & gold borders, Lothlorien stone pavilion/fence, and Minas Tirith front wall, while outer Minas Tirith hillside snow hugs castle walls & tight glowing trail orbs; Dec 1->8 catch-up progressed 0.0458 -> 0.0794; real Dec 8 session progressed 0.0000 -> 0.0386 toward 0.3200 with 0 post-login console/page errors; 50/50 Vitest files (277/277 tests) + tsc/vite build passed; 12/12 Vercel api/ cap preserved."
     },
     {
       "id": "t20",
