@@ -350,6 +350,21 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     });
     expect(santaLayer.boundsHistory.length).toBeGreaterThan(frozenCount);
 
+    // During Leaflet zoom animations, skip setBounds so CSS zoom scaling is never overwritten mid-zoom,
+    // then resync bounds immediately on zoomend
+    const preZoomCount = santaLayer.boundsHistory.length;
+    act(() => {
+      for (const fn of mapHandlers.zoomstart ?? []) fn({});
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 25));
+    });
+    expect(santaLayer.boundsHistory.length).toBe(preZoomCount);
+    act(() => {
+      for (const fn of mapHandlers.zoomend ?? []) fn({});
+    });
+    expect(santaLayer.boundsHistory.length).toBe(preZoomCount + 1);
+
     // Wait for auto-dismiss timing helper to also behave cleanly on fresh app open
     unmount();
     resetSantaSessionDialog();

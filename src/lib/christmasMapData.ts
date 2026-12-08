@@ -671,6 +671,19 @@ export function getSantaDialogLine(tapCount: number): string {
   return SANTA_DIALOG_LINES[safeIdx];
 }
 
+// In-memory per-app-open tap counter (intentionally NOT persisted in localStorage
+// so Santa's dialog resets cleanly the next time the user opens the app).
+let santaSessionTapCount = 0;
+
+export function nextSantaSessionDialogLine(): string {
+  santaSessionTapCount += 1;
+  return getSantaDialogLine(santaSessionTapCount);
+}
+
+export function resetSantaSessionDialog(): void {
+  santaSessionTapCount = 0;
+}
+
 interface TourPoint {
   x: number;
   y: number;

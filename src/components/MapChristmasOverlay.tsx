@@ -51,8 +51,10 @@ function createSantaSvg(): { svg: SVGSVGElement; flipGroup: SVGGElement } {
   });
 
   const flipGroup = svgEl("g", { "data-santa-flip": "false" });
-  // Transparent full-box hit area so mobile taps anywhere on the sleigh/reindeer register cleanly
-  flipGroup.appendChild(svgEl("rect", { x: 0, y: 0, width: 72, height: 22, fill: "rgba(0,0,0,0)" }));
+  // Transparent hit area so mobile taps anywhere on/around the sleigh/reindeer register cleanly
+  flipGroup.appendChild(
+    svgEl("rect", { x: -2, y: -6, width: 76, height: 34, fill: "#000", "fill-opacity": 0 })
+  );
 
   const rects: readonly [number, number, number, number, string, number?][] = [
     // Pixel stardust trail
@@ -251,7 +253,8 @@ export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boole
       }
       const topLat = MAP_HEIGHT - (d.y - SANTA_MAP_HEIGHT / 2);
       const cp = map.latLngToContainerPoint([topLat, d.x]);
-      setScreen({ x: cp.x, y: cp.y });
+      const rect = map.getContainer().getBoundingClientRect?.();
+      setScreen({ x: (rect?.left ?? 0) + cp.x, y: (rect?.top ?? 0) + cp.y });
     },
     [map]
   );
@@ -349,6 +352,19 @@ export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boole
     };
     map.on("click", onMapClick);
 
+    let isZooming = false;
+    const onZoomStart = () => {
+      isZooming = true;
+    };
+    const onZoomEnd = () => {
+      isZooming = false;
+      if (typeof overlay.setBounds === "function") {
+        overlay.setBounds(santaBoundsAt(poseRef.current.x, poseRef.current.y) as L.LatLngBounds);
+      }
+    };
+    map.on("zoomstart", onZoomStart);
+    map.on("zoomend", onZoomEnd);
+
     let raf = 0;
     let prevPerf = performance.now();
     if (!reducedMotion) {
@@ -359,7 +375,7 @@ export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boole
           flightElapsedRef.current += dt;
           const nextPose = computeSantaPose(flightElapsedRef.current, false);
           applyPose(nextPose);
-          if (typeof overlay.setBounds === "function") {
+          if (!isZooming && typeof overlay.setBounds === "function") {
             overlay.setBounds(santaBoundsAt(nextPose.x, nextPose.y) as L.LatLngBounds);
           }
         }
@@ -382,6 +398,8 @@ export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boole
         svg.removeEventListener("click", handleSantaTap);
       }
       map.off("click", onMapClick);
+      map.off("zoomstart", onZoomStart);
+      map.off("zoomend", onZoomEnd);
       overlay.remove();
     };
   }, [map, reducedMotion]);
@@ -389,7 +407,7 @@ export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boole
   if (!dialog || !screen) return null;
 
   const clampedX = Math.min(Math.max(screen.x, 96), window.innerWidth - 96);
-  const clampedY = Math.min(Math.max(screen.y, 72), window.innerHeight - 40);
+  const clampedY = Math.min(Math.max(screen.y, 92), window.innerHeight - 40);
 
   return createPortal(
     <div

@@ -29,7 +29,7 @@ export const RELEASE_NOTES: ReleaseNoteEntry[] = [
       "Celebrate the holidays across Middle-earth with festive loading lights, twinkling houses & castles, accumulating snow, Santa's sleigh, and an Events toggle in Settings.",
     highlights: [
       "Holiday-Lit Middle-earth: Twinkling pixel Christmas lights along Bag End, Rivendell castle & bridge, watchtowers, Minas Tirith, and the Black Gate.",
-      "Falling & Accumulating Snow + Santa: Pixel snowflakes drift down and slowly settle around the map over time while Santa's reindeer sleigh flies overhead.",
+      "Falling & Accumulating Snow + Touring Santa: Pixel snowflakes drift down and pile up across Middle-earth while Santa's map-locked sleigh visits every landmark—tap him for festive (and increasingly grumpy) chat!",
       "Christmas Lights Loader & Settings → Events: Chasing holiday lights on startup with an Event Effects switch in Settings to toggle seasonal themes anytime.",
     ],
     screenshots: [
