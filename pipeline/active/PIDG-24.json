@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-24.md",
   "approvedOption": "Option A with house/castle lights + accumulating snow revisions",
   "createdAt": "2026-12-08T04:21:30Z",
-  "updatedAt": "2026-12-08T18:06:00Z",
+  "updatedAt": "2026-12-08T18:43:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -220,7 +220,9 @@
         "pipeline/active/PIDG-24.json"
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, close-up location & tree PNGs uploaded to PIDG-24, t18 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T18:43:30Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-m0lb3undl-fellowship81.vercel.app): 2x2 pixel-accurate terrain, roof/battlement/dome (kind=5), and raised tree-canopy (kind=3) snow mask deployed cleanly with 596,884 live snow pixels at Dec 25 (1.0000), zero rectangular cutouts around Minas Tirith/Rivendell/Moria/South Ruin/Bag End/Shire coast/Lothlorien/SE mountains, clean Western Sea & ships, smooth Dec 1->8 catch-up (0.0400 -> 0.0430 -> 0.0812), Dec 8 checkpoint persistence (0.0000 -> 0.0385), 0 console/page errors, 50/50 Vitest files (277/277 tests) + tsc/vite build passing, and 12/12 Vercel api/ cap preserved."
     },
     {
       "id": "t18",
@@ -229,7 +231,7 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-24 moved to pipeline:released",
-      "status": "pending"
+      "status": "waiting_approval"
     }
   ]
 }
