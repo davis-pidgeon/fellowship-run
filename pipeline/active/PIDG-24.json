@@ -35,7 +35,8 @@
         "src/lib/christmasMapData.test.ts"
       ],
       "acceptance": "Accurate architectural light coordinates on Bag End, Rivendell, SW tower, Moria arch, Lothlorien pavilion, South ruin, Minas Tirith, Black Gate (no milestone circles) and ~600+ clean snow accumulation spots avoiding plaques/route; unit tests + npm run build pass",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T04:26:05Z"
     },
     {
       "id": "t3",
@@ -47,7 +48,7 @@
         "src/styles.css"
       ],
       "acceptance": "MapChristmasOverlay renders map-locked building lights + progressive snow accumulation + falling snow + flying Santa + frosty Ring when enabled, unmounts cleanly when toggled off, respects reduced motion, and passes npm test + npm run build",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t4",
