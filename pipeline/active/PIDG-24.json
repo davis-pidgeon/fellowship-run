@@ -271,7 +271,8 @@
         "src/api-client.ts"
       ],
       "acceptance": "Admin GET/PUT persists sanitized Santa dialog categories in Supabase; GET /api/me returns santaDialog with default fallback; 12/12 Vercel api/ limit preserved; tests pass",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T19:43:10Z"
     },
     {
       "id": "t22",
@@ -285,7 +286,7 @@
         "src/pages/Dashboard.tsx"
       ],
       "acceptance": "Santa starts happy for a few taps, escalates through polite -> annoyed -> done with random lines per category, cools down 1 category at a time over idle time, uses admin-configured lines, and passes Vitest + build",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t23",

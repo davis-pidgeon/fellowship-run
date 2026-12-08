@@ -5,6 +5,7 @@ import { signSession } from "./_lib/session.js";
 import { getEnv } from "./_lib/env.js";
 import { verifyHandoffToken } from "./_lib/handoff.js";
 import { handlePushEndpoint } from "./_lib/push.js";
+import { getSantaDialogConfig } from "./_lib/santaDialog.js";
 import { mergeSeenReleaseIds } from "../shared/release-notes.js";
 import { memberTotal, activitiesForFellowship, multiplierFor } from "../shared/fellowship-sync.js";
 import type { Fellowship, RunActivity } from "../shared/types.js";
@@ -209,6 +210,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       db
     );
   }
+  if (req.query?.kind === "santa-dialog") {
+    if (req.method !== "GET") return res.status(405).end();
+    const santaConfig = await getSantaDialogConfig(db);
+    return res.status(200).json(santaConfig);
+  }
 
   const { data: myUnlockRows } = await db.from("user_unlocks").select("collectable_key").eq("user_id", userId);
   const myUnlocks = (myUnlockRows ?? []).map((r: { collectable_key: string }) => r.collectable_key);
@@ -276,6 +282,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       inputsByF.set(f.id, existing);
     }
     const rankings = buildRankingRows([...inputsByF.values()], weekStart(new Date()));
+    const santaConfig = await getSantaDialogConfig(db);
     return res.status(200).json({
       user: {
         id: user.id, displayName: user.display_name, avatarUrl: user.avatar_url, chosenCharacter: user.chosen_character,
@@ -284,6 +291,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         seenReleaseIds: Array.isArray(user.seen_release_ids) ? (user.seen_release_ids as string[]) : [],
       },
       isAdmin: user.is_admin, fellowships: fellowshipsSummary, global: true, ghosts, rankings, unlocks: myUnlocks,
+      santaDialog: santaConfig.categories,
     });
   }
 
@@ -343,6 +351,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     .eq("fellowship_id", fellowship.id)
     .eq("user_id", user.id)
     .order("week_start", { ascending: false });
+  const santaConfig = await getSantaDialogConfig(db);
 
   return res.status(200).json({
     user: {
@@ -361,5 +370,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     notifiedAchievements: slice(user.notified_achievements, fellowship.id),
     weeklyBadges: weeklyBadgeRows ?? [],
     unlocks: myUnlocks,
+    santaDialog: santaConfig.categories,
   });
 }

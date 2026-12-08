@@ -1,4 +1,5 @@
 import type { CharacterKey, FellowshipBadge } from "../shared/types";
+import type { SantaDialogMap } from "../shared/santa-dialog";
 import { encodeOAuthState } from "../shared/oauth-state";
 
 export interface RunStats {
@@ -53,6 +54,7 @@ export interface MeResponse {
   notifiedAchievements: string[];
   weeklyBadges: { week_start: string }[];
   unlocks: string[];
+  santaDialog?: SantaDialogMap;
 }
 export interface Ghost {
   userId: string;
@@ -78,6 +80,7 @@ export interface GlobalResponse {
   ghosts: Ghost[];
   rankings: RankingRow[];
   unlocks: string[];
+  santaDialog?: SantaDialogMap;
 }
 export interface SyncResponse {
   importedCount: number;
@@ -114,6 +117,11 @@ export interface ReleasePushStatus {
   sent?: number;
   pruned?: number;
   error?: string;
+}
+export interface SantaDialogConfig {
+  categories: SantaDialogMap;
+  updatedAt: string | null;
+  isCustom: boolean;
 }
 export interface FellowshipCardData {
   fellowship: { id: string; name: string };
@@ -209,6 +217,28 @@ export const api = {
       body: JSON.stringify(opts),
     });
     const data = await res.json().catch(() => ({})) as ReleasePushStatus;
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  },
+  adminGetSantaDialog: () =>
+    fetch("/api/admin/members?kind=santa-dialog", { credentials: "include" }).then(json<SantaDialogConfig>),
+  adminSaveSantaDialog: async (categories: SantaDialogMap): Promise<SantaDialogConfig> => {
+    const res = await fetch("/api/admin/members?kind=santa-dialog", {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ categories }),
+    });
+    const data = await res.json().catch(() => ({})) as SantaDialogConfig & { error?: string };
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  },
+  adminResetSantaDialog: async (): Promise<SantaDialogConfig> => {
+    const res = await fetch("/api/admin/members?kind=santa-dialog", {
+      method: "DELETE",
+      credentials: "include",
+    });
+    const data = await res.json().catch(() => ({})) as SantaDialogConfig & { error?: string };
     if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
     return data;
   },
