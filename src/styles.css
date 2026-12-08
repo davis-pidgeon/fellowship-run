@@ -2,6 +2,15 @@
 .leaflet-image-layer { image-rendering: pixelated; }
 .runner-sprite { image-rendering: pixelated; filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 2px 2px rgba(0,0,0,0.55)); }
 .fellowship-ring { image-rendering: pixelated; filter: drop-shadow(0 0 3px rgba(0,0,0,0.65)) drop-shadow(0 0 5px rgba(255,200,60,0.5)); }
+.fellowship-ring--christmas {
+  filter: drop-shadow(0 0 3px rgba(0,0,0,0.7)) drop-shadow(0 0 6px rgba(125,211,252,0.85)) drop-shadow(0 0 11px rgba(255,215,90,0.65));
+  animation: fellowship-ring-frost 2.4s steps(2, end) infinite;
+}
+@keyframes fellowship-ring-frost {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(0,0,0,0.7)) drop-shadow(0 0 6px rgba(125,211,252,0.85)) drop-shadow(0 0 11px rgba(255,215,90,0.65)); }
+  50%      { filter: drop-shadow(0 0 3px rgba(0,0,0,0.7)) drop-shadow(0 0 9px rgba(186,230,253,0.95)) drop-shadow(0 0 14px rgba(253,224,71,0.78)); }
+}
+.map-stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .stats-panel { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); width: 264px;
   max-width: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   background: rgba(30,22,14,0.88); color: #f0e2c0; border: 2px solid #8a6b42;
@@ -1123,4 +1132,92 @@ input, textarea, select {
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 0.3px;
+}
+
+/* Map Christmas Edition Overlays (strictly non-interactive) */
+.map-christmas-svg {
+  pointer-events: none;
+  overflow: visible;
+}
+.map-snow-drift {
+  transition: opacity 1.6s ease;
+}
+.map-bulb-halo {
+  opacity: 0.42;
+}
+.map-bulb-core {
+  opacity: 0.96;
+}
+.map-bulb--red { fill: #ff5252; }
+.map-bulb--green { fill: #4ade80; }
+.map-bulb--gold { fill: #fde047; }
+.map-bulb--ice { fill: #7dd3fc; }
+.map-bulb-core.map-bulb--red { fill: #ff9e9e; }
+.map-bulb-core.map-bulb--green { fill: #bbf7d0; }
+.map-bulb-core.map-bulb--gold { fill: #fef9c3; }
+.map-bulb-core.map-bulb--ice { fill: #e0f2fe; }
+.map-christmas-svg:not(.map-christmas-svg--static) .map-bulb-core {
+  animation: map-bulb-twinkle 1.8s steps(1, end) infinite;
+}
+.map-christmas-svg:not(.map-christmas-svg--static) .map-bulb-halo {
+  animation: map-bulb-halo-twinkle 1.8s steps(1, end) infinite;
+}
+.phase-0 { animation-delay: 0s; }
+.phase-1 { animation-delay: 0.45s; }
+.phase-2 { animation-delay: 0.9s; }
+.phase-3 { animation-delay: 1.35s; }
+@keyframes map-bulb-twinkle {
+  0%, 55%  { opacity: 1; }
+  56%, 82% { opacity: 0.45; }
+  83%, 100%{ opacity: 0.92; }
+}
+@keyframes map-bulb-halo-twinkle {
+  0%, 55%  { opacity: 0.52; }
+  56%, 82% { opacity: 0.14; }
+  83%, 100%{ opacity: 0.38; }
+}
+.christmas-viewport-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 680;
+  overflow: hidden;
+}
+.christmas-snow-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.christmas-santa-track {
+  position: absolute;
+  top: calc(10% + env(safe-area-inset-top, 0px));
+  left: -180px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+  animation: santa-sleigh-flight 22s linear 1.8s infinite;
+}
+.christmas-santa-track.is-static {
+  left: 24px;
+  animation: none;
+  opacity: 0.85;
+}
+.christmas-santa-svg {
+  display: block;
+  image-rendering: pixelated;
+}
+@keyframes santa-sleigh-flight {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  3%   { opacity: 1; }
+  22%  { transform: translate3d(calc(50vw + 90px), -10px, 0); opacity: 1; }
+  43%  { transform: translate3d(calc(100vw + 320px), 6px, 0); opacity: 1; }
+  45%, 100% { transform: translate3d(calc(100vw + 320px), 6px, 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fellowship-ring--christmas,
+  .christmas-santa-track,
+  .map-bulb-core,
+  .map-bulb-halo {
+    animation: none !important;
+  }
 }

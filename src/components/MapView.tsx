@@ -11,6 +11,9 @@ import { SIDE_QUESTS, ARCS, type SideQuest } from "../../shared/sidequests";
 import mapUrl from "../assets/map.png";
 import { baseSpriteFor } from "../lib/figure";
 import { composeFigure } from "../lib/composeFigure";
+import { isEventActive } from "../../shared/events.js";
+import { useEventEffectsEnabled, useReducedMotion } from "../lib/eventMode";
+import { MapChristmasLayer, MapChristmasViewport } from "./MapChristmasOverlay";
 
 const HEIGHT = 1086;
 const WIDTH = 1448;
@@ -188,6 +191,13 @@ const fellowshipIcon = L.icon({
   className: "fellowship-ring",
 });
 
+const fellowshipChristmasIcon = L.icon({
+  iconUrl: "/ring.png",
+  iconSize: [56, 56],
+  iconAnchor: [28, 28],
+  className: "fellowship-ring fellowship-ring--christmas",
+});
+
 // Speech bubble rendered as an HTML overlay that tracks a character's head and
 // stays clamped inside a safe viewport zone (never behind the zoom control or
 // off-screen when a runner sits at a clamped map edge).
@@ -352,6 +362,9 @@ export function MapView({
     () => [...members].sort((a, b) => a.id.localeCompare(b.id)),
     [members]
   );
+  const [eventEffectsEnabled] = useEventEffectsEnabled();
+  const reducedMotion = useReducedMotion();
+  const christmasEnabled = isEventActive("christmas") && eventEffectsEnabled;
   const count = orderedMembers.length;
   const fPos = positionForMiles(fellowshipMiles * t, ROUTE_WAYPOINTS);
 
@@ -389,54 +402,62 @@ export function MapView({
   }, []);
 
   return (
-    <MapContainer
-      crs={L.CRS.Simple}
-      center={initial.center}
-      zoom={initial.zoom}
-      minZoom={initial.cover}
-      maxZoom={initial.zoom + 3}
-      maxBounds={bounds}
-      maxBoundsViscosity={1.0}
-      zoomSnap={0}
-      style={{ height: "100%", width: "100%", background: "#000" }}
-    >
-      <FitCover />
-      <NavWatcher onNavigate={onNavigate} />
-      <CameraFollow targetMiles={myMiles * t} following={following} />
-      <FocusFlyer members={members} focus={focus} />
-      <ImageOverlay url={mapUrl} bounds={bounds} zIndex={0} />
+    <div className="map-stage">
+      <MapContainer
+        crs={L.CRS.Simple}
+        center={initial.center}
+        zoom={initial.zoom}
+        minZoom={initial.cover}
+        maxZoom={initial.zoom + 3}
+        maxBounds={bounds}
+        maxBoundsViscosity={1.0}
+        zoomSnap={0}
+        style={{ height: "100%", width: "100%", background: "#000" }}
+      >
+        <FitCover />
+        <NavWatcher onNavigate={onNavigate} />
+        <CameraFollow targetMiles={myMiles * t} following={following} />
+        <FocusFlyer members={members} focus={focus} />
+        <ImageOverlay url={mapUrl} bounds={bounds} zIndex={0} />
+        {christmasEnabled && <MapChristmasLayer bounds={bounds} reducedMotion={reducedMotion} />}
 
-      {orderedMembers.map((m, i) => {
-        const offset = (i - (count - 1) / 2) * STAGGER;
-        const color = m.color ?? DEFAULT_COLOR;
-        return (
-          <Polyline
-            key={`trail-${m.id}`}
-            positions={trailPoints(m.totalMiles * t, offset)}
-            pathOptions={{ color, weight: 3, opacity: 0.55, lineCap: "round", lineJoin: "round" }}
-          />
-        );
-      })}
+        {orderedMembers.map((m, i) => {
+          const offset = (i - (count - 1) / 2) * STAGGER;
+          const color = m.color ?? DEFAULT_COLOR;
+          return (
+            <Polyline
+              key={`trail-${m.id}`}
+              positions={trailPoints(m.totalMiles * t, offset)}
+              pathOptions={{ color, weight: 3, opacity: 0.55, lineCap: "round", lineJoin: "round" }}
+            />
+          );
+        })}
 
-      {orderedMembers.map((m, i) => {
-        const offset = (i - (count - 1) / 2) * STAGGER;
-        const p = positionForMilesOffset(m.totalMiles * t, offset, ROUTE_WAYPOINTS, ROUTE_NORMALS);
-        return <RunnerOverlay key={m.id} member={m} miles={m.totalMiles * t} offset={offset} onSelect={onSelectRunner} cluster={clusterAt(p.x, p.y)} />;
-      })}
+        {orderedMembers.map((m, i) => {
+          const offset = (i - (count - 1) / 2) * STAGGER;
+          const p = positionForMilesOffset(m.totalMiles * t, offset, ROUTE_WAYPOINTS, ROUTE_NORMALS);
+          return <RunnerOverlay key={m.id} member={m} miles={m.totalMiles * t} offset={offset} onSelect={onSelectRunner} cluster={clusterAt(p.x, p.y)} />;
+        })}
 
-      {ghostList.map((g) => {
-        const p = positionForMiles(g.totalMiles, ROUTE_WAYPOINTS);
-        return <GhostOverlay key={`${g.userId}-${g.fellowshipId}`} ghost={g} onSelectCluster={(pt) => onSelectRunner(clusterAt(p.x, p.y), pt)} />;
-      })}
+        {ghostList.map((g) => {
+          const p = positionForMiles(g.totalMiles, ROUTE_WAYPOINTS);
+          return <GhostOverlay key={`${g.userId}-${g.fellowshipId}`} ghost={g} onSelectCluster={(pt) => onSelectRunner(clusterAt(p.x, p.y), pt)} />;
+        })}
 
-      {SIDE_QUESTS.filter((q) => q.revealMiles <= myMiles && !openedQuestIds.includes(q.id)).map((q) => (
-        <QuestOverlay key={q.id} quest={q} onOpen={onOpenQuest} />
-      ))}
+        {SIDE_QUESTS.filter((q) => q.revealMiles <= myMiles && !openedQuestIds.includes(q.id)).map((q) => (
+          <QuestOverlay key={q.id} quest={q} onOpen={onOpenQuest} />
+        ))}
 
-      <SpeechBubbleLayer bubble={bubble} members={orderedMembers} t={t} />
+        <SpeechBubbleLayer bubble={bubble} members={orderedMembers} t={t} />
 
-      {/* Non-interactive so it never steals a tap from the character sprites beneath it. */}
-      <Marker position={[latFor(fPos.y), fPos.x]} icon={fellowshipIcon} interactive={false} />
-    </MapContainer>
+        {/* Non-interactive so it never steals a tap from the character sprites beneath it. */}
+        <Marker
+          position={[latFor(fPos.y), fPos.x]}
+          icon={christmasEnabled ? fellowshipChristmasIcon : fellowshipIcon}
+          interactive={false}
+        />
+      </MapContainer>
+      {christmasEnabled && <MapChristmasViewport reducedMotion={reducedMotion} />}
+    </div>
   );
 }

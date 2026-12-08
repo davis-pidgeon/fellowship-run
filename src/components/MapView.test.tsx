@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, act } from "@testing-library/react";
+import { render, act, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import type { Member } from "../api-client";
+import { EVENT_EFFECTS_STORAGE_KEY, setEventEffectsEnabled } from "../lib/eventMode";
 
 interface CapturedOverlay {
   url: string;
@@ -13,13 +14,34 @@ interface CapturedPolyline {
   positions: [number, number][];
 }
 
+interface CapturedSvgLayer {
+  el: SVGElement;
+  removed: boolean;
+}
+
 const capturedOverlays: CapturedOverlay[] = [];
 const capturedPolylines: CapturedPolyline[] = [];
+const capturedIcons: string[] = [];
+const capturedSvgLayers: CapturedSvgLayer[] = [];
+const canvasFillRect = vi.fn();
 
 vi.mock("leaflet", () => ({
   default: {
     CRS: { Simple: {} },
-    icon: () => ({}),
+    icon: (opts: { className?: string }) => ({ className: opts?.className ?? "" }),
+    svgOverlay: (el: SVGElement) => {
+      const layer: CapturedSvgLayer = { el, removed: false };
+      return {
+        addTo: () => {
+          capturedSvgLayers.push(layer);
+          return {
+            remove: () => {
+              layer.removed = true;
+            },
+          };
+        },
+      };
+    },
   },
 }));
 
@@ -49,7 +71,10 @@ vi.mock("react-leaflet", () => {
       capturedPolylines.push({ positions });
       return null;
     },
-    Marker: () => null,
+    Marker: ({ icon }: { icon?: { className?: string } }) => {
+      if (icon?.className) capturedIcons.push(icon.className);
+      return null;
+    },
     useMap: () => mockMap,
     useMapEvents: () => mockMap,
   };
@@ -88,6 +113,15 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
   beforeEach(() => {
     capturedOverlays.length = 0;
     capturedPolylines.length = 0;
+    capturedIcons.length = 0;
+    capturedSvgLayers.length = 0;
+    window.localStorage.removeItem(EVENT_EFFECTS_STORAGE_KEY);
+    canvasFillRect.mockClear();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      clearRect: vi.fn(),
+      fillRect: canvasFillRect,
+      fillStyle: "",
+    } as unknown as CanvasRenderingContext2D);
     nowMs = 0;
     vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
       const id = window.setTimeout(() => {
@@ -100,6 +134,8 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
   });
 
   afterEach(() => {
+    window.localStorage.removeItem(EVENT_EFFECTS_STORAGE_KEY);
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -166,5 +202,40 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     expect(footY(shuffledRunners[0])).toBeCloseTo(footY(u1), 3);
     expect(centerX(shuffledRunners[1])).toBeCloseTo(centerX(u2), 3);
     expect(footY(shuffledRunners[1])).toBeCloseTo(footY(u2), 3);
+  });
+
+  it("mounts building Christmas lights, snow accumulation/falling snow, Santa sleigh, and frosty Ring when enabled and unmounts cleanly on toggle off", () => {
+    setEventEffectsEnabled(true);
+    render(
+      <MapView
+        members={[makeMember("u1", 100)]}
+        fellowshipMiles={100}
+        focus={null}
+        myMiles={100}
+        onOpenQuest={vi.fn()}
+        onNavigate={vi.fn()}
+        openedQuestIds={[]}
+        onSelectRunner={vi.fn()}
+      />
+    );
+
+    expect(screen.getByTestId("christmas-snow-canvas")).toBeInTheDocument();
+    expect(screen.getByTestId("christmas-santa")).toBeInTheDocument();
+    expect(canvasFillRect).toHaveBeenCalled();
+    expect(capturedIcons.some((c) => c.includes("fellowship-ring--christmas"))).toBe(true);
+
+    const activeSvg = capturedSvgLayers.find((l) => !l.removed);
+    expect(activeSvg).toBeDefined();
+    expect(activeSvg!.el.querySelector('[data-layer="building-lights"]')).not.toBeNull();
+    expect(activeSvg!.el.querySelector('[data-layer="snow-drifts"]')).not.toBeNull();
+
+    act(() => {
+      setEventEffectsEnabled(false);
+    });
+
+    expect(screen.queryByTestId("christmas-snow-canvas")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("christmas-santa")).not.toBeInTheDocument();
+    expect(activeSvg!.removed).toBe(true);
+    expect(capturedIcons[capturedIcons.length - 1]).toBe("fellowship-ring");
   });
 });

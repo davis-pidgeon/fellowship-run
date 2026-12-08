@@ -48,7 +48,8 @@
         "src/styles.css"
       ],
       "acceptance": "MapChristmasOverlay renders map-locked building lights + progressive snow accumulation + falling snow + flying Santa + frosty Ring when enabled, unmounts cleanly when toggled off, respects reduced motion, and passes npm test + npm run build",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-08T04:30:00Z"
     },
     {
       "id": "t4",
@@ -59,7 +60,7 @@
         "public/releases/"
       ],
       "acceptance": "Release notes include Christmas Edition + Events toggle with compressed screenshots; full npm test + npm run build pass",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t5",
