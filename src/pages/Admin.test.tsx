@@ -71,5 +71,6 @@ describe("Admin page tabs", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "Release Push" }));
     expect(screen.getByRole("heading", { name: "Release Push" })).toBeInTheDocument();
+    expect(await screen.findByText(/Not sent yet/i)).toBeInTheDocument();
   });
 });

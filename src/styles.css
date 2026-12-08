@@ -1317,6 +1317,9 @@ input, textarea, select {
   border-color: #b45309;
   background: #fef3c7;
 }
+.santa-speech-bubble--annoyed::after {
+  border-top-color: #b45309;
+}
 .santa-speech-bubble--done {
   border-color: #7f1d1d;
   background: #fee2e2;
