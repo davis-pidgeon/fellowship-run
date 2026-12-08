@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import type { Member } from "../api-client";
 import { EVENT_EFFECTS_STORAGE_KEY, setEventEffectsEnabled } from "../lib/eventMode";
 import {
+  MAP_HEIGHT,
+  MAP_WIDTH,
   SANTA_DIALOG_DURATION_MS,
   SANTA_DIALOG_LINES,
-  SANTA_MAP_HEIGHT,
-  SANTA_MAP_WIDTH,
   resetSantaSessionDialog,
 } from "../lib/christmasMapData";
 
@@ -36,55 +36,94 @@ const capturedIcons: string[] = [];
 const capturedSvgLayers: CapturedSvgLayer[] = [];
 const mapHandlers: Record<string, ((e?: unknown) => void)[]> = {};
 const canvasFillRect = vi.fn();
+let mockOverlayPane = document.createElement("div");
 
-vi.mock("leaflet", () => ({
-  default: {
-    CRS: { Simple: {} },
-    DomEvent: {
-      stopPropagation: vi.fn(),
+vi.mock("leaflet", () => {
+  class MockBounds {
+    min: { x: number; y: number };
+    max: { x: number; y: number };
+    constructor(a: { x: number; y: number }, b: { x: number; y: number }) {
+      this.min = a;
+      this.max = b;
+    }
+    getSize() {
+      return { x: Math.abs(this.max.x - this.min.x), y: Math.abs(this.max.y - this.min.y) };
+    }
+  }
+  const mockLatLngBounds = (b: [[number, number], [number, number]]) => ({
+    getNorthWest: () => ({ lat: b[1][0], lng: b[0][1] }),
+    getSouthEast: () => ({ lat: b[0][0], lng: b[1][1] }),
+  });
+  return {
+    default: {
+      CRS: { Simple: {} },
+      DomEvent: {
+        stopPropagation: vi.fn(),
+      },
+      DomUtil: {
+        setPosition: vi.fn(),
+        setTransform: vi.fn(),
+      },
+      Bounds: MockBounds,
+      latLngBounds: mockLatLngBounds,
+      Layer: {
+        extend: (proto: Record<string, unknown>) =>
+          class {
+            addTo(m: unknown) {
+              if (typeof proto.onAdd === "function") (proto.onAdd as (m: unknown) => void).call(this, m);
+              return this;
+            }
+            remove() {
+              if (typeof proto.onRemove === "function") (proto.onRemove as () => void).call(this);
+            }
+            _reset() {
+              if (typeof proto._reset === "function") (proto._reset as () => void).call(this);
+            }
+          },
+      },
+      icon: (opts: { className?: string }) => ({ className: opts?.className ?? "" }),
+      svgOverlay: (
+        el: SVGElement,
+        bounds: [[number, number], [number, number]],
+        options?: { interactive?: boolean; zIndex?: number }
+      ) => {
+        const layer: CapturedSvgLayer = {
+          el,
+          bounds,
+          options,
+          boundsHistory: [bounds],
+          handlers: {},
+          removed: false,
+        };
+        const api = {
+          on: (ev: string, fn: (e?: unknown) => void) => {
+            layer.handlers[ev] = layer.handlers[ev] ?? [];
+            layer.handlers[ev].push(fn);
+            return api;
+          },
+          off: (ev: string, fn: (e?: unknown) => void) => {
+            layer.handlers[ev] = (layer.handlers[ev] ?? []).filter((f) => f !== fn);
+            return api;
+          },
+          setBounds: (nextBounds: [[number, number], [number, number]]) => {
+            layer.bounds = nextBounds;
+            layer.boundsHistory.push(nextBounds);
+            return api;
+          },
+          remove: () => {
+            layer.removed = true;
+          },
+        };
+        return {
+          addTo: () => {
+            capturedSvgLayers.push(layer);
+            return api;
+          },
+        };
+      },
     },
-    icon: (opts: { className?: string }) => ({ className: opts?.className ?? "" }),
-    svgOverlay: (
-      el: SVGElement,
-      bounds: [[number, number], [number, number]],
-      options?: { interactive?: boolean; zIndex?: number }
-    ) => {
-      const layer: CapturedSvgLayer = {
-        el,
-        bounds,
-        options,
-        boundsHistory: [bounds],
-        handlers: {},
-        removed: false,
-      };
-      const api = {
-        on: (ev: string, fn: (e?: unknown) => void) => {
-          layer.handlers[ev] = layer.handlers[ev] ?? [];
-          layer.handlers[ev].push(fn);
-          return api;
-        },
-        off: (ev: string, fn: (e?: unknown) => void) => {
-          layer.handlers[ev] = (layer.handlers[ev] ?? []).filter((f) => f !== fn);
-          return api;
-        },
-        setBounds: (nextBounds: [[number, number], [number, number]]) => {
-          layer.bounds = nextBounds;
-          layer.boundsHistory.push(nextBounds);
-          return api;
-        },
-        remove: () => {
-          layer.removed = true;
-        },
-      };
-      return {
-        addTo: () => {
-          capturedSvgLayers.push(layer);
-          return api;
-        },
-      };
-    },
-  },
-}));
+  };
+});
 
 vi.mock("react-leaflet", () => {
   const mockMap = {
@@ -94,7 +133,10 @@ vi.mock("react-leaflet", () => {
     getZoom: () => 1,
     getMinZoom: () => 0,
     setZoom: vi.fn(),
-    getContainer: () => document.createElement("div"),
+    getZoomScale: () => 1,
+    getContainer: () => mockOverlayPane,
+    getPanes: () => ({ overlayPane: mockOverlayPane }),
+    latLngToLayerPoint: (ll: { lat?: number; lng?: number }) => ({ x: ll?.lng ?? 0, y: ll?.lat ?? 0 }),
     on: (ev: string, fn: (e?: unknown) => void) => {
       mapHandlers[ev] = mapHandlers[ev] ?? [];
       mapHandlers[ev].push(fn);
@@ -108,7 +150,18 @@ vi.mock("react-leaflet", () => {
     latLngToContainerPoint: () => ({ x: 320, y: 240 }),
   };
   return {
-    MapContainer: ({ children }: { children?: ReactNode }) => <div data-testid="map-container">{children}</div>,
+    MapContainer: ({ children }: { children?: ReactNode }) => (
+      <div
+        data-testid="map-container"
+        ref={(node) => {
+          if (node && !node.contains(mockOverlayPane)) {
+            node.appendChild(mockOverlayPane);
+          }
+        }}
+      >
+        {children}
+      </div>
+    ),
     ImageOverlay: ({ url, bounds, zIndex }: CapturedOverlay) => {
       capturedOverlays.push({ url, bounds, zIndex });
       return null;
@@ -161,6 +214,7 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     capturedPolylines.length = 0;
     capturedIcons.length = 0;
     capturedSvgLayers.length = 0;
+    mockOverlayPane = document.createElement("div");
     for (const k of Object.keys(mapHandlers)) delete mapHandlers[k];
     resetSantaSessionDialog();
     window.localStorage.removeItem(EVENT_EFFECTS_STORAGE_KEY);
@@ -252,7 +306,7 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     expect(footY(shuffledRunners[1])).toBeCloseTo(footY(u2), 3);
   });
 
-  it("mounts building Christmas lights, snow accumulation/falling snow, map-locked Santa, and frosty Ring when enabled and unmounts cleanly on toggle off", () => {
+  it("mounts map-locked building lights, terrain snow accumulation, map-locked falling snow, fixed-bounds Santa, and frosty Ring when enabled and unmounts cleanly on toggle off", () => {
     setEventEffectsEnabled(true);
     render(
       <MapView
@@ -267,35 +321,39 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
       />
     );
 
-    expect(screen.getByTestId("christmas-snow-canvas")).toBeInTheDocument();
+    const snowAccumCanvas = screen.getByTestId("map-snow-accumulation-canvas");
+    const snowfallCanvas = screen.getByTestId("christmas-snow-canvas");
+    expect(snowAccumCanvas).toBeInTheDocument();
+    expect(snowfallCanvas).toBeInTheDocument();
+    expect(snowAccumCanvas.style.zIndex).toBe("145");
+    expect(snowfallCanvas.style.zIndex).toBe("660");
     expect(canvasFillRect).toHaveBeenCalled();
     expect(capturedIcons.some((c) => c.includes("fellowship-ring--christmas"))).toBe(true);
 
     const activeSvgs = capturedSvgLayers.filter((l) => !l.removed);
     const mapLayer = activeSvgs.find((l) => l.el.querySelector('[data-layer="building-lights"]'));
-    const santaLayer = activeSvgs.find((l) => l.el.getAttribute("data-testid") === "christmas-santa");
+    const santaStageLayer = activeSvgs.find((l) => l.el.getAttribute("data-testid") === "christmas-santa-stage");
 
     expect(mapLayer).toBeDefined();
-    expect(mapLayer!.el.querySelector('[data-layer="snow-drifts"]')).not.toBeNull();
-    expect(santaLayer).toBeDefined();
-    expect(santaLayer!.options?.interactive).toBe(true);
-    expect(santaLayer!.options?.zIndex).toBe(700);
-    // Bounds are locked in map coordinates (SANTA_MAP_WIDTH x SANTA_MAP_HEIGHT) so zoom scales Santa
-    const [[south, west], [north, east]] = santaLayer!.bounds;
-    expect(east - west).toBeCloseTo(SANTA_MAP_WIDTH, 2);
-    expect(north - south).toBeCloseTo(SANTA_MAP_HEIGHT, 2);
+    expect(santaStageLayer).toBeDefined();
+    expect(santaStageLayer!.options?.interactive).toBe(false);
+    expect(santaStageLayer!.options?.zIndex).toBe(700);
+    // Fixed full-map bounds keep Santa locked to map coordinates and avoid setBounds freezes during zoom
+    expect(santaStageLayer!.bounds).toEqual([[0, 0], [MAP_HEIGHT, MAP_WIDTH]]);
+    expect(santaStageLayer!.el.querySelector('[data-testid="christmas-santa"]')).not.toBeNull();
 
     act(() => {
       setEventEffectsEnabled(false);
     });
 
     expect(screen.queryByTestId("christmas-snow-canvas")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("map-snow-accumulation-canvas")).not.toBeInTheDocument();
     expect(mapLayer!.removed).toBe(true);
-    expect(santaLayer!.removed).toBe(true);
+    expect(santaStageLayer!.removed).toBe(true);
     expect(capturedIcons[capturedIcons.length - 1]).toBe("fellowship-ring");
   });
 
-  it("stops Santa while dialog is visible, cycles all 8 escalating lines, resets on reopen, and resumes flying on dismiss", async () => {
+  it("keeps Santa flying smoothly during zoom, stops while dialog is visible, cycles all 8 escalating lines, resets on reopen, and resumes flying on dismiss", async () => {
     setEventEffectsEnabled(true);
     const { unmount } = render(
       <MapView
@@ -310,19 +368,34 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
       />
     );
 
+    const santaStageLayer = capturedSvgLayers.find(
+      (l) => !l.removed && l.el.getAttribute("data-testid") === "christmas-santa-stage"
+    )!;
+    const santaGroup = santaStageLayer.el.querySelector('[data-testid="christmas-santa"]')!;
+    const initialTransform = santaGroup.getAttribute("transform");
+
     await act(async () => {
       await new Promise((r) => setTimeout(r, 25));
     });
 
-    const santaLayer = capturedSvgLayers.find(
-      (l) => !l.removed && l.el.getAttribute("data-testid") === "christmas-santa"
-    )!;
-    expect(santaLayer).toBeDefined();
-    expect(santaLayer.boundsHistory.length).toBeGreaterThan(1);
+    const movedTransform = santaGroup.getAttribute("transform");
+    expect(movedTransform).not.toBe(initialTransform);
+
+    // During Leaflet zoom gestures (zoomstart without zoomend yet), Santa must KEEP moving!
+    act(() => {
+      for (const fn of mapHandlers.zoomstart ?? []) fn({});
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 25));
+    });
+    expect(santaGroup.getAttribute("transform")).not.toBe(movedTransform);
+    act(() => {
+      for (const fn of mapHandlers.zoomend ?? []) fn({});
+    });
 
     const clickSanta = () => {
       act(() => {
-        for (const fn of santaLayer.handlers.click ?? []) fn({ originalEvent: {} });
+        santaGroup.dispatchEvent(new MouseEvent("click", { bubbles: true }));
       });
     };
 
@@ -332,12 +405,12 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
       expect(screen.getByTestId("santa-speech-bubble")).toHaveTextContent(expectedLine);
     }
 
-    // While dialog is open, Santa stops flying (boundsHistory does not advance)
-    const frozenCount = santaLayer.boundsHistory.length;
+    // While dialog is open, Santa stops flying (transform does not advance)
+    const frozenTransform = santaGroup.getAttribute("transform");
     await act(async () => {
       await new Promise((r) => setTimeout(r, 25));
     });
-    expect(santaLayer.boundsHistory.length).toBe(frozenCount);
+    expect(santaGroup.getAttribute("transform")).toBe(frozenTransform);
 
     // Clicking the map background closes dialog and lets Santa resume flying
     act(() => {
@@ -348,24 +421,9 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 25));
     });
-    expect(santaLayer.boundsHistory.length).toBeGreaterThan(frozenCount);
+    expect(santaGroup.getAttribute("transform")).not.toBe(frozenTransform);
 
-    // During Leaflet zoom animations, skip setBounds so CSS zoom scaling is never overwritten mid-zoom,
-    // then resync bounds immediately on zoomend
-    const preZoomCount = santaLayer.boundsHistory.length;
-    act(() => {
-      for (const fn of mapHandlers.zoomstart ?? []) fn({});
-    });
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 25));
-    });
-    expect(santaLayer.boundsHistory.length).toBe(preZoomCount);
-    act(() => {
-      for (const fn of mapHandlers.zoomend ?? []) fn({});
-    });
-    expect(santaLayer.boundsHistory.length).toBe(preZoomCount + 1);
-
-    // Wait for auto-dismiss timing helper to also behave cleanly on fresh app open
+    // Verify auto-dismiss timing resets cleanly on fresh app open
     unmount();
     resetSantaSessionDialog();
     vi.useFakeTimers();
@@ -381,11 +439,12 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
         onSelectRunner={vi.fn()}
       />
     );
-    const freshSanta = capturedSvgLayers.find(
-      (l) => !l.removed && l.el.getAttribute("data-testid") === "christmas-santa"
+    const freshStage = capturedSvgLayers.find(
+      (l) => !l.removed && l.el.getAttribute("data-testid") === "christmas-santa-stage"
     )!;
+    const freshSanta = freshStage.el.querySelector('[data-testid="christmas-santa"]')!;
     act(() => {
-      for (const fn of freshSanta.handlers.click ?? []) fn({ originalEvent: {} });
+      freshSanta.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     expect(screen.getByTestId("santa-speech-bubble")).toHaveTextContent("ho ho ho");
 

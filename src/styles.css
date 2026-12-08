@@ -1180,23 +1180,17 @@ input, textarea, select {
   56%, 82% { opacity: 0.14; }
   83%, 100%{ opacity: 0.38; }
 }
-.christmas-viewport-layer {
-  position: absolute;
-  inset: 0;
+.map-christmas-canvas {
   pointer-events: none;
-  z-index: 680;
-  overflow: hidden;
-}
-.christmas-snow-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
   image-rendering: pixelated;
 }
-.christmas-santa-overlay {
-  pointer-events: auto;
-  cursor: pointer;
+.christmas-santa-stage-svg {
+  pointer-events: none;
   overflow: visible;
+}
+.christmas-santa-overlay {
+  pointer-events: all;
+  cursor: pointer;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
 }
 .santa-speech-bubble {

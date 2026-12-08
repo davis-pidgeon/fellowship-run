@@ -10,9 +10,10 @@ import {
   SANTA_MAP_HEIGHT,
   SANTA_MAP_WIDTH,
   SANTA_TOUR_STOPS,
-  SNOW_ACCUMULATION_DRIFTS,
   computeSantaPose,
   computeSnowAccumulation,
+  createMapSnowflakes,
+  getSnowTerrainCells,
   nextSantaSessionDialogLine,
   type SantaPose,
 } from "../lib/christmasMapData";
@@ -30,24 +31,126 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
   return node;
 }
 
-function santaBoundsAt(x: number, y: number): L.LatLngBoundsExpression {
-  const lat = MAP_HEIGHT - y;
-  return [
-    [lat - SANTA_MAP_HEIGHT / 2, x - SANTA_MAP_WIDTH / 2],
-    [lat + SANTA_MAP_HEIGHT / 2, x + SANTA_MAP_WIDTH / 2],
-  ];
+/**
+ * Attaches a full-map <canvas> (1448x1086) inside Leaflet's overlayPane using the
+ * same _reset / _animateZoom transforms as L.ImageOverlay so both accumulated
+ * terrain snow and falling pixel snowflakes stay strictly relative to Middle-earth
+ * across every pan and zoom.
+ */
+function attachMapCanvasOverlay(
+  map: L.Map,
+  bounds: L.LatLngBoundsExpression,
+  canvas: HTMLCanvasElement,
+  zIndex: number
+): () => void {
+  const mapInternal = map as unknown as {
+    _zoomAnimated?: boolean;
+    _latLngBoundsToNewLayerBounds?: (
+      b: L.LatLngBounds,
+      zoom: number,
+      center: L.LatLng
+    ) => L.Bounds;
+  };
+
+  if (
+    typeof L.Layer?.extend === "function" &&
+    typeof L.latLngBounds === "function" &&
+    typeof L.Bounds === "function" &&
+    typeof L.DomUtil?.setPosition === "function"
+  ) {
+    const latLngBounds =
+      typeof L.LatLngBounds === "function" && bounds instanceof L.LatLngBounds
+        ? bounds
+        : L.latLngBounds(bounds as L.LatLngExpression[]);
+    const CanvasLayer = L.Layer.extend({
+      onAdd(targetMap: L.Map) {
+        const zoomAnimated = Boolean(
+          (targetMap as unknown as { _zoomAnimated?: boolean })._zoomAnimated
+        );
+        (this as unknown as { _zoomAnimated: boolean })._zoomAnimated = zoomAnimated;
+        canvas.classList.add("leaflet-image-layer", "map-christmas-canvas");
+        if (zoomAnimated) {
+          canvas.classList.add("leaflet-zoom-animated");
+        }
+        canvas.style.pointerEvents = "none";
+        canvas.style.zIndex = String(zIndex);
+        const pane = targetMap.getPanes?.()?.overlayPane ?? targetMap.getContainer();
+        pane.appendChild(canvas);
+        (this as unknown as { _reset: () => void })._reset();
+      },
+      onRemove() {
+        canvas.remove();
+      },
+      getEvents() {
+        const zoomAnimated = Boolean(
+          (this as unknown as { _zoomAnimated?: boolean })._zoomAnimated
+        );
+        const events: Record<string, (e: unknown) => void> = {
+          zoom: (this as unknown as { _reset: () => void })._reset,
+          viewreset: (this as unknown as { _reset: () => void })._reset,
+        };
+        if (zoomAnimated) {
+          events.zoomanim = (this as unknown as { _animateZoom: (ev: unknown) => void })._animateZoom;
+        }
+        return events;
+      },
+      _reset() {
+        const nw = map.latLngToLayerPoint(latLngBounds.getNorthWest());
+        const se = map.latLngToLayerPoint(latLngBounds.getSouthEast());
+        const b = new L.Bounds(nw, se);
+        const size = b.getSize();
+        if (b.min) L.DomUtil.setPosition(canvas, b.min);
+        canvas.style.width = `${size.x}px`;
+        canvas.style.height = `${size.y}px`;
+      },
+      _animateZoom(e: L.ZoomAnimEvent) {
+        if (!mapInternal._latLngBoundsToNewLayerBounds || typeof L.DomUtil.setTransform !== "function") {
+          return;
+        }
+        const scale = map.getZoomScale(e.zoom, map.getZoom());
+        const offset = mapInternal._latLngBoundsToNewLayerBounds(
+          latLngBounds,
+          e.zoom,
+          e.center
+        ).min;
+        if (offset) L.DomUtil.setTransform(canvas, offset, scale);
+      },
+    });
+
+    const layer = new CanvasLayer();
+    layer.addTo(map);
+    return () => {
+      layer.remove();
+    };
+  }
+
+  // Fallback for minimal test mocks
+  canvas.classList.add("map-christmas-canvas");
+  canvas.style.pointerEvents = "none";
+  canvas.style.zIndex = String(zIndex);
+  const container = map.getContainer?.();
+  container?.appendChild(canvas);
+  return () => {
+    canvas.remove();
+  };
 }
 
-function createSantaSvg(): { svg: SVGSVGElement; flipGroup: SVGGElement } {
-  const svg = svgEl("svg", {
-    viewBox: "0 0 72 22",
-    preserveAspectRatio: "xMidYMid meet",
-    "shape-rendering": "crispEdges",
+function createSantaGroup(): {
+  santaGroup: SVGGElement;
+  flipGroup: SVGGElement;
+} {
+  const santaGroup = svgEl("g", {
     class: "christmas-santa-overlay",
     "data-testid": "christmas-santa",
     role: "button",
     "aria-label": "Santa sleigh",
     tabindex: "0",
+  });
+
+  const scaleX = SANTA_MAP_WIDTH / 72;
+  const scaleY = SANTA_MAP_HEIGHT / 22;
+  const scaleGroup = svgEl("g", {
+    transform: `scale(${scaleX.toFixed(4)} ${scaleY.toFixed(4)}) translate(-36 -11)`,
   });
 
   const flipGroup = svgEl("g", { "data-santa-flip": "false" });
@@ -107,14 +210,17 @@ function createSantaSvg(): { svg: SVGSVGElement; flipGroup: SVGGElement } {
     flipGroup.appendChild(svgEl("rect", attrs));
   }
 
-  svg.appendChild(flipGroup);
-  return { svg, flipGroup };
+  scaleGroup.appendChild(flipGroup);
+  santaGroup.appendChild(scaleGroup);
+  return { santaGroup, flipGroup };
 }
 
 /**
- * Map-locked Christmas layer rendered inside Leaflet via L.svgOverlay so
- * architectural house/castle lights and progressive snow accumulation drifts
- * stay pixel-locked to Middle-earth coordinates across every pan & zoom.
+ * Map-locked Christmas layer rendering:
+ * 1) Faster progressive terrain-aware snow accumulation canvas (zIndex: 145) covering
+ *    mountains -> forests -> habitable land while leaving seas, rivers, Mordor/Mount Doom,
+ *    text plaques, and route trail clear.
+ * 2) Architectural house/castle/tower Christmas lights SVG overlay (zIndex: 150).
  */
 export function MapChristmasLayer({
   bounds,
@@ -126,89 +232,171 @@ export function MapChristmasLayer({
   const map = useMap();
 
   useEffect(() => {
-    if (typeof L.svgOverlay !== "function") return;
+    const snowCanvas = document.createElement("canvas");
+    snowCanvas.width = MAP_WIDTH;
+    snowCanvas.height = MAP_HEIGHT;
+    snowCanvas.setAttribute("data-testid", "map-snow-accumulation-canvas");
+    const detachSnow = attachMapCanvasOverlay(map, bounds, snowCanvas, 145);
 
-    const svg = svgEl("svg", {
-      viewBox: `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`,
-      preserveAspectRatio: "none",
-      "shape-rendering": "crispEdges",
-      class: "map-christmas-svg" + (reducedMotion ? " map-christmas-svg--static" : ""),
-      "data-testid": "map-christmas-svg",
-    });
+    let ctx: CanvasRenderingContext2D | null = null;
+    try {
+      ctx = snowCanvas.getContext("2d");
+    } catch {
+      ctx = null;
+    }
 
-    const snowGroup = svgEl("g", {
-      "data-layer": "snow-drifts",
-      "fill-opacity": "0.75",
-    });
+    const cells = getSnowTerrainCells();
     const startMs = Date.now();
-    const initialAcc = computeSnowAccumulation(0, reducedMotion);
-    const driftRefs: { el: SVGRectElement; threshold: number }[] = [];
+    let cursor = 0;
 
-    for (const [x, y, width, height, threshold] of SNOW_ACCUMULATION_DRIFTS) {
-      const rect = svgEl("rect", {
-        x,
-        y,
-        width: Math.min(width, 8),
-        height,
-        rx: 0.9,
-        fill: width >= 7 ? "#eef7ff" : "#dbeeff",
-        class: "map-snow-drift",
-        opacity: threshold <= initialAcc ? "1" : "0",
-      });
-      snowGroup.appendChild(rect);
-      driftRefs.push({ el: rect, threshold });
-    }
-    svg.appendChild(snowGroup);
+    const paintUpTo = (progress: number) => {
+      if (!ctx) return;
+      while (cursor < cells.length && cells[cursor].threshold <= progress) {
+        const cell = cells[cursor];
+        ctx.fillStyle = cell.fill;
+        ctx.fillRect(cell.x, cell.y, cell.size, cell.size);
+        cursor++;
+      }
+    };
 
-    const lightsGroup = svgEl("g", { "data-layer": "building-lights" });
-    for (const bulb of CHRISTMAS_LIGHT_BULBS) {
-      const halo = svgEl("rect", {
-        x: bulb.x - 2.6,
-        y: bulb.y - 2.6,
-        width: 5.2,
-        height: 5.2,
-        rx: 1.2,
-        class: `map-bulb-halo map-bulb--${bulb.color} phase-${bulb.phase}`,
-      });
-      const core = svgEl("rect", {
-        x: bulb.x - 1.5,
-        y: bulb.y - 1.5,
-        width: 3,
-        height: 3,
-        class: `map-bulb-core map-bulb--${bulb.color} phase-${bulb.phase}`,
-      });
-      lightsGroup.appendChild(halo);
-      lightsGroup.appendChild(core);
-    }
-    svg.appendChild(lightsGroup);
-
-    const overlay = L.svgOverlay(svg, bounds, {
-      interactive: false,
-      zIndex: 150,
-    }).addTo(map);
+    paintUpTo(computeSnowAccumulation(0, reducedMotion));
 
     let timer: ReturnType<typeof setInterval> | undefined;
-    if (!reducedMotion) {
-      let lastApplied = initialAcc;
+    if (!reducedMotion && ctx) {
       timer = setInterval(() => {
         const nextAcc = computeSnowAccumulation(Date.now() - startMs, false);
-        if (nextAcc <= lastApplied) return;
-        for (const item of driftRefs) {
-          if (item.threshold > lastApplied && item.threshold <= nextAcc) {
-            item.el.setAttribute("opacity", "1");
-          }
-        }
-        lastApplied = nextAcc;
+        paintUpTo(nextAcc);
         if (nextAcc >= 1 && timer !== undefined) {
           clearInterval(timer);
           timer = undefined;
         }
-      }, 400);
+      }, 200);
+    }
+
+    let overlay: L.SVGOverlay | null = null;
+    if (typeof L.svgOverlay === "function") {
+      const svg = svgEl("svg", {
+        viewBox: `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`,
+        preserveAspectRatio: "none",
+        "shape-rendering": "crispEdges",
+        class: "map-christmas-svg" + (reducedMotion ? " map-christmas-svg--static" : ""),
+        "data-testid": "map-christmas-svg",
+      });
+
+      const lightsGroup = svgEl("g", { "data-layer": "building-lights" });
+      for (const bulb of CHRISTMAS_LIGHT_BULBS) {
+        const halo = svgEl("rect", {
+          x: bulb.x - 2.6,
+          y: bulb.y - 2.6,
+          width: 5.2,
+          height: 5.2,
+          rx: 1.2,
+          class: `map-bulb-halo map-bulb--${bulb.color} phase-${bulb.phase}`,
+        });
+        const core = svgEl("rect", {
+          x: bulb.x - 1.5,
+          y: bulb.y - 1.5,
+          width: 3,
+          height: 3,
+          class: `map-bulb-core map-bulb--${bulb.color} phase-${bulb.phase}`,
+        });
+        lightsGroup.appendChild(halo);
+        lightsGroup.appendChild(core);
+      }
+      svg.appendChild(lightsGroup);
+
+      overlay = L.svgOverlay(svg, bounds, {
+        interactive: false,
+        zIndex: 150,
+      }).addTo(map);
     }
 
     return () => {
       if (timer !== undefined) clearInterval(timer);
-      overlay.remove();
+      detachSnow();
+      overlay?.remove();
+    };
+  }, [map, bounds, reducedMotion]);
+
+  return null;
+}
+
+/**
+ * Map-locked falling pixel snowflakes rendered inside Leaflet's overlayPane so
+ * snowflakes stay relative to Middle-earth coordinates across every pan and zoom.
+ */
+export function MapChristmasSnowfallLayer({
+  bounds,
+  reducedMotion,
+}: {
+  bounds: L.LatLngBoundsExpression;
+  reducedMotion: boolean;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = MAP_WIDTH;
+    canvas.height = MAP_HEIGHT;
+    canvas.setAttribute("data-testid", "christmas-snow-canvas");
+    const detach = attachMapCanvasOverlay(map, bounds, canvas, 660);
+
+    let ctx: CanvasRenderingContext2D | null = null;
+    try {
+      ctx = canvas.getContext("2d");
+    } catch {
+      ctx = null;
+    }
+    if (!ctx) {
+      return () => detach();
+    }
+
+    const flakes = createMapSnowflakes();
+    const startMs = Date.now();
+
+    const drawFrame = (nowMs: number, dtSec: number) => {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
+      const elapsed = nowMs - startMs;
+
+      for (const f of flakes) {
+        if (!reducedMotion && dtSec > 0) {
+          f.y += f.vy * dtSec;
+          if (f.y > MAP_HEIGHT + 4) {
+            f.y = -4;
+            f.x = (f.x + 53) % MAP_WIDTH;
+          }
+        }
+        const sx = Math.round(
+          f.x + Math.sin(elapsed * 0.001 * f.swayFreq + f.phase) * f.swayAmp
+        );
+        const wrappedX = ((sx % MAP_WIDTH) + MAP_WIDTH) % MAP_WIDTH;
+        const sy = Math.round(f.y);
+        ctx.fillStyle = `rgba(240, 248, 255, ${f.alpha.toFixed(2)})`;
+        ctx.fillRect(wrappedX, sy, f.size, f.size);
+      }
+    };
+
+    drawFrame(startMs, 0);
+    if (reducedMotion) {
+      return () => detach();
+    }
+
+    let raf = 0;
+    let prevTime = performance.now();
+    const tick = (now: number) => {
+      const dtSec = Math.min(0.1, Math.max(0, (now - prevTime) / 1000));
+      prevTime = now;
+      if (!document.hidden) {
+        drawFrame(Date.now(), dtSec);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      detach();
     };
   }, [map, bounds, reducedMotion]);
 
@@ -222,11 +410,18 @@ interface SantaDialogState {
 }
 
 /**
- * Map-locked interactive Santa sleigh rendered inside Leaflet via L.svgOverlay so
- * Santa scales with map zoom, moves freely in Middle-earth coordinates across all
- * 9 map structures, stops flying while speaking, and advances per-session dialog.
+ * Map-locked interactive Santa sleigh rendered inside a fixed-bounds full-map
+ * L.svgOverlay so Santa scales with map zoom, moves freely across all 9 structures
+ * WITHOUT ever pausing during zoom gestures, stops flying while speaking, and
+ * cycles per-session dialog resetting when the user reopens the app.
  */
-export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boolean }) {
+export function MapChristmasSantaLayer({
+  bounds,
+  reducedMotion,
+}: {
+  bounds: L.LatLngBoundsExpression;
+  reducedMotion: boolean;
+}) {
   const map = useMap();
   const [dialog, setDialog] = useState<SantaDialogState | null>(null);
   const [screen, setScreen] = useState<{ x: number; y: number } | null>(null);
@@ -271,10 +466,21 @@ export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boole
   useEffect(() => {
     if (typeof L.svgOverlay !== "function") return;
 
-    const { svg, flipGroup } = createSantaSvg();
+    const svg = svgEl("svg", {
+      viewBox: `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`,
+      preserveAspectRatio: "none",
+      "shape-rendering": "crispEdges",
+      class: "christmas-santa-stage-svg",
+      "data-testid": "christmas-santa-stage",
+    });
+
+    const { santaGroup, flipGroup } = createSantaGroup();
+    svg.appendChild(santaGroup);
+
     let currentFacingLeft = poseRef.current.facingLeft;
     const applyPose = (pose: SantaPose) => {
       poseRef.current = pose;
+      santaGroup.setAttribute("transform", `translate(${pose.x.toFixed(2)} ${pose.y.toFixed(2)})`);
       if (pose.facingLeft !== currentFacingLeft) {
         currentFacingLeft = pose.facingLeft;
         flipGroup.setAttribute("data-santa-flip", pose.facingLeft ? "true" : "false");
@@ -286,13 +492,11 @@ export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boole
       }
     };
 
-    const initialPose = computeSantaPose(flightElapsedRef.current, reducedMotion);
-    applyPose(initialPose);
+    applyPose(computeSantaPose(flightElapsedRef.current, reducedMotion));
 
-    const overlay = L.svgOverlay(svg, santaBoundsAt(initialPose.x, initialPose.y), {
-      interactive: true,
+    const overlay = L.svgOverlay(svg, bounds, {
+      interactive: false,
       zIndex: 700,
-      bubblingMouseEvents: false,
     }).addTo(map) as L.SVGOverlay;
 
     const clearDialog = () => {
@@ -304,14 +508,10 @@ export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boole
       setDialog(null);
     };
 
-    const handleSantaTap = (e?: L.LeafletEvent | Event) => {
-      if (e && "originalEvent" in e && e.originalEvent) {
-        L.DomEvent?.stopPropagation?.(e.originalEvent as Event);
-      }
-      if (e && typeof (e as Event).stopPropagation === "function") {
-        (e as Event).stopPropagation();
-      } else if (e) {
-        L.DomEvent?.stopPropagation?.(e as unknown as L.DomEvent.PropagableEvent);
+    const handleSantaTap = (e?: Event) => {
+      if (e) {
+        if (typeof e.stopPropagation === "function") e.stopPropagation();
+        L.DomEvent?.stopPropagation?.(e);
       }
 
       pausedRef.current = true;
@@ -338,32 +538,13 @@ export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boole
         handleSantaTap(e);
       }
     };
-    svg.addEventListener("keydown", onKeyDown);
-
-    const hasLeafletOn = typeof overlay.on === "function";
-    if (hasLeafletOn) {
-      overlay.on("click", handleSantaTap);
-    } else {
-      svg.addEventListener("click", handleSantaTap);
-    }
+    santaGroup.addEventListener("click", handleSantaTap);
+    santaGroup.addEventListener("keydown", onKeyDown);
 
     const onMapClick = () => {
       if (pausedRef.current) clearDialog();
     };
     map.on("click", onMapClick);
-
-    let isZooming = false;
-    const onZoomStart = () => {
-      isZooming = true;
-    };
-    const onZoomEnd = () => {
-      isZooming = false;
-      if (typeof overlay.setBounds === "function") {
-        overlay.setBounds(santaBoundsAt(poseRef.current.x, poseRef.current.y) as L.LatLngBounds);
-      }
-    };
-    map.on("zoomstart", onZoomStart);
-    map.on("zoomend", onZoomEnd);
 
     let raf = 0;
     let prevPerf = performance.now();
@@ -373,11 +554,7 @@ export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boole
         prevPerf = now;
         if (!pausedRef.current && !document.hidden) {
           flightElapsedRef.current += dt;
-          const nextPose = computeSantaPose(flightElapsedRef.current, false);
-          applyPose(nextPose);
-          if (!isZooming && typeof overlay.setBounds === "function") {
-            overlay.setBounds(santaBoundsAt(nextPose.x, nextPose.y) as L.LatLngBounds);
-          }
+          applyPose(computeSantaPose(flightElapsedRef.current, false));
         }
         raf = requestAnimationFrame(tick);
       };
@@ -391,18 +568,12 @@ export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boole
         dismissTimerRef.current = null;
       }
       pausedRef.current = false;
-      svg.removeEventListener("keydown", onKeyDown);
-      if (hasLeafletOn) {
-        overlay.off?.("click", handleSantaTap);
-      } else {
-        svg.removeEventListener("click", handleSantaTap);
-      }
+      santaGroup.removeEventListener("click", handleSantaTap);
+      santaGroup.removeEventListener("keydown", onKeyDown);
       map.off("click", onMapClick);
-      map.off("zoomstart", onZoomStart);
-      map.off("zoomend", onZoomEnd);
       overlay.remove();
     };
-  }, [map, reducedMotion]);
+  }, [map, bounds, reducedMotion]);
 
   if (!dialog || !screen) return null;
 
@@ -418,148 +589,5 @@ export function MapChristmasSantaLayer({ reducedMotion }: { reducedMotion: boole
       {dialog.text}
     </div>,
     document.body
-  );
-}
-
-interface Snowflake {
-  x: number;
-  y: number;
-  size: number;
-  vy: number;
-  swayAmp: number;
-  swayFreq: number;
-  phase: number;
-  alpha: number;
-}
-
-const FLAKE_COUNT = 52;
-
-function createFlakes(w: number, h: number): Snowflake[] {
-  const flakes: Snowflake[] = [];
-  for (let i = 0; i < FLAKE_COUNT; i++) {
-    // Deterministic spread on init so tests & reloads look balanced immediately
-    const seed = (i * 9301 + 49297) % 233280;
-    const r1 = seed / 233280;
-    const r2 = ((i * 4391 + 17389) % 233280) / 233280;
-    const r3 = ((i * 7919 + 104729) % 233280) / 233280;
-    flakes.push({
-      x: r1 * Math.max(w, 320),
-      y: r2 * Math.max(h, 480),
-      size: i % 3 === 0 ? 3 : 2,
-      vy: 20 + r3 * 24,
-      swayAmp: 6 + r1 * 10,
-      swayFreq: 0.7 + r2 * 0.9,
-      phase: r3 * Math.PI * 2,
-      alpha: 0.55 + r2 * 0.35,
-    });
-  }
-  return flakes;
-}
-
-/**
- * Viewport-space falling pixel snow + bottom border frost accumulation.
- */
-export function MapChristmasViewport({ reducedMotion }: { reducedMotion: boolean }) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    let ctx: CanvasRenderingContext2D | null = null;
-    try {
-      ctx = canvas.getContext("2d");
-    } catch {
-      ctx = null;
-    }
-    if (!ctx) return;
-
-    let width = canvas.clientWidth || window.innerWidth || 800;
-    let height = canvas.clientHeight || window.innerHeight || 600;
-    const syncSize = () => {
-      width = canvas.clientWidth || window.innerWidth || 800;
-      height = canvas.clientHeight || window.innerHeight || 600;
-      if (canvas.width !== width) canvas.width = width;
-      if (canvas.height !== height) canvas.height = height;
-    };
-    syncSize();
-
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncSize) : null;
-    ro?.observe(canvas);
-    window.addEventListener("resize", syncSize);
-
-    const flakes = createFlakes(width, height);
-    const startMs = Date.now();
-
-    const drawFrame = (nowMs: number, dtSec: number) => {
-      if (!ctx) return;
-      ctx.clearRect(0, 0, width, height);
-
-      const elapsed = nowMs - startMs;
-      const acc = computeSnowAccumulation(elapsed, reducedMotion);
-
-      // Subtle stepped snowdrift along the bottom viewport rim growing over time
-      const driftMaxH = Math.round(1 + acc * 5);
-      ctx.fillStyle = "rgba(232, 244, 255, 0.45)";
-      const step = 10;
-      for (let bx = 0; bx < width; bx += step) {
-        const wave = Math.sin(bx * 0.05) * 0.5 + 0.5;
-        const hBar = Math.max(1, Math.round(driftMaxH * (0.4 + 0.6 * wave)));
-        ctx.fillRect(bx, height - hBar, step, hBar);
-      }
-
-      // Falling crisp pixel flakes
-      for (const f of flakes) {
-        if (!reducedMotion && dtSec > 0) {
-          f.y += f.vy * dtSec;
-          if (f.y > height + 4) {
-            f.y = -4;
-            f.x = (f.x + 37) % Math.max(width, 1);
-          }
-        }
-        const sx = Math.round(
-          f.x + Math.sin(elapsed * 0.001 * f.swayFreq + f.phase) * f.swayAmp
-        );
-        const wrappedX = ((sx % Math.max(width, 1)) + Math.max(width, 1)) % Math.max(width, 1);
-        const sy = Math.round(f.y);
-        ctx.fillStyle = `rgba(240, 248, 255, ${f.alpha.toFixed(2)})`;
-        ctx.fillRect(wrappedX, sy, f.size, f.size);
-      }
-    };
-
-    drawFrame(startMs, 0);
-    if (reducedMotion) {
-      return () => {
-        ro?.disconnect();
-        window.removeEventListener("resize", syncSize);
-      };
-    }
-
-    let raf = 0;
-    let prevTime = performance.now();
-    const tick = (now: number) => {
-      const dtSec = Math.min(0.1, Math.max(0, (now - prevTime) / 1000));
-      prevTime = now;
-      if (!document.hidden) {
-        drawFrame(Date.now(), dtSec);
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      ro?.disconnect();
-      window.removeEventListener("resize", syncSize);
-    };
-  }, [reducedMotion]);
-
-  return (
-    <div className="christmas-viewport-layer" aria-hidden="true">
-      <canvas
-        ref={canvasRef}
-        data-testid="christmas-snow-canvas"
-        className="christmas-snow-canvas"
-      />
-    </div>
   );
 }

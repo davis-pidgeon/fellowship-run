@@ -113,6 +113,43 @@
     },
     {
       "id": "t9",
+      "title": "Add terrain-aware Middle-earth land snow mask and faster (~15s) map-locked snow accumulation & snowfall canvas",
+      "files": [
+        "src/lib/christmasTerrainMask.ts",
+        "src/lib/christmasMapData.ts",
+        "src/lib/christmasMapData.test.ts",
+        "src/components/MapChristmasOverlay.tsx",
+        "src/components/MapView.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "Falling snow and faster terrain-aware snow accumulation both live in map coordinates (stay relative to Middle-earth on pan/zoom), progressively blanketing mountains, forests, and habitable land while keeping water, Mordor/Mount Doom, plaques, and route clear",
+      "status": "done",
+      "completedAt": "2026-12-08T15:47:18Z"
+    },
+    {
+      "id": "t10",
+      "title": "Ensure Santa keeps flying smoothly during map zoom (no zoomstart freeze) and update unit tests",
+      "files": [
+        "src/components/MapChristmasOverlay.tsx",
+        "src/components/MapView.test.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "Santa updates position smoothly inside a fixed-bounds map SVG overlay so zooming never stops Santa's flight; unit tests + npm test + npm run build pass",
+      "status": "done",
+      "completedAt": "2026-12-08T15:47:18Z"
+    },
+    {
+      "id": "t11",
+      "title": "Push release/next-release, verify live Stage Preview (map-locked snow, zoom-smooth Santa, land accumulation), update Stage alias, upload progression visuals, return PIDG-24 to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-24.json"
+      ],
+      "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app, progression screenshots/animation uploaded to PIDG-24, t12 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
+      "status": "in_progress"
+    },
+    {
+      "id": "t12",
       "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
       "files": [
         "pipeline/CONTEXT.md"
