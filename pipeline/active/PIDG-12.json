@@ -7,6 +7,8 @@
   "specPath": "pipeline/specs/PIDG-12.md",
   "scope": "universal-body-slot",
   "status": "in_progress",
+  "resumeAfter": "2026-12-10T04:11:00Z",
+  "cooldownReason": "Image-gen 5h burst quota exhausted at 2026-12-09T23:49:00Z (reset after 4h18m56s + 3m buffer -> 2026-12-10T04:11:00Z). Completed t3 + t4 (11/24 new PIDG-12 overlays done, 13 remaining in t5-t7).",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -19,7 +21,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody muted Tolkien earth tones. Real AI image-edit of that exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); cloaks drape over shoulders & flow behind body/legs parting cleanly below beards."
   },
   "createdAt": "2026-12-05T03:51:00Z",
-  "updatedAt": "2026-12-09T23:43:00Z",
+  "updatedAt": "2026-12-09T23:51:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -70,6 +72,7 @@
       ],
       "acceptance": "All 4 elven-cloak overlays extracted, composite-verified, and committed",
       "status": "done",
+      "commit": "a3955b1",
       "completedAt": "2026-12-09T23:46:35Z"
     },
     {
@@ -82,7 +85,8 @@
         "public/collectables/overlays/gandalf/body__gondor-mail.png"
       ],
       "acceptance": "All 4 gondor-mail Batch A overlays extracted, composite-verified, and committed",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-09T23:51:30Z"
     },
     {
       "id": "t5",
@@ -94,7 +98,9 @@
         "public/collectables/overlays/eowyn/body__gondor-mail.png"
       ],
       "acceptance": "All 4 gondor-mail Batch B overlays extracted, composite-verified, and committed",
-      "status": "pending"
+      "status": "pending",
+      "resumeAfter": "2026-12-10T04:11:00Z",
+      "cooldownReason": "Image-gen 5h burst quota (4h18m56s reset at 23:49:00Z + 3m buffer)"
     },
     {
       "id": "t6",
