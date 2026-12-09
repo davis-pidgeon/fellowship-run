@@ -6,6 +6,8 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-12.md",
   "scope": "universal-body-slot",
+  "status": "waiting_approval",
+  "waitingReason": "Visual Prototype Gate (t2): awaiting @davispidgeon81 sign-off on 3 cross-race prototypes (gimli+grey-cloak, eowyn+elven-cloak, frodo+gondor-mail)",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -18,8 +20,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody muted Tolkien earth tones. Real AI image-edit of that exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); cloaks drape over shoulders & flow behind body/legs parting cleanly below beards."
   },
   "createdAt": "2026-12-05T03:51:00Z",
-  "updatedAt": "2026-12-05T03:54:05Z",
-  "resumeAfter": "2026-12-09T23:06:05Z",
+  "updatedAt": "2026-12-09T23:18:45Z",
   "tasks": [
     {
       "id": "t1",
@@ -47,14 +48,13 @@
         "public/collectables/overlays/frodo/body__gondor-mail.png"
       ],
       "completedAssets": [
-        "public/collectables/overlays/gimli/body__grey-cloak.png"
-      ],
-      "remainingAssets": [
+        "public/collectables/overlays/gimli/body__grey-cloak.png",
         "public/collectables/overlays/eowyn/body__elven-cloak.png",
         "public/collectables/overlays/frodo/body__gondor-mail.png"
       ],
+      "remainingAssets": [],
       "acceptance": "3 real AI-edited prototype overlays extracted, visually verified (beard clearance, open-front drape, Hobbit fit, 2 hands total), preview PNG uploaded to PIDG-12, @davispidgeon81 sign-off requested",
-      "status": "in_progress"
+      "status": "waiting_approval"
     },
     {
       "id": "t3",

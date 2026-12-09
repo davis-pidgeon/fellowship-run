@@ -6,13 +6,13 @@
 - **Golden-Standard Bare Hero Bases (`gs1` + `gs2`):** `11/11` complete
 - **Armory Icons (`gs3`):** `14/14` complete
 - **Signature Overlays (`PIDG-5`):** `20/20` complete
-- **Universal Body Overlays (`PIDG-12` new):** `1/24` complete *(Total Body Slot: `10/33`)*
+- **Universal Body Overlays (`PIDG-12` new):** `3/24` complete *(Total Body Slot: `12/33`)*
 - **Deferred Cross-Character Overlays (`PIDG-13`–`PIDG-16`):** `0/110` complete
 
 ## Hero Summary
 | Character | Race | Signature Default Loadout | Signature Ready | Total Ready |
 | :--- | :--- | :--- | :---: | :---: |
-| [Frodo (Hobbit)](#frodo) | `hobbit` | `weapon: sting`, `body: elven-cloak`, `accessory: one-ring` | 3/3 | 3/14 |
+| [Frodo (Hobbit)](#frodo) | `hobbit` | `weapon: sting`, `body: elven-cloak`, `accessory: one-ring` | 3/3 | 4/14 |
 | [Sam (Hobbit)](#sam) | `hobbit` | `body: elven-cloak`, `accessory: sam-backpack` | 2/2 | 2/14 |
 | [Aragorn (Ranger)](#aragorn) | `man` | `weapon: anduril`, `body: gondor-mail` | 2/2 | 2/14 |
 | [Legolas (Elf)](#legolas) | `elf` | `weapon: legolas-bow`, `body: elven-cloak` | 2/2 | 2/14 |
@@ -22,7 +22,7 @@
 | [Merry (Hobbit)](#merry) | `hobbit` | `body: elven-cloak` | 1/1 | 1/14 |
 | [Pippin (Hobbit)](#pippin) | `hobbit` | `body: elven-cloak` | 1/1 | 1/14 |
 | [Arwen (Elf)](#arwen) | `elf` | `body: elven-cloak` | 1/1 | 1/14 |
-| [Éowyn (Shieldmaiden)](#eowyn) | `man` | `head: rohan-helm` | 1/1 | 1/14 |
+| [Éowyn (Shieldmaiden)](#eowyn) | `man` | `head: rohan-helm` | 1/1 | 2/14 |
 
 ---
 
@@ -31,7 +31,7 @@
 
 - **Race:** `hobbit`
 - **Default Loadout:** `weapon: sting`, `body: elven-cloak`, `accessory: one-ring`
-- **Signature Overlays Ready:** `3/3` *(Total: `3/14`)*
+- **Signature Overlays Ready:** `3/3` *(Total: `4/14`)*
 
 | Bare Base Sprite | Signature Default Loadout |
 | :---: | :---: |
@@ -53,7 +53,7 @@
 | `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | _Pending `PIDG-12` batch_ | ⏳ Pending `PIDG-12` |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![frodo + elven-cloak](qa-previews/frodo/body__elven-cloak.png) | ✅ Ready |
-| `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | _Pending `PIDG-12` batch_ | ⏳ Pending `PIDG-12` |
+| `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![frodo + gondor-mail](qa-previews/frodo/body__gondor-mail.png) | ✅ Ready |
 | `accessory` | **The One Ring** (`one-ring`) | ⭐ **Signature** | ![one-ring](../public/collectables/icons/one-ring.png) | ![frodo + one-ring](qa-previews/frodo/accessory__one-ring.png) | ✅ Ready |
 | `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `accessory` | **Horn of Gondor** (`horn-of-gondor`) | Deferred (Weekly) | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
@@ -351,7 +351,7 @@
 
 - **Race:** `man`
 - **Default Loadout:** `head: rohan-helm`
-- **Signature Overlays Ready:** `1/1` *(Total: `1/14`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `2/14`)*
 
 | Bare Base Sprite | Signature Default Loadout |
 | :---: | :---: |
@@ -372,7 +372,7 @@
 | `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `head` | **Rohan Helm** (`rohan-helm`) | ⭐ **Signature** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![eowyn + rohan-helm](qa-previews/eowyn/head__rohan-helm.png) | ✅ Ready |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | _Pending `PIDG-12` batch_ | ⏳ Pending `PIDG-12` |
-| `body` | **Lórien Elven Cloak** (`elven-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | _Pending `PIDG-12` batch_ | ⏳ Pending `PIDG-12` |
+| `body` | **Lórien Elven Cloak** (`elven-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![eowyn + elven-cloak](qa-previews/eowyn/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | _Pending `PIDG-12` batch_ | ⏳ Pending `PIDG-12` |
 | `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
