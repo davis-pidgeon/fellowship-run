@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-24.md",
   "approvedOption": "Option A with house/castle lights + accumulating snow revisions",
   "createdAt": "2026-12-08T04:21:30Z",
-  "updatedAt": "2026-12-09T19:18:00Z",
+  "updatedAt": "2026-12-09T19:21:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -336,7 +336,9 @@
         "pipeline/active/PIDG-24.json"
       ],
       "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app at iPhone viewport, QA screenshot uploaded to PIDG-24, t27 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-09T19:21:30Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-n6ubwtu2p-fellowship81.vercel.app) at iPhone viewport (393x852): modal fits comfortably inside safe areas (685.5px tall, top=83.2px, bottom=768.8px), Settings header + X close button stay pinned at top-right (32x32 target, unmoved on scroll), .settings-scroll smoothly scrolls down to reveal Events & Admin button, What's New fits cleanly inside the same bounds, X closes cleanly, 0 post-login console/page errors; 54/54 Vitest files (287/287 tests) + tsc/vite build passed."
     },
     {
       "id": "t27",
