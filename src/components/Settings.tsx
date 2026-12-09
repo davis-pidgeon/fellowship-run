@@ -248,139 +248,143 @@ export function Settings({
               </div>
             ) : (
               <>
-                <h2>Settings</h2>
-                <button
-                  type="button"
-                  className={"settings-whatsnew-card" + (hasUnread ? " unread" : "")}
-                  onClick={openWhatsNew}
-                >
-                  <div className="settings-whatsnew-copy">
-                    <span className="settings-whatsnew-title">📜 What&apos;s New</span>
-                    {latestRelease && (
-                      <span className="settings-whatsnew-sub">{latestRelease.title}</span>
-                    )}
-                  </div>
-                  <span className={hasUnread ? "settings-whatsnew-badge" : "settings-whatsnew-caughtup"}>
-                    {hasUnread ? "NEW" : "All caught up"}
-                  </span>
-                </button>
+                <div className="settings-modal-header">
+                  <h2>Settings</h2>
+                </div>
+                <div className="settings-scroll">
+                  <button
+                    type="button"
+                    className={"settings-whatsnew-card" + (hasUnread ? " unread" : "")}
+                    onClick={openWhatsNew}
+                  >
+                    <div className="settings-whatsnew-copy">
+                      <span className="settings-whatsnew-title">📜 What&apos;s New</span>
+                      {latestRelease && (
+                        <span className="settings-whatsnew-sub">{latestRelease.title}</span>
+                      )}
+                    </div>
+                    <span className={hasUnread ? "settings-whatsnew-badge" : "settings-whatsnew-caughtup"}>
+                      {hasUnread ? "NEW" : "All caught up"}
+                    </span>
+                  </button>
 
-                <CharacterPicker
-                  color={color}
-                  onColor={setColor}
-                  onPick={choose}
-                  saving={saving}
-                  currentCharacter={me.user.chosenCharacter}
-                  unlocks={me.unlocks}
-                />
+                  <CharacterPicker
+                    color={color}
+                    onColor={setColor}
+                    onPick={choose}
+                    saving={saving}
+                    currentCharacter={me.user.chosenCharacter}
+                    unlocks={me.unlocks}
+                  />
 
-                <section className="settings-notifications" aria-label="Notifications">
-                  <h3>Notifications</h3>
-                  {pushSupport === "ios-install-required" ? (
-                    <p className="settings-notif-note">
-                      Install Fellowship Run to your Home Screen first to enable iPhone push notifications.
-                    </p>
-                  ) : pushSupport === "unsupported" ? (
-                    <p className="settings-notif-note">
-                      Push notifications are not supported in this browser.
-                    </p>
-                  ) : (
-                    <>
-                      <div className="settings-notif-row">
-                        <div className="settings-notif-copy">
-                          <span className="settings-notif-title">Push Notifications</span>
-                          <span className="settings-notif-desc">
-                            New Fellowship runs, landmark milestones, and weekly awards.
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={pushEnabled}
-                          aria-label="Push Notifications"
-                          className={"settings-switch" + (pushEnabled ? " on" : "")}
-                          onClick={togglePush}
-                          disabled={pushBusy}
-                        >
-                          <span className="settings-switch-thumb" />
-                        </button>
-                      </div>
-
-                      {pushEnabled && (
-                        <div className="settings-notif-row settings-subnotif-row">
+                  <section className="settings-notifications" aria-label="Notifications">
+                    <h3>Notifications</h3>
+                    {pushSupport === "ios-install-required" ? (
+                      <p className="settings-notif-note">
+                        Install Fellowship Run to your Home Screen first to enable iPhone push notifications.
+                      </p>
+                    ) : pushSupport === "unsupported" ? (
+                      <p className="settings-notif-note">
+                        Push notifications are not supported in this browser.
+                      </p>
+                    ) : (
+                      <>
+                        <div className="settings-notif-row">
                           <div className="settings-notif-copy">
-                            <span className="settings-notif-title">Release notes &amp; new features</span>
+                            <span className="settings-notif-title">Push Notifications</span>
                             <span className="settings-notif-desc">
-                              Occasional alerts with screenshots when major updates ship.
+                              New Fellowship runs, landmark milestones, and weekly awards.
                             </span>
                           </div>
                           <button
                             type="button"
                             role="switch"
-                            aria-checked={releasePushEnabled}
-                            aria-label="Release notes & new features"
-                            className={"settings-switch" + (releasePushEnabled ? " on" : "")}
-                            onClick={toggleReleasePush}
-                            disabled={releasePushBusy || pushBusy}
+                            aria-checked={pushEnabled}
+                            aria-label="Push Notifications"
+                            className={"settings-switch" + (pushEnabled ? " on" : "")}
+                            onClick={togglePush}
+                            disabled={pushBusy}
                           >
                             <span className="settings-switch-thumb" />
                           </button>
                         </div>
-                      )}
-                    </>
-                  )}
-                  {pushSupport === "supported" && pushEnabled && (
-                    <div className="settings-test-push-row">
-                      <button
-                        type="button"
-                        className="settings-test-push-btn"
-                        onClick={sendTestPush}
-                        disabled={testPushBusy || pushBusy}
-                      >
-                        {testPushBusy ? "Sending…" : "Send Test Push"}
-                      </button>
-                    </div>
-                  )}
-                  {testPushOk && <p className="settings-notif-ok" role="status">{testPushOk}</p>}
-                  {pushError && <p className="settings-notif-error" role="alert">{pushError}</p>}
-                </section>
 
-                {ACTIVE_EVENT && (
-                  <section className="settings-events" aria-label="Events">
-                    <div className="settings-events-head">
-                      <h3>Events</h3>
-                      <span className="settings-event-pill">{ACTIVE_EVENT.badge}</span>
-                    </div>
-                    <div className="settings-notif-row">
-                      <div className="settings-notif-copy">
-                        <span className="settings-notif-title">Event Effects</span>
-                        <span className="settings-notif-desc">{ACTIVE_EVENT.description}</span>
+                        {pushEnabled && (
+                          <div className="settings-notif-row settings-subnotif-row">
+                            <div className="settings-notif-copy">
+                              <span className="settings-notif-title">Release notes &amp; new features</span>
+                              <span className="settings-notif-desc">
+                                Occasional alerts with screenshots when major updates ship.
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={releasePushEnabled}
+                              aria-label="Release notes & new features"
+                              className={"settings-switch" + (releasePushEnabled ? " on" : "")}
+                              onClick={toggleReleasePush}
+                              disabled={releasePushBusy || pushBusy}
+                            >
+                              <span className="settings-switch-thumb" />
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                    {pushSupport === "supported" && pushEnabled && (
+                      <div className="settings-test-push-row">
+                        <button
+                          type="button"
+                          className="settings-test-push-btn"
+                          onClick={sendTestPush}
+                          disabled={testPushBusy || pushBusy}
+                        >
+                          {testPushBusy ? "Sending…" : "Send Test Push"}
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={eventEffectsEnabled}
-                        aria-label="Event Effects"
-                        className={"settings-switch" + (eventEffectsEnabled ? " on" : "")}
-                        onClick={() => setEventEffectsEnabled(!eventEffectsEnabled)}
-                      >
-                        <span className="settings-switch-thumb" />
-                      </button>
-                    </div>
+                    )}
+                    {testPushOk && <p className="settings-notif-ok" role="status">{testPushOk}</p>}
+                    {pushError && <p className="settings-notif-error" role="alert">{pushError}</p>}
                   </section>
-                )}
 
-                {me.isAdmin && (
-                  <button
-                    className="admin-link-btn"
-                    onClick={() => {
-                      closeModal();
-                      navigate("/admin");
-                    }}
-                  >
-                    ⚔ Admin
-                  </button>
-                )}
+                  {ACTIVE_EVENT && (
+                    <section className="settings-events" aria-label="Events">
+                      <div className="settings-events-head">
+                        <h3>Events</h3>
+                        <span className="settings-event-pill">{ACTIVE_EVENT.badge}</span>
+                      </div>
+                      <div className="settings-notif-row">
+                        <div className="settings-notif-copy">
+                          <span className="settings-notif-title">Event Effects</span>
+                          <span className="settings-notif-desc">{ACTIVE_EVENT.description}</span>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={eventEffectsEnabled}
+                          aria-label="Event Effects"
+                          className={"settings-switch" + (eventEffectsEnabled ? " on" : "")}
+                          onClick={() => setEventEffectsEnabled(!eventEffectsEnabled)}
+                        >
+                          <span className="settings-switch-thumb" />
+                        </button>
+                      </div>
+                    </section>
+                  )}
+
+                  {me.isAdmin && (
+                    <button
+                      className="admin-link-btn"
+                      onClick={() => {
+                        closeModal();
+                        navigate("/admin");
+                      }}
+                    >
+                      ⚔ Admin
+                    </button>
+                  )}
+                </div>
               </>
             )}
           </div>

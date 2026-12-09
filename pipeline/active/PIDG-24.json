@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-24.md",
   "approvedOption": "Option A with house/castle lights + accumulating snow revisions",
   "createdAt": "2026-12-08T04:21:30Z",
-  "updatedAt": "2026-12-08T19:18:30Z",
+  "updatedAt": "2026-12-09T19:18:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -318,6 +318,28 @@
     },
     {
       "id": "t25",
+      "title": "Shrink Settings modal height/spacing, pin header & close button, and make Settings body cleanly scrollable on phone",
+      "files": [
+        "src/components/Settings.tsx",
+        "src/components/Settings.test.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "Settings modal fits comfortably inside mobile safe areas with compact spacing, pinned Settings title + X close button, scrollable .settings-scroll body (including Admin button & What's New), and passes Vitest + npm run build",
+      "status": "done",
+      "completedAt": "2026-12-09T19:19:30Z"
+    },
+    {
+      "id": "t26",
+      "title": "Push release/next-release, verify live Stage Preview on iPhone viewport (Settings close button, scrollability, Admin/Events/What's New), update Stage alias, upload QA PNG, return PIDG-24 to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-24.json"
+      ],
+      "acceptance": "Live Stage Preview verified on https://fellowship-run-stage.vercel.app at iPhone viewport, QA screenshot uploaded to PIDG-24, t27 set to waiting_approval, PIDG-24 transitioned to pipeline:ready-for-qa",
+      "status": "in_progress"
+    },
+    {
+      "id": "t27",
       "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
       "files": [
         "pipeline/CONTEXT.md"

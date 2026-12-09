@@ -310,4 +310,33 @@ describe("Settings notifications toggle", () => {
     expect(eventToggle).toHaveAttribute("aria-checked", "true");
     expect(window.localStorage.getItem(EVENT_EFFECTS_STORAGE_KEY)).toBe("1");
   });
+
+  it("renders a pinned header, scrollable settings container, and reachable close button even for admins", () => {
+    render(
+      <MemoryRouter>
+        <Settings
+          me={{
+            ...baseMe,
+            isAdmin: true,
+            user: { ...baseMe.user, pushEnabled: true },
+          }}
+          refresh={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+
+    const dialog = screen.getByRole("dialog");
+    const modal = dialog.querySelector(".settings-modal");
+    expect(modal).not.toBeNull();
+    expect(modal?.querySelector(".settings-modal-header h2")).toHaveTextContent("Settings");
+    const scrollBox = modal?.querySelector(".settings-scroll");
+    expect(scrollBox).not.toBeNull();
+    expect(within(scrollBox as HTMLElement).getByRole("button", { name: /Admin/i })).toBeInTheDocument();
+
+    const closeBtn = within(modal as HTMLElement).getByRole("button", { name: "Close" });
+    expect(closeBtn.parentElement).toBe(modal);
+    fireEvent.click(closeBtn);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });
