@@ -50,7 +50,8 @@
         "api/loadout.test.ts"
       ],
       "acceptance": "Retroactive Dec 1+ and auto-synced runs evaluate and persist user_unlocks (seen_at null); GET /api/me returns unlocks, unseenUnlocks, unlockProgress; POST /api/me?kind=unlock-seen marks seen_at; 12/12 Vercel api/ cap preserved; npm test passes",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-10T14:41:30Z"
     },
     {
       "id": "t3",
@@ -63,13 +64,13 @@
         "src/components/ProfileDetail.tsx",
         "src/components/UnlockReveal.tsx",
         "src/pages/Dashboard.tsx",
-        "src/index.css",
+        "src/styles.css",
         "src/components/Loadout.test.tsx",
         "src/components/Collection.test.tsx",
         "src/components/UnlockReveal.test.tsx"
       ],
       "acceptance": "Gear Up shows owned + locked active-event items with progress/lock; Armory shows All/Unlocked/Seasonal/Challenges filters + progress bars; UnlockReveal fires automatically for unseen unlocks; npm test and npm run build pass",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t4",

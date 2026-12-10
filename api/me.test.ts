@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { buildRankingRows, handlePreviewLogin, handleReleaseSeen, isPreviewLoginAllowed } from "./me.js";
+import { buildRankingRows, handlePreviewLogin, handleReleaseSeen, handleUnlockSeen, isPreviewLoginAllowed } from "./me.js";
+import { evaluateUserUnlocks } from "./_lib/unlocks.js";
 import { RELEASE_NOTES } from "../shared/release-notes.js";
 import type { FellowshipInput } from "../shared/weekly.js";
 import type { Fellowship, RunActivity } from "../shared/types.js";
@@ -126,5 +127,84 @@ describe("handleReleaseSeen", () => {
     const expectedIds = RELEASE_NOTES.map((r) => r.id);
     expect(updates).toHaveLength(1);
     expect(postJson).toHaveBeenCalledWith({ seenReleaseIds: expect.arrayContaining(expectedIds) });
+  });
+});
+
+describe("handleUnlockSeen & evaluateUserUnlocks", () => {
+  it("evaluates retroactive December runs, persists new unlocks, and reports unseenUnlocks + progress", async () => {
+    const unlockUpserts: unknown[] = [];
+    const db = {
+      from: (table: string) => {
+        if (table === "activities") {
+          return {
+            select: () => ({
+              eq: async () => ({
+                data: [
+                  { distance_miles: 10, sport_type: "Run", run_date: "2026-12-02T12:00:00Z", moving_seconds: 5000, athlete_count: 1 },
+                  { distance_miles: 16, sport_type: "Run", run_date: "2026-12-08T12:00:00Z", moving_seconds: 8000, athlete_count: 1 },
+                ],
+              }),
+            }),
+          };
+        }
+        if (table === "weekly_awards") {
+          return { select: () => ({ eq: async () => ({ data: [] }) }) };
+        }
+        if (table === "user_unlocks") {
+          return {
+            select: () => ({
+              eq: async () => ({
+                data: [{ collectable_key: "rudolph-nose", seen_at: "2026-12-03T00:00:00Z" }],
+              }),
+            }),
+            upsert: async (rows: unknown[]) => {
+              unlockUpserts.push(...rows);
+              return { error: null };
+            },
+          };
+        }
+        throw new Error(`Unexpected table ${table}`);
+      },
+    } as unknown as Parameters<typeof evaluateUserUnlocks>[0];
+
+    const res = await evaluateUserUnlocks(db, "u1", {}, { now: new Date("2026-12-10T12:00:00Z") });
+    expect(res.newlyUnlocked).toEqual(["santa-hat", "santa-coat"]);
+    expect(res.unlocks).toEqual(["rudolph-nose", "santa-hat", "santa-coat"]);
+    expect(res.unseenUnlocks).toEqual(["santa-hat", "santa-coat"]);
+    expect(res.unlockProgress["candy-cane"]).toEqual({ current: 26, target: 50 });
+    expect(unlockUpserts).toEqual([
+      { user_id: "u1", collectable_key: "santa-hat" },
+      { user_id: "u1", collectable_key: "santa-coat" },
+    ]);
+  });
+
+  it("marks unlock keys as seen on POST /api/me?kind=unlock-seen", async () => {
+    const updates: unknown[] = [];
+    const db = {
+      from: () => ({
+        update: (vals: unknown) => {
+          updates.push(vals);
+          return {
+            eq: () => ({
+              in: () => ({
+                is: async () => ({ error: null }),
+              }),
+            }),
+          };
+        },
+      }),
+    } as unknown as Parameters<typeof handleUnlockSeen>[3];
+
+    const postJson = vi.fn();
+    const postRes = { status: vi.fn(() => ({ json: postJson })), end: vi.fn() } as unknown as Parameters<typeof handleUnlockSeen>[1];
+    await handleUnlockSeen(
+      { method: "POST", body: { keys: ["santa-hat", "rudolph-nose"] } } as Parameters<typeof handleUnlockSeen>[0],
+      postRes,
+      "u1",
+      db
+    );
+    expect(postRes.status).toHaveBeenCalledWith(200);
+    expect(updates).toHaveLength(1);
+    expect(postJson).toHaveBeenCalledWith({ ok: true, keys: ["santa-hat", "rudolph-nose"] });
   });
 });
