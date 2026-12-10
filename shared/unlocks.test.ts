@@ -1,14 +1,15 @@
 import { describe, it, expect } from "vitest";
 import {
-  ruleSatisfied, evaluateUnlocks, unlockProgress, arcsCompleted, buildSnapshot, computeNewUnlocks,
+  ruleSatisfied, evaluateUnlocks, unlockProgress, collectUnlockProgress, arcsCompleted, buildSnapshot, computeNewUnlocks,
   type UnlockSnapshot,
 } from "./unlocks";
-import type { Collectable } from "./collectables";
+import { COLLECTABLES, type Collectable } from "./collectables";
 import { SIDE_QUESTS } from "./sidequests";
 
 const snap = (over: Partial<UnlockSnapshot> = {}): UnlockSnapshot => ({
   lifetimeMiles: 0, longestRunMiles: 0, weeklyScopes: new Set(), distinctSportTypes: new Set(),
-  milesBySportType: new Map(), completedArcs: new Set(), groupRunCount: 0, ...over,
+  milesBySportType: new Map(), completedArcs: new Set(), groupRunCount: 0,
+  bestMilesByMonth: new Map(), currentMonthMiles: new Map(), ...over,
 });
 
 describe("ruleSatisfied", () => {
@@ -39,6 +40,10 @@ describe("ruleSatisfied", () => {
     expect(ruleSatisfied({ type: "group_run" }, snap({ groupRunCount: 1 }))).toBe(true);
     expect(ruleSatisfied({ type: "group_run", count: 3 }, snap({ groupRunCount: 2 }))).toBe(false);
   });
+  it("month_distance: checks best single-year monthly total", () => {
+    expect(ruleSatisfied({ type: "month_distance", month: 12, miles: 25 }, snap({ bestMilesByMonth: new Map([[12, 25]]) }))).toBe(true);
+    expect(ruleSatisfied({ type: "month_distance", month: 12, miles: 25 }, snap({ bestMilesByMonth: new Map([[12, 24.9]]) }))).toBe(false);
+  });
 });
 
 describe("evaluateUnlocks", () => {
@@ -55,6 +60,17 @@ describe("evaluateUnlocks", () => {
 describe("unlockProgress", () => {
   it("reports current/target for measurable rules", () => {
     expect(unlockProgress({ type: "distance", miles: 250 }, snap({ lifetimeMiles: 180 }))).toEqual({ current: 180, target: 250 });
+  });
+  it("reports current/target for month_distance using current year month total", () => {
+    expect(unlockProgress({ type: "month_distance", month: 12, miles: 25 }, snap({
+      bestMilesByMonth: new Map([[12, 30]]),
+      currentMonthMiles: new Map([[12, 12.4]]),
+    }))).toEqual({ current: 12.4, target: 25 });
+  });
+  it("collectUnlockProgress populates progress for measurable catalog items", () => {
+    const progress = collectUnlockProgress(COLLECTABLES, snap({ currentMonthMiles: new Map([[12, 14]]) }));
+    expect(progress["santa-coat"]).toEqual({ current: 14, target: 25 });
+    expect(progress["candy-cane"]).toEqual({ current: 14, target: 50 });
   });
   it("returns null for binary rules", () => {
     expect(unlockProgress({ type: "weekly_placement", scope: "member" }, snap())).toBeNull();
@@ -91,6 +107,43 @@ describe("buildSnapshot", () => {
     expect(s.weeklyScopes.has("member")).toBe(true);
     expect(s.completedArcs.has("elves")).toBe(true);
     expect(s.groupRunCount).toBe(2);
+  });
+
+  it("buckets monthly totals per UTC year so past Decembers never stack with current December", () => {
+    const s = buildSnapshot({
+      activities: [
+        { distanceMiles: 15, sportType: "Run", runDate: "2025-12-05T10:00:00Z" },
+        { distanceMiles: 8, sportType: "Run", runDate: "2026-12-01T10:00:00Z" },
+        { distanceMiles: 6, sportType: "Run", runDate: "2026-12-10T10:00:00Z" },
+        { distanceMiles: 10, sportType: "Run", runDate: "2026-11-30T10:00:00Z" },
+      ],
+      weeklyScopes: [],
+      completedArcs: [],
+      groupRunCount: 0,
+      now: new Date("2026-12-10T14:30:00Z"),
+    });
+    expect(s.currentMonthMiles.get(12)).toBe(14);
+    expect(s.bestMilesByMonth.get(12)).toBe(15);
+    expect(computeNewUnlocks(s, [])).toEqual(["santa-hat", "rudolph-nose"]);
+  });
+
+  it("unlocks all 4 Christmas items once December 2026 hits 50+ miles", () => {
+    const s = buildSnapshot({
+      activities: [
+        { distanceMiles: 25, sportType: "Run", runDate: "2026-12-02" },
+        { distanceMiles: 25, sportType: "Run", runDate: "2026-12-09" },
+      ],
+      weeklyScopes: [],
+      completedArcs: [],
+      groupRunCount: 0,
+      now: new Date("2026-12-10T14:30:00Z"),
+    });
+    expect(computeNewUnlocks(s, [])).toEqual([
+      "candy-cane",
+      "santa-hat",
+      "santa-coat",
+      "rudolph-nose",
+    ]);
   });
 });
 

@@ -1,0 +1,216 @@
+{
+  "issueId": "PIDG-27",
+  "title": "Holiday Wearables: Santa Hat, Santa Coat, Rudolph Nose & Festive Gear",
+  "projectSlug": "fellowship-run",
+  "branch": "release/next-release",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-27.md",
+  "scope": "holiday-wearables-and-unlock-infra",
+  "status": "in_progress",
+  "resumeAfter": null,
+  "cooldownReason": null,
+  "styleAnchor": {
+    "bareBase": "public/sprites/_orig/aragorn.png",
+    "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
+    "goldenStandardRefs": [
+      "public/sprites/_orig/aragorn.png",
+      "public/collectables/overlays/gandalf/head__gandalf-hat.png",
+      "public/collectables/overlays/frodo/body__elven-cloak.png",
+      "public/collectables/overlays/aragorn/body__gondor-mail.png",
+      "public/collectables/overlays/gimli/weapon__gimli-axe.png"
+    ],
+    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, rich festive crimson/white/gold pixel palette harmonized with Fellowship Run's muted pixel art. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); candy-cane held at ~20-30 deg diagonal tilt through viewer's-left low hanging fist; santa-coat parts cleanly below beards; rudolph-nose sits at center-face nose coordinate without obscuring 2px slit eyes; santa-hat fits snugly without covering faces/eyes/beards."
+  },
+  "createdAt": "2026-12-10T14:37:30Z",
+  "updatedAt": "2026-12-10T14:37:30Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Shared catalog, month_distance unlock rules, 0011_unlock_seen.sql migration, and unit tests",
+      "files": [
+        "shared/collectables.ts",
+        "shared/unlocks.ts",
+        "shared/collectables.test.ts",
+        "shared/unlocks.test.ts",
+        "src/components/Collection.test.tsx",
+        "supabase/migrations/0011_unlock_seen.sql"
+      ],
+      "acceptance": "month_distance rule, eventId, secret flag, 4 universal Christmas items (rudolph-nose 1mi, santa-hat 12mi, santa-coat 25mi, candy-cane 50mi), 0011_unlock_seen.sql, and unit tests pass npm test",
+      "status": "done",
+      "completedAt": "2026-12-10T14:40:30Z"
+    },
+    {
+      "id": "t2",
+      "title": "Server unlock evaluation helper, /api/me progress & unseenUnlocks, POST /api/me?kind=unlock-seen, and API tests",
+      "files": [
+        "api/_lib/unlocks.ts",
+        "api/_lib/syncUser.ts",
+        "api/me.ts",
+        "api/me.test.ts",
+        "api/loadout.test.ts"
+      ],
+      "acceptance": "Retroactive Dec 1+ and auto-synced runs evaluate and persist user_unlocks (seen_at null); GET /api/me returns unlocks, unseenUnlocks, unlockProgress; POST /api/me?kind=unlock-seen marks seen_at; 12/12 Vercel api/ cap preserved; npm test passes",
+      "status": "in_progress"
+    },
+    {
+      "id": "t3",
+      "title": "UI: clutter-free Gear Up + Armory filters/progress + UnlockReveal festive boot queue + component tests",
+      "files": [
+        "src/api-client.ts",
+        "src/components/Loadout.tsx",
+        "src/components/Collection.tsx",
+        "src/components/Passport.tsx",
+        "src/components/ProfileDetail.tsx",
+        "src/components/UnlockReveal.tsx",
+        "src/pages/Dashboard.tsx",
+        "src/index.css",
+        "src/components/Loadout.test.tsx",
+        "src/components/Collection.test.tsx",
+        "src/components/UnlockReveal.test.tsx"
+      ],
+      "acceptance": "Gear Up shows owned + locked active-event items with progress/lock; Armory shows All/Unlocked/Seasonal/Challenges filters + progress bars; UnlockReveal fires automatically for unseen unlocks; npm test and npm run build pass",
+      "status": "pending"
+    },
+    {
+      "id": "t4",
+      "title": "Visual Prototype Gate: generate 4 Armory icons + 4 cross-race overlay prototypes (frodo+rudolph-nose, gimli+santa-hat, eowyn+santa-coat, aragorn+candy-cane), upload PNG sheets for @davispidgeon81 sign-off",
+      "files": [
+        "public/collectables/icons/rudolph-nose.png",
+        "public/collectables/icons/santa-hat.png",
+        "public/collectables/icons/santa-coat.png",
+        "public/collectables/icons/candy-cane.png",
+        "public/collectables/overlays/frodo/accessory__rudolph-nose.png",
+        "public/collectables/overlays/gimli/head__santa-hat.png",
+        "public/collectables/overlays/eowyn/body__santa-coat.png",
+        "public/collectables/overlays/aragorn/weapon__candy-cane.png"
+      ],
+      "acceptance": "4 icons + 4 cross-race AI-edited overlays extracted and visually verified; PNG comparison sheets uploaded to PIDG-27; @davispidgeon81 visual sign-off requested",
+      "status": "pending"
+    },
+    {
+      "id": "t5",
+      "title": "Holiday overlays Batch 1 (5): rudolph-nose for sam, aragorn, legolas, gimli, gandalf",
+      "files": [
+        "public/collectables/overlays/sam/accessory__rudolph-nose.png",
+        "public/collectables/overlays/aragorn/accessory__rudolph-nose.png",
+        "public/collectables/overlays/legolas/accessory__rudolph-nose.png",
+        "public/collectables/overlays/gimli/accessory__rudolph-nose.png",
+        "public/collectables/overlays/gandalf/accessory__rudolph-nose.png"
+      ],
+      "acceptance": "All 5 overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t6",
+      "title": "Holiday overlays Batch 2 (5): rudolph-nose for boromir, merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/boromir/accessory__rudolph-nose.png",
+        "public/collectables/overlays/merry/accessory__rudolph-nose.png",
+        "public/collectables/overlays/pippin/accessory__rudolph-nose.png",
+        "public/collectables/overlays/arwen/accessory__rudolph-nose.png",
+        "public/collectables/overlays/eowyn/accessory__rudolph-nose.png"
+      ],
+      "acceptance": "All 5 overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t7",
+      "title": "Holiday overlays Batch 3 (5): santa-hat for frodo, sam, aragorn, legolas, gandalf",
+      "files": [
+        "public/collectables/overlays/frodo/head__santa-hat.png",
+        "public/collectables/overlays/sam/head__santa-hat.png",
+        "public/collectables/overlays/aragorn/head__santa-hat.png",
+        "public/collectables/overlays/legolas/head__santa-hat.png",
+        "public/collectables/overlays/gandalf/head__santa-hat.png"
+      ],
+      "acceptance": "All 5 overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t8",
+      "title": "Holiday overlays Batch 4 (5): santa-hat for boromir, merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/boromir/head__santa-hat.png",
+        "public/collectables/overlays/merry/head__santa-hat.png",
+        "public/collectables/overlays/pippin/head__santa-hat.png",
+        "public/collectables/overlays/arwen/head__santa-hat.png",
+        "public/collectables/overlays/eowyn/head__santa-hat.png"
+      ],
+      "acceptance": "All 5 overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t9",
+      "title": "Holiday overlays Batch 5 (5): santa-coat for frodo, sam, aragorn, legolas, gimli",
+      "files": [
+        "public/collectables/overlays/frodo/body__santa-coat.png",
+        "public/collectables/overlays/sam/body__santa-coat.png",
+        "public/collectables/overlays/aragorn/body__santa-coat.png",
+        "public/collectables/overlays/legolas/body__santa-coat.png",
+        "public/collectables/overlays/gimli/body__santa-coat.png"
+      ],
+      "acceptance": "All 5 overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t10",
+      "title": "Holiday overlays Batch 6 (5): santa-coat for gandalf, boromir, merry, pippin, arwen",
+      "files": [
+        "public/collectables/overlays/gandalf/body__santa-coat.png",
+        "public/collectables/overlays/boromir/body__santa-coat.png",
+        "public/collectables/overlays/merry/body__santa-coat.png",
+        "public/collectables/overlays/pippin/body__santa-coat.png",
+        "public/collectables/overlays/arwen/body__santa-coat.png"
+      ],
+      "acceptance": "All 5 overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t11",
+      "title": "Holiday overlays Batch 7 (5): candy-cane for frodo, sam, legolas, gimli, gandalf",
+      "files": [
+        "public/collectables/overlays/frodo/weapon__candy-cane.png",
+        "public/collectables/overlays/sam/weapon__candy-cane.png",
+        "public/collectables/overlays/legolas/weapon__candy-cane.png",
+        "public/collectables/overlays/gimli/weapon__candy-cane.png",
+        "public/collectables/overlays/gandalf/weapon__candy-cane.png"
+      ],
+      "acceptance": "All 5 overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t12",
+      "title": "Holiday overlays Batch 8 (5): candy-cane for boromir, merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/boromir/weapon__candy-cane.png",
+        "public/collectables/overlays/merry/weapon__candy-cane.png",
+        "public/collectables/overlays/pippin/weapon__candy-cane.png",
+        "public/collectables/overlays/arwen/weapon__candy-cane.png",
+        "public/collectables/overlays/eowyn/weapon__candy-cane.png"
+      ],
+      "acceptance": "All 5 overlays extracted, composite-verified, and committed",
+      "status": "pending"
+    },
+    {
+      "id": "t13",
+      "title": "QA matrix, Stage DB migration (0011_unlock_seen.sql), Stage Preview verification & alias, upload QA sheets, transition to pipeline:ready-for-qa",
+      "files": [
+        "scripts/make-qa-md.py",
+        "docs/wearables-qa.md",
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-27.json"
+      ],
+      "acceptance": "44/44 holiday overlays + 4/4 icons verified, Stage DB migrated, npm test + npm run build pass, Stage Preview verified at https://fellowship-run-stage.vercel.app, QA sheets uploaded to PIDG-27, issue moved to pipeline:ready-for-qa",
+      "status": "pending"
+    },
+    {
+      "id": "t14",
+      "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
+      "files": [
+        "pipeline/CONTEXT.md"
+      ],
+      "acceptance": "0011_unlock_seen.sql applied to Prod (qdwuzvztnzxtouowjmjx), release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-27 moved to pipeline:released",
+      "status": "pending"
+    }
+  ]
+}

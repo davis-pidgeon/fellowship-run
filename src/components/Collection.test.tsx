@@ -10,10 +10,11 @@ describe("Collection", () => {
     expect(container.querySelectorAll(".collection-tile")).toHaveLength(expected);
   });
 
-  it("shows every default-tier item as owned (no lock) on the all-free launch catalog", () => {
+  it("shows every default-tier item as owned and unlockable items as locked until earned", () => {
+    const expectedLocked = COLLECTABLES.filter((c) => c.kind === "item" && c.tier === "unlockable").length;
     const { container, getByText } = render(<Collection kind="item" unlocks={[]} />);
-    expect(container.querySelectorAll(".collection-tile.locked")).toHaveLength(0);
-    expect(container.querySelectorAll(".collection-lock")).toHaveLength(0);
+    expect(container.querySelectorAll(".collection-tile.locked")).toHaveLength(expectedLocked);
+    expect(container.querySelectorAll(".collection-lock")).toHaveLength(expectedLocked);
     // owned tiles show the collectable's name, not the unlock hint
     expect(getByText("Andúril")).toBeInTheDocument();
     expect(getByText("The One Ring")).toBeInTheDocument();
