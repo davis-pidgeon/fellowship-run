@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-12.md",
   "scope": "universal-body-slot",
-  "status": "waiting_approval",
+  "status": "in_progress",
   "resumeAfter": null,
   "cooldownReason": null,
   "styleAnchor": {
@@ -21,7 +21,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody muted Tolkien earth tones. Real AI image-edit of that exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); cloaks drape over shoulders & flow behind body/legs parting cleanly below beards."
   },
   "createdAt": "2026-12-05T03:51:00Z",
-  "updatedAt": "2026-12-10T09:32:00Z",
+  "updatedAt": "2026-12-10T11:33:45Z",
   "tasks": [
     {
       "id": "t1",
@@ -142,6 +142,29 @@
       "status": "done",
       "completedAt": "2026-12-10T09:32:00Z",
       "notes": "Verified 33/33 Body overlays (24/24 new PIDG-12) in docs/wearables-qa.md; 54/54 Vitest files (287/287 tests) + tsc -b && vite build passed; 12/12 Vercel api/ cap preserved; live Stage Preview verified at https://fellowship-run-stage.vercel.app (aliased to https://fellowship-ctinmwymn-fellowship81.vercel.app) across Gimli+grey-cloak, Frodo+gondor-mail (with hero-switch carryover), Eowyn+elven-cloak, Arwen+gondor-mail/grey-cloak, reload persistence, and Map marker with 0 post-login console/page/HTTP>=400 errors."
+    },
+    {
+      "id": "t8b",
+      "title": "QA Fix: make Frodo's One Ring overlay crisply visible over Gondor Mail armor",
+      "files": [
+        "public/collectables/overlays/frodo/accessory__one-ring.png",
+        "docs/qa-previews/frodo/accessory__one-ring.png",
+        "docs/qa-previews/frodo/default-loadout.png",
+        "docs/qa-previews/frodo/strip.png",
+        "pipeline/active/PIDG-12.json"
+      ],
+      "acceptance": "Frodo wearing gondor-mail + one-ring clearly shows the gold One Ring and chain on top of the White Tree armor on both desktop and mobile; npm test and npm run build pass",
+      "status": "done",
+      "completedAt": "2026-12-10T11:33:14Z"
+    },
+    {
+      "id": "t8c",
+      "title": "Push QA fix, re-verify Stage Preview (fellowship-run-stage.vercel.app), upload screenshots, return PIDG-12 to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/active/PIDG-12.json"
+      ],
+      "acceptance": "Stage Preview verified with Frodo wearing gondor-mail + one-ring + sting, QA screenshot uploaded to PIDG-12, issue moved to pipeline:ready-for-qa",
+      "status": "in_progress"
     },
     {
       "id": "t9",
