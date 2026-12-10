@@ -36,6 +36,14 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
   return navigator.serviceWorker.register("/sw.js");
 }
 
+let syncedEndpointForSession: string | null = null;
+let syncInFlight: Promise<boolean> | null = null;
+
+export function resetPushSyncCacheForTests(): void {
+  syncedEndpointForSession = null;
+  syncInFlight = null;
+}
+
 export async function enablePushNotifications(vapidPublicKey?: string): Promise<void> {
   const key = (vapidPublicKey ?? import.meta.env.VITE_VAPID_PUBLIC_KEY ?? "").trim();
   if (!key) {
@@ -59,6 +67,45 @@ export async function enablePushNotifications(vapidPublicKey?: string): Promise<
   }
 
   await api.savePushSubscription(subscription.toJSON(), true);
+  syncedEndpointForSession = subscription.endpoint;
+}
+
+/**
+ * Silently verifies the browser's PushSubscription on app boot when the user has
+ * push enabled and permission already granted, re-subscribing or re-persisting once per session.
+ */
+export async function syncExistingPushSubscription(vapidPublicKey?: string): Promise<boolean> {
+  if (getPushSupportState() !== "supported") return false;
+  if (Notification.permission !== "granted") return false;
+  if (syncedEndpointForSession !== null) return false;
+  if (syncInFlight) return syncInFlight;
+
+  syncInFlight = (async () => {
+    try {
+      await registerServiceWorker();
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        const key = (vapidPublicKey ?? import.meta.env.VITE_VAPID_PUBLIC_KEY ?? "").trim();
+        if (!key) return false;
+        const applicationServerKey = urlBase64ToUint8Array(key);
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: applicationServerKey.buffer as ArrayBuffer,
+        });
+      }
+
+      await api.savePushSubscription(subscription.toJSON(), true);
+      syncedEndpointForSession = subscription.endpoint;
+      return true;
+    } catch {
+      return false;
+    } finally {
+      syncInFlight = null;
+    }
+  })();
+
+  return syncInFlight;
 }
 
 export async function disablePushNotifications(): Promise<void> {
@@ -72,4 +119,5 @@ export async function disablePushNotifications(): Promise<void> {
     }
   }
   await api.removePushSubscription(endpoint);
+  syncedEndpointForSession = null;
 }
