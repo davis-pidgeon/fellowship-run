@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-12.md",
   "scope": "universal-body-slot",
-  "status": "in_progress",
+  "status": "waiting_approval",
   "resumeAfter": null,
   "cooldownReason": null,
   "styleAnchor": {
@@ -21,7 +21,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody muted Tolkien earth tones. Real AI image-edit of that exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); cloaks drape over shoulders & flow behind body/legs parting cleanly below beards."
   },
   "createdAt": "2026-12-05T03:51:00Z",
-  "updatedAt": "2026-12-10T09:17:45Z",
+  "updatedAt": "2026-12-10T09:25:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -126,6 +126,7 @@
       ],
       "acceptance": "All 4 grey-cloak Batch B overlays extracted, composite-verified, and committed",
       "status": "done",
+      "commit": "409c870",
       "completedAt": "2026-12-10T09:17:45Z"
     },
     {
@@ -133,10 +134,14 @@
       "title": "Refresh QA matrix (33/33 Body), run npm test + npm run build, verify Stage Preview, upload QA sheets, transition to pipeline:ready-for-qa",
       "files": [
         "docs/wearables-qa.md",
-        "docs/qa-previews/"
+        "docs/qa-previews/",
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-12.json"
       ],
       "acceptance": "33/33 Body overlays complete, npm test + npm run build pass, Stage Preview verified, QA sheets uploaded to Linear, PIDG-12 moved to pipeline:ready-for-qa",
-      "status": "pending"
+      "status": "done",
+      "completedAt": "2026-12-10T09:25:30Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-njk2aj10w-fellowship81.vercel.app) at iPhone viewport (393x852): Gear Up -> Body shows '3 available · 3 total' across Gimli/Frodo/Merry/Arwen/Eowyn, all 33/33 Body overlay PNGs return HTTP 200 and render cleanly, hero+Body loadout persists across reload, 0 post-login console/page errors, 54/54 Vitest suites (287/287 tests) + tsc/vite build + scripts/make-qa-md.py (24/24 PIDG-12, 33/33 total body) passed."
     },
     {
       "id": "t9",
@@ -145,7 +150,7 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-12 moved to pipeline:released",
-      "status": "pending"
+      "status": "waiting_approval"
     }
   ]
 }
