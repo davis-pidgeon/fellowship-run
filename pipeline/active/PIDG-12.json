@@ -21,7 +21,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody muted Tolkien earth tones. Real AI image-edit of that exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); cloaks drape over shoulders & flow behind body/legs parting cleanly below beards."
   },
   "createdAt": "2026-12-05T03:51:00Z",
-  "updatedAt": "2026-12-10T09:25:30Z",
+  "updatedAt": "2026-12-10T09:32:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -140,8 +140,8 @@
       ],
       "acceptance": "33/33 Body overlays complete, npm test + npm run build pass, Stage Preview verified, QA sheets uploaded to Linear, PIDG-12 moved to pipeline:ready-for-qa",
       "status": "done",
-      "completedAt": "2026-12-10T09:25:30Z",
-      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-njk2aj10w-fellowship81.vercel.app) at iPhone viewport (393x852): Gear Up -> Body shows '3 available · 3 total' across Gimli/Frodo/Merry/Arwen/Eowyn, all 33/33 Body overlay PNGs return HTTP 200 and render cleanly, hero+Body loadout persists across reload, 0 post-login console/page errors, 54/54 Vitest suites (287/287 tests) + tsc/vite build + scripts/make-qa-md.py (24/24 PIDG-12, 33/33 total body) passed."
+      "completedAt": "2026-12-10T09:32:00Z",
+      "notes": "Verified 33/33 Body overlays (24/24 new PIDG-12) in docs/wearables-qa.md; 54/54 Vitest files (287/287 tests) + tsc -b && vite build passed; 12/12 Vercel api/ cap preserved; live Stage Preview verified at https://fellowship-run-stage.vercel.app (aliased to https://fellowship-ctinmwymn-fellowship81.vercel.app) across Gimli+grey-cloak, Frodo+gondor-mail (with hero-switch carryover), Eowyn+elven-cloak, Arwen+gondor-mail/grey-cloak, reload persistence, and Map marker with 0 post-login console/page/HTTP>=400 errors."
     },
     {
       "id": "t9",
