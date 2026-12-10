@@ -21,7 +21,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody muted Tolkien earth tones. Real AI image-edit of that exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); cloaks drape over shoulders & flow behind body/legs parting cleanly below beards."
   },
   "createdAt": "2026-12-05T03:51:00Z",
-  "updatedAt": "2026-12-10T04:16:00Z",
+  "updatedAt": "2026-12-10T04:26:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -112,7 +112,8 @@
         "public/collectables/overlays/boromir/body__grey-cloak.png"
       ],
       "acceptance": "All 5 grey-cloak Batch A overlays extracted, composite-verified, and committed",
-      "status": "pending"
+      "status": "done",
+      "completedAt": "2026-12-10T04:26:00Z"
     },
     {
       "id": "t7",
