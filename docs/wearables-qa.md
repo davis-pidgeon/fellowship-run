@@ -6,7 +6,7 @@
 - **Golden-Standard Bare Hero Bases (`gs1` + `gs2`):** `11/11` complete
 - **Armory Icons (`gs3`):** `14/14` complete
 - **Signature Overlays (`PIDG-5`):** `20/20` complete
-- **Universal Body Overlays (`PIDG-12` new):** `20/24` complete *(Total Body Slot: `29/33`)*
+- **Universal Body Overlays (`PIDG-12` new):** `24/24` complete *(Total Body Slot: `33/33`)*
 - **Deferred Cross-Character Overlays (`PIDG-13`–`PIDG-16`):** `0/110` complete
 
 ## Hero Summary
@@ -19,10 +19,10 @@
 | [Gimli (Dwarf)](#gimli) | `dwarf` | `weapon: gimli-axe`, `head: dwarven-helm` | 2/2 | 5/14 |
 | [Gandalf (Wizard)](#gandalf) | `wizard` | `weapon: gandalf-staff`, `head: gandalf-hat`, `body: grey-cloak` | 3/3 | 5/14 |
 | [Boromir (Warrior)](#boromir) | `man` | `body: gondor-mail`, `accessory: horn-of-gondor` | 2/2 | 4/14 |
-| [Merry (Hobbit)](#merry) | `hobbit` | `body: elven-cloak` | 1/1 | 2/14 |
-| [Pippin (Hobbit)](#pippin) | `hobbit` | `body: elven-cloak` | 1/1 | 2/14 |
-| [Arwen (Elf)](#arwen) | `elf` | `body: elven-cloak` | 1/1 | 2/14 |
-| [Éowyn (Shieldmaiden)](#eowyn) | `man` | `head: rohan-helm` | 1/1 | 3/14 |
+| [Merry (Hobbit)](#merry) | `hobbit` | `body: elven-cloak` | 1/1 | 3/14 |
+| [Pippin (Hobbit)](#pippin) | `hobbit` | `body: elven-cloak` | 1/1 | 3/14 |
+| [Arwen (Elf)](#arwen) | `elf` | `body: elven-cloak` | 1/1 | 3/14 |
+| [Éowyn (Shieldmaiden)](#eowyn) | `man` | `head: rohan-helm` | 1/1 | 4/14 |
 
 ---
 
@@ -255,7 +255,7 @@
 
 - **Race:** `hobbit`
 - **Default Loadout:** `body: elven-cloak`
-- **Signature Overlays Ready:** `1/1` *(Total: `2/14`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `3/14`)*
 
 | Bare Base Sprite | Signature Default Loadout |
 | :---: | :---: |
@@ -275,7 +275,7 @@
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | _Pending `PIDG-12` batch_ | ⏳ Pending `PIDG-12` |
+| `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![merry + grey-cloak](qa-previews/merry/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![merry + elven-cloak](qa-previews/merry/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![merry + gondor-mail](qa-previews/merry/body__gondor-mail.png) | ✅ Ready |
 | `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
@@ -287,7 +287,7 @@
 
 - **Race:** `hobbit`
 - **Default Loadout:** `body: elven-cloak`
-- **Signature Overlays Ready:** `1/1` *(Total: `2/14`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `3/14`)*
 
 | Bare Base Sprite | Signature Default Loadout |
 | :---: | :---: |
@@ -307,7 +307,7 @@
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | _Pending `PIDG-12` batch_ | ⏳ Pending `PIDG-12` |
+| `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![pippin + grey-cloak](qa-previews/pippin/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![pippin + elven-cloak](qa-previews/pippin/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![pippin + gondor-mail](qa-previews/pippin/body__gondor-mail.png) | ✅ Ready |
 | `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
@@ -319,7 +319,7 @@
 
 - **Race:** `elf`
 - **Default Loadout:** `body: elven-cloak`
-- **Signature Overlays Ready:** `1/1` *(Total: `2/14`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `3/14`)*
 
 | Bare Base Sprite | Signature Default Loadout |
 | :---: | :---: |
@@ -339,7 +339,7 @@
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | _Pending `PIDG-12` batch_ | ⏳ Pending `PIDG-12` |
+| `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![arwen + grey-cloak](qa-previews/arwen/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![arwen + elven-cloak](qa-previews/arwen/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![arwen + gondor-mail](qa-previews/arwen/body__gondor-mail.png) | ✅ Ready |
 | `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
@@ -351,7 +351,7 @@
 
 - **Race:** `man`
 - **Default Loadout:** `head: rohan-helm`
-- **Signature Overlays Ready:** `1/1` *(Total: `3/14`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `4/14`)*
 
 | Bare Base Sprite | Signature Default Loadout |
 | :---: | :---: |
@@ -371,7 +371,7 @@
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `head` | **Rohan Helm** (`rohan-helm`) | ⭐ **Signature** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![eowyn + rohan-helm](qa-previews/eowyn/head__rohan-helm.png) | ✅ Ready |
-| `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | _Pending `PIDG-12` batch_ | ⏳ Pending `PIDG-12` |
+| `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![eowyn + grey-cloak](qa-previews/eowyn/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![eowyn + elven-cloak](qa-previews/eowyn/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![eowyn + gondor-mail](qa-previews/eowyn/body__gondor-mail.png) | ✅ Ready |
 | `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
