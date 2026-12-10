@@ -254,7 +254,24 @@ describe("handlePushEndpoint", () => {
     await handlePushEndpoint(req, res, "u1", false, db);
     expect(upserts).toHaveLength(1);
     expect(userUpdates).toEqual([{ push_enabled: true }]);
-    expect(jsonSpy).toHaveBeenCalledWith({ enabled: true, subscriptionCount: 1 });
+    expect(jsonSpy).toHaveBeenCalledWith({ enabled: true, releasePushEnabled: false, subscriptionCount: 1 });
+  });
+
+  it("updates releasePushEnabled independently without modifying push_enabled", async () => {
+    const { db, userUpdates } = makeMockDb({
+      subs: [{ id: "s1", endpoint: "https://push.example/1", p256dh: "k", auth: "a" }],
+    });
+    const jsonSpy = vi.fn();
+    const res = { status: vi.fn(() => ({ json: jsonSpy })), end: vi.fn() } as unknown as Parameters<typeof handlePushEndpoint>[1];
+    const req = {
+      method: "POST",
+      headers: {},
+      body: { releasePushEnabled: true },
+    } as unknown as Parameters<typeof handlePushEndpoint>[0];
+
+    await handlePushEndpoint(req, res, "u1", true, db, { currentReleasePushEnabled: false });
+    expect(userUpdates).toEqual([{ release_push_enabled: true }]);
+    expect(jsonSpy).toHaveBeenCalledWith({ enabled: true, releasePushEnabled: true, subscriptionCount: 1 });
   });
 
   it("sends a test push notification on POST { test: true }", async () => {

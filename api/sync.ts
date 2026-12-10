@@ -8,6 +8,7 @@ import {
   isRegisterWebhooksRequest,
   isStravaWebhookRequest,
 } from "./_lib/stravaWebhook.js";
+import { handleSyncReleasePush, isReleasePushRequest } from "./_lib/releasePush.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (isStravaWebhookRequest(req.query)) {
@@ -15,6 +16,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   if (isRegisterWebhooksRequest(req.query)) {
     return handleRegisterStravaWebhooks(req, res);
+  }
+  if (isReleasePushRequest(req.query)) {
+    return handleSyncReleasePush(req, res);
   }
 
   if (req.method !== "POST") return res.status(405).end();

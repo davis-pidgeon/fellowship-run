@@ -5,19 +5,21 @@ export interface LightboxContent {
   sub?: string;
   body?: string;
   locked?: boolean;
+  kind?: "pixel" | "screenshot";
 }
 
 // A simple enlarge view: big image + caption on a dark backdrop, click to close.
 // Sits above any other modal (higher z-index).
 export function Lightbox({ content, onClose }: { content: LightboxContent | null; onClose: () => void }) {
   if (!content) return null;
+  const isScreenshot = content.kind === "screenshot";
   return (
     <div className="lightbox-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="lightbox" onClick={(e) => e.stopPropagation()}>
+      <div className={"lightbox" + (isScreenshot ? " lightbox-wide" : "")} onClick={(e) => e.stopPropagation()}>
         <button className="passport-close" onClick={onClose} aria-label="Close">✕</button>
         {content.src && (
           <img
-            className={"lightbox-img" + (content.locked ? " locked" : "")}
+            className={"lightbox-img" + (isScreenshot ? " screenshot" : "") + (content.locked ? " locked" : "")}
             src={content.src}
             alt={content.title}
             onError={(e) => {

@@ -16,7 +16,8 @@ from __future__ import annotations
 
 import argparse
 import pathlib
-from PIL import Image
+from collections import deque
+from PIL import Image, ImageChops
 
 CW, CH = 512, 768
 FEET = int(CH * 0.92)
@@ -39,13 +40,73 @@ def strip_glow(im: Image.Image) -> Image.Image:
     return rgba
 
 
-def map_pair(base_path: pathlib.Path, edit_path: pathlib.Path, race: str) -> tuple[Image.Image, Image.Image]:
+def _align_edit_to_base(base_canvas: Image.Image, edit_im: Image.Image, anchor: str) -> Image.Image:
+    """Align AI-edited cutout onto the 512x768 normalized base_canvas using invariant anchors."""
+    bb = base_canvas.getbbox()
+    eb = edit_im.getbbox()
+    if not bb or not eb:
+        raise ValueError("Cannot align empty base or edit image")
+
+    bh = bb[3] - bb[1]
+    eh = eb[3] - eb[1]
+    s0 = bh / eh
+
+    if anchor == "head":
+        # Head edits keep lower body/legs/feet invariant while hat/helm rises above head.
+        anchor_boxes = [
+            (bb[0], bb[1] + int(bh * 0.60), bb[2], bb[3]),
+        ]
+        cx_box_frac = (0.60, 0.95)
+    else:
+        # Body/weapon/accessory edits keep top-of-head and bottom-of-feet invariant.
+        anchor_boxes = [
+            (bb[0], bb[1], bb[2], bb[1] + int(bh * 0.25)),
+            (bb[0], bb[3] - int(bh * 0.10), bb[2], bb[3]),
+        ]
+        cx_box_frac = (0.0, 0.25)
+
+    b_crops = [base_canvas.crop(box) for box in anchor_boxes]
+    b_ref = base_canvas.crop((bb[0], bb[1] + int(bh * cx_box_frac[0]), bb[2], bb[1] + int(bh * cx_box_frac[1]))).getbbox()
+    b_cx = (bb[0] + (b_ref[0] + b_ref[2]) / 2) if b_ref else (bb[0] + bb[2]) / 2
+
+    best_err = float("inf")
+    best_canvas: Image.Image | None = None
+
+    for si in range(-5, 6):
+        sy = s0 * (1.0 + si * 0.0025)
+        rw, rh = max(1, round(edit_im.width * sy)), max(1, round(edit_im.height * sy))
+        sc = edit_im.resize((rw, rh), Image.NEAREST)
+        sb = sc.getbbox()
+        if not sb:
+            continue
+        sh = sb[3] - sb[1]
+        s_ref = sc.crop((sb[0], sb[1] + int(sh * cx_box_frac[0]), sb[2], sb[1] + int(sh * cx_box_frac[1]))).getbbox()
+        s_cx = (sb[0] + (s_ref[0] + s_ref[2]) / 2) if s_ref else (sb[0] + sb[2]) / 2
+        dx0 = round(b_cx - s_cx)
+        dy0 = bb[3] - sb[3]
+
+        for dx in range(dx0 - 2, dx0 + 3):
+            for dy in range(dy0 - 2, dy0 + 3):
+                c = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+                c.paste(sc, (dx, dy), sc)
+                err = sum(sum(ImageChops.difference(bc, c.crop(box)).tobytes()) for box, bc in zip(anchor_boxes, b_crops))
+                if err < best_err:
+                    best_err = err
+                    best_canvas = c
+
+    assert best_canvas is not None
+    return best_canvas
+
+
+def map_pair(
+    base_path: pathlib.Path,
+    edit_path: pathlib.Path,
+    race: str,
+    align: bool = True,
+    anchor: str = "body",
+) -> tuple[Image.Image, Image.Image]:
     base_im = strip_glow(Image.open(base_path))
     edit_im = strip_glow(Image.open(edit_path))
-
-    # Ensure edit_im matches base_im dimensions before applying base_im's exact framing transform
-    if edit_im.size != base_im.size:
-        edit_im = edit_im.resize(base_im.size, Image.NEAREST)
 
     bb = base_im.getbbox()
     if not bb:
@@ -60,20 +121,100 @@ def map_pair(base_path: pathlib.Path, edit_path: pathlib.Path, race: str) -> tup
 
     rw, rh = max(1, round(base_im.width * scale)), max(1, round(base_im.height * scale))
     base_scaled = base_im.resize((rw, rh), Image.NEAREST)
-    edit_scaled = edit_im.resize((rw, rh), Image.NEAREST)
 
     base_canvas = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
-    edit_canvas = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
     base_canvas.paste(base_scaled, (dx, dy), base_scaled)
-    edit_canvas.paste(edit_scaled, (dx, dy), edit_scaled)
+
+    if align:
+        edit_canvas = _align_edit_to_base(base_canvas, edit_im, anchor=anchor)
+    else:
+        if edit_im.size != base_im.size:
+            edit_im = edit_im.resize(base_im.size, Image.NEAREST)
+        edit_scaled = edit_im.resize((rw, rh), Image.NEAREST)
+        edit_canvas = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+        edit_canvas.paste(edit_scaled, (dx, dy), edit_scaled)
+
     return base_canvas, edit_canvas
 
 
-def extract_diff(base_canvas: Image.Image, edit_canvas: Image.Image, color_thresh: int = 34) -> Image.Image:
+def _is_bg_white(r: int, g: int, b: int, a: int) -> bool:
+    return a >= GLOW_CUT and r >= 238 and g >= 238 and b >= 238 and max(r, g, b) - min(r, g, b) <= 22
+
+
+def _strip_enclosed_bg_outside_base(base_canvas: Image.Image, edit_canvas: Image.Image) -> None:
+    """Remove enclosed white background gaps outside the bare silhouette (e.g. between cloak & boots)
+    without ever touching bright chest emblems (like Gondor's White Tree) inside the hero torso."""
     bp = base_canvas.load()
     ep = edit_canvas.load()
-    out = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
-    op = out.load()
+    vis = [[False] * CW for _ in range(CH)]
+
+    for y in range(1, CH - 1):
+        for x in range(1, CW - 1):
+            if vis[y][x] or bp[x, y][3] >= GLOW_CUT:
+                continue
+            r, g, b, a = ep[x, y]
+            if not _is_bg_white(r, g, b, a):
+                continue
+
+            comp: list[tuple[int, int]] = []
+            q: deque[tuple[int, int]] = deque([(x, y)])
+            vis[y][x] = True
+            dark_border = 0
+            total_border = 0
+            while q:
+                cx, cy = q.popleft()
+                comp.append((cx, cy))
+                for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+                    if 0 <= nx < CW and 0 <= ny < CH:
+                        nr, ng, nb, na = ep[nx, ny]
+                        if not vis[ny][nx] and bp[nx, ny][3] < GLOW_CUT and _is_bg_white(nr, ng, nb, na):
+                            vis[ny][nx] = True
+                            q.append((nx, ny))
+                        elif na >= GLOW_CUT and not _is_bg_white(nr, ng, nb, na):
+                            total_border += 1
+                            is_dark = False
+                            for step in (1, 2, 3):
+                                sx = cx + (nx - cx) * step
+                                sy = cy + (ny - cy) * step
+                                if 0 <= sx < CW and 0 <= sy < CH:
+                                    sr, sg, sb, sa = ep[sx, sy]
+                                    if sa >= GLOW_CUT and sr < 100 and sg < 100 and sb < 100:
+                                        is_dark = True
+                                        break
+                            if is_dark:
+                                dark_border += 1
+
+            if len(comp) >= 20 and total_border > 0 and (dark_border / total_border) >= 0.45:
+                cleared_set = set(comp)
+                for cx, cy in comp:
+                    ep[cx, cy] = (0, 0, 0, 0)
+                # Trim 1px near-white AA fringe directly bordering the cleared pocket (outside bare base)
+                fringe: list[tuple[int, int]] = []
+                for cx, cy in comp:
+                    for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+                        if 0 <= nx < CW and 0 <= ny < CH and (nx, ny) not in cleared_set and bp[nx, ny][3] < GLOW_CUT:
+                            fr, fg, fb, fa = ep[nx, ny]
+                            if fa >= GLOW_CUT and fr >= 205 and fg >= 205 and fb >= 205 and max(fr, fg, fb) - min(fr, fg, fb) <= 25:
+                                fringe.append((nx, ny))
+                for fx, fy in fringe:
+                    ep[fx, fy] = (0, 0, 0, 0)
+
+
+def extract_diff(
+    base_canvas: Image.Image,
+    edit_canvas: Image.Image,
+    color_thresh: int = 18,
+    min_component: int = 95,
+    morph_clean: bool = True,
+) -> Image.Image:
+    _strip_enclosed_bg_outside_base(base_canvas, edit_canvas)
+    bp = base_canvas.load()
+    ep = edit_canvas.load()
+
+    out_mask = [[False] * CW for _ in range(CH)]
+    in_mask = [[False] * CW for _ in range(CH)]
+    min_sum = color_thresh * 3
+    min_max_ch = max(18, color_thresh + 4)
 
     for y in range(CH):
         for x in range(CW):
@@ -82,12 +223,48 @@ def extract_diff(base_canvas: Image.Image, edit_canvas: Image.Image, color_thres
                 continue
             br, bg, bb_c, ba = bp[x, y]
             if ba < GLOW_CUT:
-                # Newly added pixel outside bare silhouette (cloak back, weapon, hat brim, etc.)
-                op[x, y] = (er, eg, eb, ea)
+                out_mask[y][x] = True
             else:
-                diff = abs(er - br) + abs(eg - bg) + abs(eb - bb_c)
-                if diff >= color_thresh * 3:
-                    op[x, y] = (er, eg, eb, ea)
+                dr, dg, db = abs(er - br), abs(eg - bg), abs(eb - bb_c)
+                if (dr + dg + db) >= min_sum or max(dr, dg, db) >= min_max_ch:
+                    in_mask[y][x] = True
+
+    if morph_clean:
+        comb = [[out_mask[y][x] or in_mask[y][x] for x in range(CW)] for y in range(CH)]
+        eroded = [[False] * CW for _ in range(CH)]
+        for y in range(1, CH - 1):
+            for x in range(1, CW - 1):
+                if comb[y][x] and comb[y - 1][x] and comb[y + 1][x] and comb[y][x - 1] and comb[y][x + 1]:
+                    eroded[y][x] = True
+        opened = [[False] * CW for _ in range(CH)]
+        for y in range(1, CH - 1):
+            for x in range(1, CW - 1):
+                if eroded[y][x] or eroded[y - 1][x] or eroded[y + 1][x] or eroded[y][x - 1] or eroded[y][x + 1]:
+                    if comb[y][x]:
+                        opened[y][x] = True
+        final_mask = [[out_mask[y][x] or opened[y][x] for x in range(CW)] for y in range(CH)]
+    else:
+        final_mask = [[out_mask[y][x] or in_mask[y][x] for x in range(CW)] for y in range(CH)]
+
+    vis = [[False] * CW for _ in range(CH)]
+    out = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+    op = out.load()
+    for y in range(CH):
+        for x in range(CW):
+            if final_mask[y][x] and not vis[y][x]:
+                comp: list[tuple[int, int]] = []
+                q: deque[tuple[int, int]] = deque([(x, y)])
+                vis[y][x] = True
+                while q:
+                    cx, cy = q.popleft()
+                    comp.append((cx, cy))
+                    for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+                        if 0 <= nx < CW and 0 <= ny < CH and final_mask[ny][nx] and not vis[ny][nx]:
+                            vis[ny][nx] = True
+                            q.append((nx, ny))
+                if len(comp) >= min_component:
+                    for cx, cy in comp:
+                        op[cx, cy] = ep[cx, cy]
     return out
 
 
@@ -97,12 +274,29 @@ def main() -> None:
     parser.add_argument("edited_orig", help="AI-edited hero cutout PNG")
     parser.add_argument("race", choices=list(RACE_HEIGHTS.keys()))
     parser.add_argument("out_overlay", help="Destination overlay PNG path")
-    parser.add_argument("--threshold", type=int, default=34)
+    parser.add_argument("--threshold", type=int, default=18)
+    parser.add_argument("--min-component", type=int, default=95)
+    parser.add_argument("--no-align", action="store_true")
+    parser.add_argument("--no-morph", action="store_true")
+    parser.add_argument("--anchor", choices=["auto", "body", "head"], default="auto")
     args = parser.parse_args()
 
-    base_c, edit_c = map_pair(pathlib.Path(args.base_orig), pathlib.Path(args.edited_orig), args.race)
-    overlay = extract_diff(base_c, edit_c, color_thresh=args.threshold)
     out_path = pathlib.Path(args.out_overlay)
+    anchor = ("head" if out_path.name.startswith("head__") else "body") if args.anchor == "auto" else args.anchor
+    base_c, edit_c = map_pair(
+        pathlib.Path(args.base_orig),
+        pathlib.Path(args.edited_orig),
+        args.race,
+        align=not args.no_align,
+        anchor=anchor,
+    )
+    overlay = extract_diff(
+        base_c,
+        edit_c,
+        color_thresh=args.threshold,
+        min_component=args.min_component,
+        morph_clean=not args.no_morph,
+    )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     overlay.save(out_path, "PNG")
     print(f"Extracted overlay -> {out_path}")

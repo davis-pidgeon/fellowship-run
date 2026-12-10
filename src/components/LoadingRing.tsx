@@ -1,22 +1,38 @@
+import { ACTIVE_EVENT, isEventActive } from "../../shared/events.js";
+import { useEventEffectsEnabled } from "../lib/eventMode";
+
 const SEGMENTS = 12;
+const BULB_COLORS = ["red", "green", "gold", "ice"] as const;
 
 // A pixel-art spinning ring: gold pixel-squares arranged in a circle, with a
-// bright segment that chases around (stepped timing for a retro, ticking feel).
+// bright segment that chases around (or twinkling Christmas string lights when
+// the Christmas event is enabled).
 export function LoadingRing({ label = "Loading…" }: { label?: string }) {
+  const [eventEffectsEnabled] = useEventEffectsEnabled();
+  const christmas = isEventActive("christmas") && eventEffectsEnabled;
+
   return (
     <div className="centered">
-      <div className="pixel-ring" role="status" aria-label="Loading">
+      <div
+        className={"pixel-ring" + (christmas ? " pixel-ring--christmas" : "")}
+        role="status"
+        aria-label="Loading"
+      >
         {Array.from({ length: SEGMENTS }).map((_, i) => (
           <span
             key={i}
+            className={christmas ? `bulb-${BULB_COLORS[i % BULB_COLORS.length]}` : undefined}
             style={{
               transform: `rotate(${(i * 360) / SEGMENTS}deg) translateY(-38px)`,
-              animationDelay: `${(i * 1.2) / SEGMENTS}s`,
+              animationDelay: `${-((SEGMENTS - i) * 1.2) / SEGMENTS}s`,
             }}
           />
         ))}
       </div>
       <p className="subtitle">{label}</p>
+      {christmas && ACTIVE_EVENT && (
+        <span className="loading-event-badge">{ACTIVE_EVENT.badge}</span>
+      )}
     </div>
   );
 }

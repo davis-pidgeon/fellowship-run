@@ -46,6 +46,18 @@ export default function Dashboard({
   const [cardFellowshipId, setCardFellowshipId] = useState<string | null>(null);
   const [savingLoadout, setSavingLoadout] = useState(false);
   const [savingCharacter, setSavingCharacter] = useState(false);
+  const [openWhatsNewSignal, setOpenWhatsNewSignal] = useState(0);
+
+  useEffect(() => {
+    if (!me) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("whatsNew") === "1") {
+      setOpenWhatsNewSignal((n) => n + 1);
+      params.delete("whatsNew");
+      const qs = params.toString();
+      window.history.replaceState({}, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+    }
+  }, [me]);
 
   const onSelectRunner = (members: Member[], pt: { x: number; y: number }) => {
     if (members.length <= 1) setProfile({ member: members[0], pt });
@@ -132,6 +144,8 @@ export default function Dashboard({
         onNavigate={() => setPanelCollapsed(true)}
         openedQuestIds={openedQuests}
         onSelectRunner={onSelectRunner}
+        currentUserId={me?.user.id ?? globalData?.user.id}
+        santaDialog={me?.santaDialog ?? globalData?.santaDialog}
       />
       {me && view !== "global" && (
         <StatsPanel
@@ -173,7 +187,7 @@ export default function Dashboard({
           <img src="/globe.png" alt="Global view" />
         </button>
       )}
-      {me && <Settings me={me} refresh={refresh} />}
+      {me && <Settings me={me} refresh={refresh} openWhatsNewSignal={openWhatsNewSignal} />}
       <QuestNote quest={quest} onClose={() => setQuest(null)} />
       <ProfilePopover
         target={profile}

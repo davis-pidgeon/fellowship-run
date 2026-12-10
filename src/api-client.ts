@@ -1,4 +1,5 @@
 import type { CharacterKey, FellowshipBadge } from "../shared/types";
+import type { SantaDialogMap } from "../shared/santa-dialog";
 import { encodeOAuthState } from "../shared/oauth-state";
 
 export interface RunStats {
@@ -32,7 +33,18 @@ export interface FellowshipSummary {
   name: string;
 }
 export interface MeResponse {
-  user: { id: string; displayName: string; avatarUrl: string | null; chosenCharacter: CharacterKey | null; color: string | null; totalMiles: number; equippedItems: EquippedItems; pushEnabled?: boolean };
+  user: {
+    id: string;
+    displayName: string;
+    avatarUrl: string | null;
+    chosenCharacter: CharacterKey | null;
+    color: string | null;
+    totalMiles: number;
+    equippedItems: EquippedItems;
+    pushEnabled?: boolean;
+    releasePushEnabled?: boolean;
+    seenReleaseIds?: string[];
+  };
   isAdmin: boolean;
   fellowships: FellowshipSummary[];
   fellowship: FellowshipSummary;
@@ -42,6 +54,7 @@ export interface MeResponse {
   notifiedAchievements: string[];
   weeklyBadges: { week_start: string }[];
   unlocks: string[];
+  santaDialog?: SantaDialogMap;
 }
 export interface Ghost {
   userId: string;
@@ -67,6 +80,7 @@ export interface GlobalResponse {
   ghosts: Ghost[];
   rankings: RankingRow[];
   unlocks: string[];
+  santaDialog?: SantaDialogMap;
 }
 export interface SyncResponse {
   importedCount: number;
@@ -89,6 +103,25 @@ export interface AdminUser {
   id: string;
   displayName: string;
   fellowships: FellowshipSummary[];
+}
+export interface ReleasePushStatus {
+  ok: boolean;
+  releaseId?: string;
+  title?: string;
+  body?: string;
+  dryRun?: boolean;
+  alreadySent?: boolean;
+  sentAt?: string | null;
+  recipientCount?: number;
+  eligibleUserCount?: number;
+  sent?: number;
+  pruned?: number;
+  error?: string;
+}
+export interface SantaDialogConfig {
+  categories: SantaDialogMap;
+  updatedAt: string | null;
+  isCustom: boolean;
 }
 export interface FellowshipCardData {
   fellowship: { id: string; name: string };
@@ -171,6 +204,44 @@ export const api = {
     fetch("/api/admin/members", {
       method: "DELETE", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId, fellowshipId }),
     }).then(json<{ ok: true }>),
+  adminReleasePushStatus: (releaseId?: string) =>
+    fetch(
+      `/api/admin/members?kind=release-push${releaseId ? `&releaseId=${encodeURIComponent(releaseId)}` : ""}`,
+      { credentials: "include" }
+    ).then(json<ReleasePushStatus>),
+  adminSendReleasePush: async (opts: { releaseId?: string; dryRun?: boolean; force?: boolean } = {}): Promise<ReleasePushStatus> => {
+    const res = await fetch("/api/admin/members?kind=release-push", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(opts),
+    });
+    const data = await res.json().catch(() => ({})) as ReleasePushStatus;
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  },
+  adminGetSantaDialog: () =>
+    fetch("/api/admin/members?kind=santa-dialog", { credentials: "include" }).then(json<SantaDialogConfig>),
+  adminSaveSantaDialog: async (categories: SantaDialogMap): Promise<SantaDialogConfig> => {
+    const res = await fetch("/api/admin/members?kind=santa-dialog", {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ categories }),
+    });
+    const data = await res.json().catch(() => ({})) as SantaDialogConfig & { error?: string };
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  },
+  adminResetSantaDialog: async (): Promise<SantaDialogConfig> => {
+    const res = await fetch("/api/admin/members?kind=santa-dialog", {
+      method: "DELETE",
+      credentials: "include",
+    });
+    const data = await res.json().catch(() => ({})) as SantaDialogConfig & { error?: string };
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  },
 
   fellowship: (fellowshipId: string) =>
     fetch(`/api/fellowship?fellowshipId=${encodeURIComponent(fellowshipId)}`, { credentials: "include" }).then(json<FellowshipCardData>),
@@ -183,21 +254,37 @@ export const api = {
     }).then(json<{ equippedItems: EquippedItems }>),
 
   pushStatus: () =>
-    fetch("/api/me?kind=push", { credentials: "include" }).then(json<{ enabled: boolean; subscriptionCount: number }>),
+    fetch("/api/me?kind=push", { credentials: "include" }).then(
+      json<{ enabled: boolean; releasePushEnabled?: boolean; subscriptionCount: number }>
+    ),
   savePushSubscription: (subscription: PushSubscriptionJSON | null, enabled = true) =>
     fetch("/api/me?kind=push", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(subscription ? { subscription, enabled } : { enabled }),
-    }).then(json<{ enabled: boolean; subscriptionCount: number }>),
+    }).then(json<{ enabled: boolean; releasePushEnabled?: boolean; subscriptionCount: number }>),
+  setReleasePushPreference: (releasePushEnabled: boolean) =>
+    fetch("/api/me?kind=push", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ releasePushEnabled }),
+    }).then(json<{ enabled: boolean; releasePushEnabled: boolean; subscriptionCount: number }>),
   removePushSubscription: (endpoint?: string) =>
     fetch("/api/me?kind=push", {
       method: "DELETE",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(endpoint ? { endpoint } : {}),
-    }).then(json<{ enabled: boolean; subscriptionCount: number }>),
+    }).then(json<{ enabled: boolean; releasePushEnabled?: boolean; subscriptionCount: number }>),
+  markReleasesSeen: (releaseIds?: string[]) =>
+    fetch("/api/me?kind=release-seen", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(releaseIds ? { releaseIds } : {}),
+    }).then(json<{ seenReleaseIds: string[] }>),
   sendTestPush: async (): Promise<{ ok: true; sent: number }> => {
     const res = await fetch("/api/me?kind=push", {
       method: "POST",

@@ -100,13 +100,17 @@ export function itemsInSlot(slot: Slot): Collectable[] {
 export function defaultLoadoutFor(characterKey: string): Partial<Record<Slot, string>> {
   return BY_KEY.get(characterKey)?.defaultLoadout ?? {};
 }
+const UNIVERSAL_ITEMS = new Set<string>(["elven-cloak", "gondor-mail", "grey-cloak"]);
+
 /**
  * Whether `itemKey` is currently wearable by `characterKey`.
- * Scoped to each hero's signature gear (`defaultLoadout`) for PIDG-5;
- * cross-character overlays will be enabled incrementally in follow-up releases.
+ * Body cloaks/armor (`UNIVERSAL_ITEMS`) are wearable by all 11 heroes (`PIDG-12`);
+ * Weapon, Head, and Accessory slots remain scoped to each hero's signature gear
+ * (`defaultLoadout`) until follow-up weekly releases (`PIDG-13`–`PIDG-16`).
  */
 export function isItemWearableBy(characterKey: string | null | undefined, itemKey: string): boolean {
-  if (!characterKey) return false;
+  if (!characterKey || BY_KEY.get(characterKey)?.kind !== "character") return false;
+  if (UNIVERSAL_ITEMS.has(itemKey)) return true;
   return Object.values(defaultLoadoutFor(characterKey)).includes(itemKey);
 }
 export function itemsForCharacterInSlot(characterKey: string | null | undefined, slot: Slot): Collectable[] {

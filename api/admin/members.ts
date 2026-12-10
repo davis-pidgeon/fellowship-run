@@ -2,11 +2,20 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getServiceClient } from "../_lib/supabase.js";
 import { requireAdminUserId } from "../_lib/admin.js";
 import { canRemoveMembership } from "../../shared/fellowship-sync.js";
+import { handleAdminReleasePush, isReleasePushRequest } from "../_lib/releasePush.js";
+import { handleAdminSantaDialog, isSantaDialogRequest } from "../_lib/santaDialog.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const db = getServiceClient();
   const adminId = await requireAdminUserId(req, db as any);
   if (!adminId) return res.status(403).json({ error: "forbidden" });
+
+  if (isReleasePushRequest(req.query)) {
+    return handleAdminReleasePush(req, res, db, adminId);
+  }
+  if (isSantaDialogRequest(req.query)) {
+    return handleAdminSantaDialog(req, res, db, adminId);
+  }
 
   if (req.method === "GET") {
     const { data: users } = await db.from("users").select("id, display_name");

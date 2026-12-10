@@ -1,0 +1,84 @@
+{
+  "issueId": "PIDG-23",
+  "title": "Correct character paths",
+  "projectSlug": "fellowship-run",
+  "branch": "release/next-release",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-23.md",
+  "approvedOption": "Option B (QA revision from Option A)",
+  "createdAt": "2026-12-05T23:40:10Z",
+  "updatedAt": "2026-12-06T00:03:45Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Re-trace shared/route.ts waypoints (Option A) and add perpendicular offset helpers in shared/progress.ts + tests",
+      "files": [
+        "shared/route.ts",
+        "shared/progress.ts",
+        "shared/route.test.ts",
+        "shared/progress.test.ts"
+      ],
+      "acceptance": "68 Option A waypoints from (254, 330) through exact landmark gates (0/458/800/920/1309/1500/1650/1779) with arc-length-proportional cumulativeMiles; routeNormals, positionForMilesOffset, and trailPointsForMiles pass unit tests; npm test and npm run build pass",
+      "status": "done",
+      "commit": "581ab0e",
+      "completedAt": "2026-12-05T23:42:30Z"
+    },
+    {
+      "id": "t2",
+      "title": "Wire perpendicular stagger & deterministic member lane sorting in src/components/MapView.tsx + MapView.test.tsx",
+      "files": [
+        "src/components/MapView.tsx",
+        "src/components/MapView.test.tsx"
+      ],
+      "acceptance": "STAGGER = 8 with perpendicular normal offsets across RunnerOverlay, Polyline trails, SpeechBubbleLayer, and clusterAt; deterministic m.id lane sort; MapView.test.tsx verifies equal-mile Shire runners share identical X and proportional placement; npm test and npm run build pass",
+      "status": "done",
+      "commit": "d0309e0",
+      "completedAt": "2026-12-05T23:46:30Z"
+    },
+    {
+      "id": "t3",
+      "title": "Push release/next-release, verify Stage Preview & side-quest overlap, update fellowship-run-stage.vercel.app alias, upload QA screenshots, move to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/CONTEXT.md"
+      ],
+      "acceptance": "Stage Preview verified live (Shire start, perpendicular alignment, landmark positions, side-quests), permanent Stage alias updated, QA screenshots uploaded to PIDG-23, PIDG-23 moved to pipeline:ready-for-qa",
+      "status": "done",
+      "commit": "4dde1c3",
+      "completedAt": "2026-12-05T23:55:45Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-8df74445o-fellowship81.vercel.app); nudged 8 side-quest envelopes >=15px clear of the new route + added route.test.ts clearance invariant (46/46 test files, 260/260 tests + npm run build passed); 12/12 Vercel api/ cap preserved"
+    },
+    {
+      "id": "t4",
+      "title": "Switch Shire start to Option B (Bag End green door 196,342 -> 230,338 -> 254,330) and recompute Leg 0 arc-length mileages",
+      "files": [
+        "shared/route.ts",
+        "shared/route.test.ts",
+        "src/components/MapView.test.tsx",
+        "pipeline/CONTEXT.md"
+      ],
+      "acceptance": "70 Option B waypoints starting at (196, 342) heading straight east through (230, 338) to (254, 330); Leg 0 arc-length mileages, side-quest clearance, npm test, and npm run build pass",
+      "status": "done",
+      "completedAt": "2026-12-06T00:02:00Z"
+    },
+    {
+      "id": "t5",
+      "title": "Push release/next-release, verify Stage Preview & update fellowship-run-stage.vercel.app alias, upload Option B QA screenshot, move to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/active/PIDG-23.json"
+      ],
+      "acceptance": "Stage Preview verified live with Option B green-door start, permanent Stage alias updated, Option B QA screenshot uploaded to PIDG-23, PIDG-23 moved to pipeline:ready-for-qa",
+      "status": "done",
+      "completedAt": "2026-12-06T00:03:45Z",
+      "notes": "Verified live on https://fellowship-run-stage.vercel.app (aliased to https://fellowship-g3n2fs1d6-fellowship81.vercel.app) with Option B Bag End green door start (196, 342) -> (230, 338) -> (254, 330); 46/46 test files, 260/260 tests + npm run build passed"
+    },
+    {
+      "id": "t6",
+      "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
+      "files": [
+        "pipeline/CONTEXT.md"
+      ],
+      "acceptance": "release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-23 moved to pipeline:released",
+      "status": "waiting_approval"
+    }
+  ]
+}
