@@ -7,8 +7,8 @@
   "specPath": "pipeline/specs/PIDG-12.md",
   "scope": "universal-body-slot",
   "status": "in_progress",
-  "resumeAfter": null,
-  "cooldownReason": null,
+  "resumeAfter": "2026-12-10T09:11:00Z",
+  "cooldownReason": "Image-gen 5h burst quota exhausted at 2026-12-10T04:26:28Z (reset after 4h41m27s + 3m buffer -> 2026-12-10T09:11:00Z). Completed t5 + t6 (20/24 new PIDG-12 overlays done, 4 remaining in t7).",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -21,7 +21,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody muted Tolkien earth tones. Real AI image-edit of that exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); cloaks drape over shoulders & flow behind body/legs parting cleanly below beards."
   },
   "createdAt": "2026-12-05T03:51:00Z",
-  "updatedAt": "2026-12-10T04:26:00Z",
+  "updatedAt": "2026-12-10T04:28:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -125,7 +125,9 @@
         "public/collectables/overlays/eowyn/body__grey-cloak.png"
       ],
       "acceptance": "All 4 grey-cloak Batch B overlays extracted, composite-verified, and committed",
-      "status": "pending"
+      "status": "pending",
+      "resumeAfter": "2026-12-10T09:11:00Z",
+      "cooldownReason": "Image-gen 5h burst quota (4h41m27s reset at 04:26:28Z + 3m buffer)"
     },
     {
       "id": "t8",
