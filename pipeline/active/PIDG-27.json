@@ -6,9 +6,8 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-27.md",
   "scope": "holiday-wearables-and-unlock-infra",
-  "status": "in_progress",
-  "resumeAfter": "2026-12-10T17:20:00Z",
-  "cooldownReason": "t4 partial checkpoint saved (4/4 icons + 2/4 prototype overlays: frodo+rudolph-nose, aragorn+candy-cane); gimli+santa-hat and eowyn+santa-coat hit intermittent HTTP 503 (UNAVAILABLE: No capacity available for model gemini-nano-banana-3 at 16:46Z); pausing ~32m until 17:20Z before completing remaining 2 prototypes and uploading QA sheet",
+  "status": "waiting_approval",
+  "approvalGate": "t4 visual prototype sign-off requested from @davispidgeon81 (4 Armory icons + 4 cross-race overlays uploaded to Linear)",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -22,7 +21,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, rich festive crimson/white/gold pixel palette harmonized with Fellowship Run's muted pixel art. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); candy-cane held at ~20-30 deg diagonal tilt through viewer's-left low hanging fist; santa-coat parts cleanly below beards; rudolph-nose sits at center-face nose coordinate without obscuring 2px slit eyes; santa-hat fits snugly without covering faces/eyes/beards."
   },
   "createdAt": "2026-12-10T14:37:30Z",
-  "updatedAt": "2026-12-10T16:48:00Z",
+  "updatedAt": "2026-12-10T17:28:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -88,9 +87,9 @@
         "public/collectables/overlays/aragorn/weapon__candy-cane.png"
       ],
       "acceptance": "4 icons + 4 cross-race AI-edited overlays extracted and visually verified; PNG comparison sheets uploaded to PIDG-27; @davispidgeon81 visual sign-off requested",
-      "status": "in_progress",
-      "resumeAfter": "2026-12-10T17:20:00Z",
-      "notes": "Completed & verified 6/8 t4 assets: all 4 Armory icons (rudolph-nose, santa-hat, santa-coat, candy-cane) + frodo/accessory__rudolph-nose.png + aragorn/weapon__candy-cane.png. Remaining for t4: gimli/head__santa-hat.png + eowyn/body__santa-coat.png + prototype PNG sheet upload for @davispidgeon81 visual sign-off."
+      "status": "waiting_approval",
+      "completedAt": "2026-12-10T17:28:30Z",
+      "notes": "All 8/8 t4 assets extracted and visually verified (4 Armory icons + frodo/accessory__rudolph-nose, gimli/head__santa-hat, eowyn/body__santa-coat, aragorn/weapon__candy-cane). Fixed head-anchor lower-body scale alignment in scripts/extract-overlay-diff.py. Prototype comparison + cross-slot stacking PNG sheets uploaded to PIDG-27; waiting on @davispidgeon81 visual sign-off before t5-t12 batching."
     },
     {
       "id": "t5",
