@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { Collection } from "./Collection";
 import { COLLECTABLES } from "../../shared/collectables.js";
 
@@ -10,14 +10,37 @@ describe("Collection", () => {
     expect(container.querySelectorAll(".collection-tile")).toHaveLength(expected);
   });
 
-  it("shows every default-tier item as owned and unlockable items as locked until earned", () => {
+  it("shows every default-tier item as owned and unlockable items as locked with progress until earned", () => {
     const expectedLocked = COLLECTABLES.filter((c) => c.kind === "item" && c.tier === "unlockable").length;
-    const { container, getByText } = render(<Collection kind="item" unlocks={[]} />);
+    const { container } = render(
+      <Collection
+        kind="item"
+        unlocks={[]}
+        unlockProgress={{ "santa-coat": { current: 12.4, target: 25 } }}
+      />
+    );
     expect(container.querySelectorAll(".collection-tile.locked")).toHaveLength(expectedLocked);
     expect(container.querySelectorAll(".collection-lock")).toHaveLength(expectedLocked);
-    // owned tiles show the collectable's name, not the unlock hint
-    expect(getByText("Andúril")).toBeInTheDocument();
-    expect(getByText("The One Ring")).toBeInTheDocument();
+    expect(screen.getByText("Andúril")).toBeInTheDocument();
+    expect(screen.getByText("The One Ring")).toBeInTheDocument();
+    expect(screen.getByText("12.4 / 25 mi")).toBeInTheDocument();
+  });
+
+  it("filters Armory items by All / Unlocked / Seasonal / Challenges and shows off-season label", () => {
+    const { container } = render(
+      <Collection kind="item" unlocks={["rudolph-nose"]} activeEvent={null} />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Seasonal" }));
+    expect(container.querySelectorAll(".collection-tile")).toHaveLength(4);
+    expect(screen.getByText("Rudolph's Red Nose")).toBeInTheDocument();
+    expect(screen.getAllByText("Returns next December")).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole("button", { name: "Unlocked" }));
+    expect(container.querySelectorAll(".collection-tile.locked")).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Challenges" }));
+    expect(screen.getByText(/No non-event challenge gear yet/i)).toBeInTheDocument();
   });
 
   it("renders character tiles as CharacterFigures", () => {

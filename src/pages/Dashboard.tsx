@@ -115,13 +115,38 @@ export default function Dashboard({
     void syncExistingPushSubscription();
   }, [me?.user.pushEnabled]);
 
+  const seenUnlocksRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const unseen = me?.unseenUnlocks ?? [];
+    if (unseen.length === 0) return;
+    const fresh = unseen.filter((k) => !seenUnlocksRef.current.has(k));
+    if (fresh.length === 0) return;
+    fresh.forEach((k) => seenUnlocksRef.current.add(k));
+    setReveals((q) => {
+      const next = [...q];
+      for (const k of fresh) {
+        if (!next.includes(k)) next.push(k);
+      }
+      return next;
+    });
+  }, [me?.unseenUnlocks]);
+
   const onSync = async () => {
     if (!fellowshipId) return;
     setSyncing(true);
     try {
       const res = await api.sync(fellowshipId);
       if (res.newBadges.length) setBadges(res.newBadges);
-      if (res.newlyUnlocked?.length) setReveals((q) => [...q, ...res.newlyUnlocked]);
+      if (res.newlyUnlocked?.length) {
+        res.newlyUnlocked.forEach((k) => seenUnlocksRef.current.add(k));
+        setReveals((q) => {
+          const next = [...q];
+          for (const k of res.newlyUnlocked) {
+            if (!next.includes(k)) next.push(k);
+          }
+          return next;
+        });
+      }
       refresh();
     } catch (e) {
       if (e instanceof Error && e.message === "409") alert("Please reconnect Strava.");
@@ -175,7 +200,15 @@ export default function Dashboard({
         </button>
       )}
       <CelebrationModal badges={badges} onClose={() => setBadges([])} />
-      {me && <Passport totalMiles={me.user.totalMiles} openedQuestIds={openedQuests} weeklyBadges={me.weeklyBadges ?? []} unlocks={me.unlocks ?? []} />}
+      {me && (
+        <Passport
+          totalMiles={me.user.totalMiles}
+          openedQuestIds={openedQuests}
+          weeklyBadges={me.weeklyBadges ?? []}
+          unlocks={me.unlocks ?? []}
+          unlockProgress={me.unlockProgress}
+        />
+      )}
       {me && (
         <button
           className={"globe-btn" + (view === "global" ? " active" : "")}
@@ -204,6 +237,7 @@ export default function Dashboard({
         onClose={() => setProfileDetail(null)}
         isSelf={profileDetail?.id === me?.user.id}
         unlocks={me?.unlocks ?? []}
+        unlockProgress={me?.unlockProgress}
         savingLoadout={savingLoadout}
         savingCharacter={savingCharacter}
         onChangeCharacter={async (nextHero: CharacterKey) => {
@@ -248,7 +282,14 @@ export default function Dashboard({
         onClose={() => setCardFellowshipId(null)}
       />
       <AchievementToasts toasts={toasts} onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))} />
-      <UnlockReveal queue={reveals} onDone={(key) => setReveals((q) => q.filter((k) => k !== key))} />
+      <UnlockReveal
+        queue={reveals}
+        onDone={(key) => {
+          seenUnlocksRef.current.add(key);
+          setReveals((q) => q.filter((k) => k !== key));
+          api.markUnlocksSeen([key]).catch(() => {});
+        }}
+      />
     </div>
   );
 }

@@ -15,6 +15,7 @@ export interface RecentActivity {
   date: string;
 }
 export type EquippedItems = Record<string, string>; // slot -> collectable key
+export type UnlockProgressMap = Record<string, { current: number; target: number }>;
 export interface Member {
   id: string;
   displayName: string;
@@ -54,6 +55,8 @@ export interface MeResponse {
   notifiedAchievements: string[];
   weeklyBadges: { week_start: string }[];
   unlocks: string[];
+  unseenUnlocks?: string[];
+  unlockProgress?: UnlockProgressMap;
   santaDialog?: SantaDialogMap;
 }
 export interface Ghost {
@@ -80,6 +83,8 @@ export interface GlobalResponse {
   ghosts: Ghost[];
   rankings: RankingRow[];
   unlocks: string[];
+  unseenUnlocks?: string[];
+  unlockProgress?: UnlockProgressMap;
   santaDialog?: SantaDialogMap;
 }
 export interface SyncResponse {
@@ -285,6 +290,13 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(releaseIds ? { releaseIds } : {}),
     }).then(json<{ seenReleaseIds: string[] }>),
+  markUnlocksSeen: (keys: string[]) =>
+    fetch("/api/me?kind=unlock-seen", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ keys }),
+    }).then(json<{ ok: true; keys: string[] }>),
   sendTestPush: async (): Promise<{ ok: true; sent: number }> => {
     const res = await fetch("/api/me?kind=push", {
       method: "POST",

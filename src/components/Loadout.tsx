@@ -1,8 +1,9 @@
 import { useState } from "react";
 import {
-  itemsInSlot, isFreeCollectable, isItemWearableBy, type Slot, type Collectable,
+  itemsInSlot, isFreeCollectable, isItemWearableBy, unlockHint, type Slot, type Collectable,
 } from "../../shared/collectables.js";
-import type { EquippedItems } from "../api-client";
+import { ACTIVE_EVENT, isEventActive, type AppEvent } from "../../shared/events.js";
+import type { EquippedItems, UnlockProgressMap } from "../api-client";
 
 const SLOT_META: Record<Slot, { label: string; shortLabel: string }> = {
   weapon: { label: "Weapon", shortLabel: "Weapon" },
@@ -14,6 +15,11 @@ const SLOT_META: Record<Slot, { label: string; shortLabel: string }> = {
 
 // Display order differs from SLOTS' z-order (which is render/layering order).
 const DISPLAY_ORDER: Slot[] = ["weapon", "head", "body", "accessory", "mount"];
+
+function fmtMiles(n: number): string {
+  const rounded = Math.round(n * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
 
 function ItemIcon({ itemKey }: { itemKey: string }) {
   return (
@@ -27,34 +33,48 @@ function ItemIcon({ itemKey }: { itemKey: string }) {
 }
 
 // Visual tap-to-toggle gear tray shown inside Gear Up mode on your player card:
-// slot filter pills + slot-grouped 2-column visual cards showing all owned
-// base items (with non-signature items grayed out as "Coming soon").
+// shows owned items plus locked items belonging to the currently active
+// seasonal event (greyed out with lock + live progress), keeping non-event
+// locked catalog items out of Gear Up to prevent clutter.
 export function Loadout({
-  characterKey, equipped, unlocks, saving, onChange,
+  characterKey, equipped, unlocks, unlockProgress, activeEvent = ACTIVE_EVENT, saving, onChange,
 }: {
   characterKey: string | null;
   equipped: EquippedItems;
   unlocks: string[];
+  unlockProgress?: UnlockProgressMap;
+  activeEvent?: AppEvent | null;
   saving: boolean;
   onChange: (next: EquippedItems) => void;
 }) {
   const [slotFilter, setSlotFilter] = useState<"all" | Slot>("all");
 
-  const ownedBySlot = DISPLAY_ORDER
+  const ownedOrActiveBySlot = DISPLAY_ORDER
     .map((slot) => {
-      const owned = itemsInSlot(slot)
-        .filter((c) => isFreeCollectable(c.key) || unlocks.includes(c.key))
-        .sort((a, b) => Number(isItemWearableBy(characterKey, b.key)) - Number(isItemWearableBy(characterKey, a.key)));
-      return { slot, items: owned };
+      const visible = itemsInSlot(slot)
+        .filter((c) => {
+          const owned = isFreeCollectable(c.key) || unlocks.includes(c.key);
+          if (owned) return true;
+          return Boolean(c.eventId && isEventActive(c.eventId, activeEvent));
+        })
+        .sort((a, b) => {
+          const aOwned = isFreeCollectable(a.key) || unlocks.includes(a.key);
+          const bOwned = isFreeCollectable(b.key) || unlocks.includes(b.key);
+          const aScore = aOwned ? (isItemWearableBy(characterKey, a.key) ? 2 : 0) : 1;
+          const bScore = bOwned ? (isItemWearableBy(characterKey, b.key) ? 2 : 0) : 1;
+          return bScore - aScore;
+        });
+      return { slot, items: visible };
     })
     .filter((group) => group.items.length > 0);
 
   const visibleGroups = slotFilter === "all"
-    ? ownedBySlot
-    : ownedBySlot.filter((group) => group.slot === slotFilter);
+    ? ownedOrActiveBySlot
+    : ownedOrActiveBySlot.filter((group) => group.slot === slotFilter);
 
   const toggleItem = (slot: Slot, item: Collectable) => {
-    if (saving || !isItemWearableBy(characterKey, item.key)) return;
+    const owned = isFreeCollectable(item.key) || unlocks.includes(item.key);
+    if (saving || !owned || !isItemWearableBy(characterKey, item.key)) return;
     const next = { ...equipped };
     if (next[slot] === item.key) delete next[slot];
     else next[slot] = item.key;
@@ -74,7 +94,7 @@ export function Loadout({
           >
             All
           </button>
-          {ownedBySlot.map(({ slot }) => (
+          {ownedOrActiveBySlot.map(({ slot }) => (
             <button
               key={slot}
               type="button"
@@ -90,7 +110,10 @@ export function Loadout({
 
       <div className="loadout-groups">
         {visibleGroups.map(({ slot, items }) => {
-          const wearableCount = items.filter((item) => isItemWearableBy(characterKey, item.key)).length;
+          const wearableCount = items.filter((item) => {
+            const owned = isFreeCollectable(item.key) || unlocks.includes(item.key);
+            return owned && isItemWearableBy(characterKey, item.key);
+          }).length;
           return (
             <section className="loadout-group" key={slot} aria-label={`${SLOT_META[slot].label} items`}>
               <div className="loadout-group-head">
@@ -101,8 +124,26 @@ export function Loadout({
               </div>
               <div className="loadout-grid">
                 {items.map((item) => {
+                  const owned = isFreeCollectable(item.key) || unlocks.includes(item.key);
                   const wearable = isItemWearableBy(characterKey, item.key);
-                  const isEquipped = wearable && equipped[slot] === item.key;
+                  const locked = !owned;
+                  const canEquip = owned && wearable;
+                  const isEquipped = canEquip && equipped[slot] === item.key;
+                  const progress = locked ? unlockProgress?.[item.key] : undefined;
+                  const hint = unlockHint(item.unlock);
+                  const pct = progress && progress.target > 0
+                    ? Math.min(100, Math.round((progress.current / progress.target) * 100))
+                    : 0;
+                  const statusLabel = locked
+                    ? (progress
+                        ? `${hint} (${fmtMiles(Math.min(progress.current, progress.target))} / ${fmtMiles(progress.target)} mi)`
+                        : hint || "Locked")
+                    : !wearable
+                      ? "Coming soon"
+                      : isEquipped
+                        ? "✓ Equipped"
+                        : "Tap to equip";
+
                   return (
                     <button
                       key={item.key}
@@ -110,26 +151,32 @@ export function Loadout({
                       className={
                         "loadout-card"
                         + (isEquipped ? " equipped" : "")
-                        + (!wearable ? " coming-soon" : "")
+                        + (locked ? " locked" : !wearable ? " coming-soon" : "")
                       }
-                      disabled={saving || !wearable}
-                      aria-pressed={wearable ? isEquipped : undefined}
+                      disabled={saving || !canEquip}
+                      aria-pressed={canEquip ? isEquipped : undefined}
                       aria-label={
-                        wearable
-                          ? `${item.name} (${SLOT_META[slot].label})${isEquipped ? ", equipped" : ""}`
-                          : `${item.name} (${SLOT_META[slot].label}) — Coming soon`
+                        locked
+                          ? `${item.name} (${SLOT_META[slot].label}) — Locked: ${statusLabel}`
+                          : wearable
+                            ? `${item.name} (${SLOT_META[slot].label})${isEquipped ? ", equipped" : ""}`
+                            : `${item.name} (${SLOT_META[slot].label}) — Coming soon`
                       }
                       onClick={() => toggleItem(slot, item)}
                     >
                       <span className="loadout-card-thumb">
                         <ItemIcon itemKey={item.key} />
+                        {locked && <span className="loadout-lock" aria-hidden="true">🔒</span>}
                       </span>
                       <span className="loadout-card-body">
                         <span className="loadout-card-slot">{SLOT_META[slot].label}</span>
                         <span className="loadout-card-name">{item.name}</span>
-                        <span className="loadout-card-status">
-                          {!wearable ? "Coming soon" : isEquipped ? "✓ Equipped" : "Tap to equip"}
-                        </span>
+                        <span className="loadout-card-status">{statusLabel}</span>
+                        {locked && progress && (
+                          <span className="loadout-progress-track" aria-hidden="true">
+                            <span className="loadout-progress-fill" style={{ width: `${pct}%` }} />
+                          </span>
+                        )}
                       </span>
                     </button>
                   );

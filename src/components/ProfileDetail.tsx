@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import type { Member, RecentActivity, EquippedItems } from "../api-client";
+import type { Member, RecentActivity, EquippedItems, UnlockProgressMap } from "../api-client";
 import { ROUTE, TOTAL_MILES } from "../../shared/route";
 import { percentComplete } from "../../shared/progress";
 import { SIDE_QUESTS, ARCS, type QuestArc } from "../../shared/sidequests";
@@ -53,12 +53,13 @@ function StatCard({ label, value }: { label: string; value: string }) {
 // with tabs for Stats / Achievements / Collection / Sayings and an inline
 // "Gear Up" customizer mode on your own Stats card.
 export function ProfileDetail({
-  member, onClose, isSelf, unlocks, onSaveLoadout, savingLoadout, onChangeCharacter, savingCharacter,
+  member, onClose, isSelf, unlocks, unlockProgress, onSaveLoadout, savingLoadout, onChangeCharacter, savingCharacter,
 }: {
   member: Member | null;
   onClose: () => void;
   isSelf?: boolean;
   unlocks?: string[];
+  unlockProgress?: UnlockProgressMap;
   onSaveLoadout?: (next: EquippedItems) => void;
   savingLoadout?: boolean;
   onChangeCharacter?: (character: CharacterKey) => void;
@@ -265,6 +266,7 @@ export function ProfileDetail({
               characterKey={member.chosenCharacter}
               equipped={member.equippedItems}
               unlocks={ownedUnlocks}
+              unlockProgress={unlockProgress}
               saving={Boolean(savingLoadout || savingCharacter)}
               onChange={onSaveLoadout!}
             />
