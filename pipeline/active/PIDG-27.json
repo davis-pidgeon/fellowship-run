@@ -20,7 +20,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, rich festive crimson/white/gold pixel palette harmonized with Fellowship Run's muted pixel art. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); candy-cane held at ~20-30 deg diagonal tilt through viewer's-left low hanging fist; santa-coat parts cleanly below beards; rudolph-nose sits at center-face nose coordinate without obscuring 2px slit eyes; santa-hat fits snugly without covering faces/eyes/beards."
   },
   "createdAt": "2026-12-10T14:37:30Z",
-  "updatedAt": "2026-12-10T19:14:00Z",
+  "updatedAt": "2026-12-10T19:16:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -132,7 +132,9 @@
         "public/collectables/overlays/gandalf/head__santa-hat.png"
       ],
       "acceptance": "All 5 overlays extracted, composite-verified, and committed",
-      "status": "pending"
+      "status": "done",
+      "completedAt": "2026-12-10T19:16:30Z",
+      "notes": "All 5 santa-hat overlays extracted (--anchor head --threshold 24 --min-component 120) and composite-verified on dark checkerboard cards (zero eye/ear occlusion, zero trapped white)."
     },
     {
       "id": "t8",
