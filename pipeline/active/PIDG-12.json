@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-12.md",
   "scope": "universal-body-slot",
-  "status": "in_progress",
+  "status": "waiting_approval",
   "resumeAfter": null,
   "cooldownReason": null,
   "styleAnchor": {
@@ -21,7 +21,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody muted Tolkien earth tones. Real AI image-edit of that exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); cloaks drape over shoulders & flow behind body/legs parting cleanly below beards."
   },
   "createdAt": "2026-12-05T03:51:00Z",
-  "updatedAt": "2026-12-10T11:33:45Z",
+  "updatedAt": "2026-12-10T11:39:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -164,7 +164,9 @@
         "pipeline/active/PIDG-12.json"
       ],
       "acceptance": "Stage Preview verified with Frodo wearing gondor-mail + one-ring + sting, QA screenshot uploaded to PIDG-12, issue moved to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-10T11:39:30Z",
+      "notes": "Pushed 8c70650 to release/next-release, aliased https://fellowship-run-stage.vercel.app to https://fellowship-q0elyby04-fellowship81.vercel.app, and verified Frodo wearing Gondor Mail + Sting + The One Ring at 393x852 mobile viewport with 0 post-login console/page/HTTP>=400 errors."
     },
     {
       "id": "t9",
