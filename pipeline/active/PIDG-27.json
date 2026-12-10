@@ -7,6 +7,8 @@
   "specPath": "pipeline/specs/PIDG-27.md",
   "scope": "holiday-wearables-and-unlock-infra",
   "status": "in_progress",
+  "resumeAfter": "2026-12-11T00:11:00Z",
+  "cooldownReason": "t6 complete (5/5 = 11/11 rudolph-nose) + t7 complete (5/5 santa-hat) + partial t8 complete (boromir, merry, pippin, eowyn = 4/5 santa-hat, 10/11 total); remaining t8 (arwen) hit HTTP 429 RESOURCE_EXHAUSTED resetting in 4h50m50s (~00:08Z + 3m buffer -> 00:11Z)",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -20,7 +22,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, rich festive crimson/white/gold pixel palette harmonized with Fellowship Run's muted pixel art. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); candy-cane held at ~20-30 deg diagonal tilt through viewer's-left low hanging fist; santa-coat parts cleanly below beards; rudolph-nose sits at center-face nose coordinate without obscuring 2px slit eyes; santa-hat fits snugly without covering faces/eyes/beards."
   },
   "createdAt": "2026-12-10T14:37:30Z",
-  "updatedAt": "2026-12-10T19:16:30Z",
+  "updatedAt": "2026-12-10T19:18:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -147,7 +149,15 @@
         "public/collectables/overlays/eowyn/head__santa-hat.png"
       ],
       "acceptance": "All 5 overlays extracted, composite-verified, and committed",
-      "status": "pending"
+      "status": "in_progress",
+      "resumeAfter": "2026-12-11T00:11:00Z",
+      "completedFiles": [
+        "public/collectables/overlays/boromir/head__santa-hat.png",
+        "public/collectables/overlays/merry/head__santa-hat.png",
+        "public/collectables/overlays/pippin/head__santa-hat.png",
+        "public/collectables/overlays/eowyn/head__santa-hat.png"
+      ],
+      "notes": "boromir, merry, pippin, eowyn extracted (--anchor head --threshold 24 --min-component 120) and composite-verified on dark checkerboard (10/11 santa-hat, 23/44 holiday overlays complete); arwen hit HTTP 429 RESOURCE_EXHAUSTED (reset in 4h50m50s -> resumeAfter 2026-12-11T00:11:00Z)."
     },
     {
       "id": "t9",
