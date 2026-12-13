@@ -1,26 +1,71 @@
 const STANDALONE_PREFIX = "standalone:";
 const STANDALONE_ONLY = "standalone";
+const LOGIN_FELLOWSHIP_PREFIX = "login:";
+const LOGIN_CLIENT_PREFIX = "app:";
 
-/**
- * Encodes optional inviteToken and standalone launch flag into Strava's OAuth `state` parameter.
- * Preserves plain `inviteToken` when not launched from standalone mode.
- */
-export function encodeOAuthState(inviteToken?: string, standalone = false): string | undefined {
-  if (!standalone) return inviteToken || undefined;
-  return inviteToken ? `${STANDALONE_PREFIX}${inviteToken}` : STANDALONE_ONLY;
+export interface OAuthStateOptions {
+  inviteToken?: string;
+  loginFellowshipId?: string;
+  loginClientId?: string;
+  standalone?: boolean;
+}
+
+export interface DecodedOAuthState {
+  standalone: boolean;
+  inviteToken?: string;
+  loginFellowshipId?: string;
+  loginClientId?: string;
 }
 
 /**
- * Decodes Strava's OAuth `state` parameter into `{ standalone, inviteToken }`.
+ * Encodes optional inviteToken, fellowship/app login target, and standalone launch flag
+ * into Strava's OAuth `state` parameter while preserving legacy plain `inviteToken`.
  */
-export function decodeOAuthState(raw?: string): { standalone: boolean; inviteToken?: string } {
+export function encodeOAuthState(inviteToken?: string, standalone?: boolean): string | undefined;
+export function encodeOAuthState(options?: OAuthStateOptions): string | undefined;
+export function encodeOAuthState(
+  inviteOrOpts?: string | OAuthStateOptions,
+  standaloneArg = false
+): string | undefined {
+  const opts: OAuthStateOptions =
+    typeof inviteOrOpts === "object" && inviteOrOpts !== null
+      ? inviteOrOpts
+      : { inviteToken: inviteOrOpts, standalone: standaloneArg };
+  const standalone = Boolean(opts.standalone);
+
+  let payload: string | undefined;
+  if (opts.inviteToken) payload = opts.inviteToken;
+  else if (opts.loginFellowshipId) payload = `${LOGIN_FELLOWSHIP_PREFIX}${opts.loginFellowshipId}`;
+  else if (opts.loginClientId) payload = `${LOGIN_CLIENT_PREFIX}${opts.loginClientId}`;
+
+  if (!standalone) return payload || undefined;
+  return payload ? `${STANDALONE_PREFIX}${payload}` : STANDALONE_ONLY;
+}
+
+/**
+ * Decodes Strava's OAuth `state` parameter into `{ standalone, inviteToken, loginFellowshipId, loginClientId }`.
+ */
+export function decodeOAuthState(raw?: string): DecodedOAuthState {
   if (!raw) return { standalone: false };
   if (raw === STANDALONE_ONLY) return { standalone: true };
+
+  let standalone = false;
+  let payload = raw;
   if (raw.startsWith(STANDALONE_PREFIX)) {
-    const inviteToken = raw.slice(STANDALONE_PREFIX.length);
-    return { standalone: true, inviteToken: inviteToken || undefined };
+    standalone = true;
+    payload = raw.slice(STANDALONE_PREFIX.length);
   }
-  return { standalone: false, inviteToken: raw };
+  if (!payload) return { standalone };
+
+  if (payload.startsWith(LOGIN_FELLOWSHIP_PREFIX)) {
+    const loginFellowshipId = payload.slice(LOGIN_FELLOWSHIP_PREFIX.length);
+    return loginFellowshipId ? { standalone, loginFellowshipId } : { standalone };
+  }
+  if (payload.startsWith(LOGIN_CLIENT_PREFIX)) {
+    const loginClientId = payload.slice(LOGIN_CLIENT_PREFIX.length);
+    return loginClientId ? { standalone, loginClientId } : { standalone };
+  }
+  return { standalone, inviteToken: payload };
 }
 
 /**

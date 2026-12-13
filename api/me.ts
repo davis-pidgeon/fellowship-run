@@ -221,7 +221,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const db = getServiceClient();
   const { data: user } = await db
     .from("users")
-    .select("id, display_name, avatar_url, chosen_character, color, is_admin, opened_quests, notified_achievements, equipped_items, push_enabled, release_push_enabled, seen_release_ids")
+    .select("id, display_name, avatar_url, chosen_character, color, is_admin, opened_quests, notified_achievements, equipped_items, push_enabled, release_push_enabled, seen_release_ids, strava_client_id")
     .eq("id", userId).maybeSingle();
   if (!user) return res.status(401).json({ error: "unauthenticated" });
 
@@ -324,6 +324,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         color: user.color, equippedItems: equippedOf(user), pushEnabled: Boolean(user.push_enabled),
         releasePushEnabled: Boolean(user.release_push_enabled),
         seenReleaseIds: Array.isArray(user.seen_release_ids) ? (user.seen_release_ids as string[]) : [],
+        stravaClientId: user.strava_client_id ?? null,
       },
       isAdmin: user.is_admin, fellowships: fellowshipsSummary, global: true, ghosts, rankings,
       unlocks: myUnlocks, unseenUnlocks, unlockProgress,
@@ -396,6 +397,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       equippedItems: equippedOf(user), pushEnabled: Boolean(user.push_enabled),
       releasePushEnabled: Boolean(user.release_push_enabled),
       seenReleaseIds: Array.isArray(user.seen_release_ids) ? (user.seen_release_ids as string[]) : [],
+      stravaClientId: user.strava_client_id ?? null,
     },
     isAdmin: user.is_admin,
     fellowships: fellowshipsSummary,

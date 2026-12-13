@@ -8,38 +8,91 @@ import { getEnv } from "../_lib/env.js";
 import { decodeOAuthState } from "../../shared/oauth-state.js";
 import { signHandoffToken, renderStandaloneHandoffHtml } from "../_lib/handoff.js";
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const code = req.query.code as string | undefined;
-  const { standalone, inviteToken } = decodeOAuthState(req.query.state as string | undefined);
+export interface StravaCallbackDeps {
+  db?: ReturnType<typeof getServiceClient>;
+  exchangeCodeImpl?: typeof exchangeCode;
+}
+
+export async function handleStravaCallback(
+  req: VercelRequest,
+  res: VercelResponse,
+  deps: StravaCallbackDeps = {}
+) {
+  const code = req.query?.code as string | undefined;
+  const {
+    standalone,
+    inviteToken,
+    loginFellowshipId,
+    loginClientId,
+  } = decodeOAuthState(req.query?.state as string | undefined);
   if (!code) return res.redirect("/?error=oauth");
 
-  const db = getServiceClient();
+  const db = deps.db ?? getServiceClient();
+  const exchange = deps.exchangeCodeImpl ?? exchangeCode;
   const key = getEnv("TOKEN_ENCRYPTION_KEY");
 
-  // Resolve which Strava app to authenticate against: the fellowship behind
-  // the invite link if it has one configured, otherwise the default app.
-  let fellowshipId: string | null = null;
+  // Resolve which Strava app to authenticate against:
+  // 1) inviteToken (grants signup membership + uses fellowship app if custom),
+  // 2) loginFellowshipId (login-only, never grants uninvited signup),
+  // 3) loginClientId (login-only via remembered Strava app ID, never grants uninvited signup),
+  // 4) default app env vars.
+  let signupFellowshipId: string | null = null;
   let appClientId = getEnv("STRAVA_CLIENT_ID");
   let appClientSecret = getEnv("STRAVA_CLIENT_SECRET");
   let usingDefaultApp = true;
+
+  const applyCustomApp = (clientId?: string | null, encryptedSecret?: string | null) => {
+    if (clientId && encryptedSecret) {
+      appClientId = clientId;
+      appClientSecret = decrypt(encryptedSecret, key);
+      usingDefaultApp = false;
+      return true;
+    }
+    return false;
+  };
+
   if (inviteToken) {
     const { data: fellowship } = await db
-      .from("fellowship").select("id, strava_client_id, strava_client_secret")
-      .eq("invite_token", inviteToken).maybeSingle();
+      .from("fellowship")
+      .select("id, strava_client_id, strava_client_secret")
+      .eq("invite_token", inviteToken)
+      .maybeSingle();
     if (fellowship) {
-      fellowshipId = fellowship.id;
-      if (fellowship.strava_client_id && fellowship.strava_client_secret) {
-        appClientId = fellowship.strava_client_id;
-        appClientSecret = decrypt(fellowship.strava_client_secret, key);
-        usingDefaultApp = false;
-      }
+      signupFellowshipId = fellowship.id;
+      applyCustomApp(fellowship.strava_client_id, fellowship.strava_client_secret);
+    }
+  } else if (loginFellowshipId) {
+    const { data: fellowship } = await db
+      .from("fellowship")
+      .select("id, strava_client_id, strava_client_secret")
+      .eq("id", loginFellowshipId)
+      .maybeSingle();
+    if (fellowship) {
+      applyCustomApp(fellowship.strava_client_id, fellowship.strava_client_secret);
+    }
+  } else if (loginClientId && loginClientId !== appClientId) {
+    const { data: fellowship } = await db
+      .from("fellowship")
+      .select("strava_client_id, strava_client_secret")
+      .eq("strava_client_id", loginClientId)
+      .limit(1)
+      .maybeSingle();
+    if (!applyCustomApp(fellowship?.strava_client_id, fellowship?.strava_client_secret)) {
+      const { data: appUser } = await db
+        .from("users")
+        .select("strava_client_id, strava_client_secret")
+        .eq("strava_client_id", loginClientId)
+        .not("strava_client_secret", "is", null)
+        .limit(1)
+        .maybeSingle();
+      applyCustomApp(appUser?.strava_client_id, appUser?.strava_client_secret);
     }
   }
 
   let tokens: Awaited<ReturnType<typeof exchangeCode>>["tokens"];
   let athlete: Awaited<ReturnType<typeof exchangeCode>>["athlete"];
   try {
-    ({ tokens, athlete } = await exchangeCode(code, { clientId: appClientId, clientSecret: appClientSecret }));
+    ({ tokens, athlete } = await exchange(code, { clientId: appClientId, clientSecret: appClientSecret }));
   } catch {
     return res.redirect("/?error=oauth");
   }
@@ -65,7 +118,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ...appFields,
     }).eq("id", userId);
   } else {
-    if (!fellowshipId) return res.redirect("/join?error=invite");
+    if (!signupFellowshipId) return res.redirect("/join?error=invite");
     const { data: created, error } = await db.from("users").insert({
       strava_athlete_id: athlete.id,
       display_name: displayName,
@@ -77,7 +130,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }).select("id").single();
     if (error || !created) return res.redirect("/?error=signup");
     userId = created.id;
-    await db.from("fellowship_members").insert({ user_id: userId, fellowship_id: fellowshipId });
+    await db.from("fellowship_members").insert({ user_id: userId, fellowship_id: signupFellowshipId });
   }
 
   const secret = getEnv("SESSION_SECRET");
@@ -90,4 +143,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).send(renderStandaloneHandoffHtml(handoffToken));
   }
   return res.redirect("/");
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  return handleStravaCallback(req, res);
 }
