@@ -86,6 +86,17 @@ Shrink the collapsed floating HUD (`StatsPanel`) on the Fellowship map down from
 - Style `.hud-compass-orb`, `.hud-compass-svg`, `.hud-orb-center`, `.hud-orb-pct`, `.hud-orb-lens`, and `.hud-orb-dot` with smooth progress stroke transition (`transition: stroke-dashoffset 0.4s ease, stroke 0.2s ease`, disabled under `@media (prefers-reduced-motion: reduce)`).
 - Keep `.stats-panel:not(.stats-panel--hud).is-collapsed` behavior unchanged for `GlobalRankingPanel`.
 
+### 3.4 QA Iteration (`t3` / `t4`): Fluid Expand/Collapse Morph & Collapsed `You ↔ Team` Auto-Cycle
+Following `@davispidgeon81`'s Stage QA feedback:
+1. **Fluid Circle ↔ Full Menu Morph (Option 1 — Scroll Morph):**
+   - Scope `box-sizing: border-box` uniformly to `.stats-panel--hud` (`width: 292px` expanded, `54px` collapsed) so container width/height/radius/padding morph smoothly in both directions without a box-sizing snap.
+   - When `collapsed` flips `true -> false` (and `!useReducedMotion()`), `StatsPanel` measures the expanded height in `useLayoutEffect` and smoothly animates from `54 × 54 px` (`border-radius: 27px`, `padding: 0`) to the full card size (`border-radius: 8px`, `padding: 12px`) over `360ms cubic-bezier(0.22, 1.16, 0.36, 1)` while `.hud-expanded-body` fades and settles in.
+   - When `collapsed` flips `false -> true`, `StatsPanel` animates back from the recorded expanded dimensions to `54 × 54 px` (`border-radius: 27px`) while `.hud-compass-orb` settles cleanly with a subtle spring scale.
+2. **Collapsed Circle `You ↔ Team` Auto-Cycle (Option A — Spring Slot-Roll + Ring Sweep):**
+   - While `collapsed === true` (and `!useReducedMotion()`), an interval (`3600ms`) alternates the orb's displayed lens (`displayLens`) between `"me"` and `"fellowship"`, starting from the user's saved `localStorage` lens (`fellowship_stats_lens`) without mutating `localStorage`.
+   - On each cycle tick, the SVG `.hud-compass-arc` sweeps smoothly (`0.65s cubic-bezier(0.22, 1, 0.36, 1)`), the N/E/S/W compass ticks rotate `90°`, a subtle colored halo ripple pulses, and the `%` + `• You` / `• Team` slot performs a bouncy vertical roll (`translateY` + `scale` + `opacity`).
+   - Also present 3 visual transition options each for Circle ↔ Menu and `You ↔ Team` cycling in a storyboard PNG uploaded to `PIDG-28`.
+
 ---
 
 ## 4. Visual Sign-Off Plan

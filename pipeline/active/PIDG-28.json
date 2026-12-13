@@ -7,9 +7,9 @@
   "specPath": "pipeline/specs/PIDG-28.md",
   "milestone": "Next Release",
   "scope": "compact-circular-hud",
-  "status": "waiting_approval",
+  "status": "in_progress",
   "createdAt": "2026-12-13T11:56:30Z",
-  "updatedAt": "2026-12-13T12:09:00Z",
+  "updatedAt": "2026-12-13T13:04:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -39,12 +39,35 @@
     },
     {
       "id": "t3",
+      "title": "Fluid circle-to-menu morph animation & cute You/Team auto-cycle in collapsed orb",
+      "files": [
+        "src/components/StatsPanel.tsx",
+        "src/components/StatsPanel.test.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "Smooth two-way container morph between 54x54 circle and expanded 264px card (respecting prefers-reduced-motion); collapsed orb smoothly cycles You <-> Team every 3.6s with Spring Slot-Roll + Ring Sweep animation without mutating localStorage lens preference; npm test + npm run build pass",
+      "status": "done",
+      "completedAt": "2026-12-13T13:07:00Z",
+      "notes": "54/54 Vitest files (311/311 tests) + tsc -b && vite build passed"
+    },
+    {
+      "id": "t4",
+      "title": "Stage Preview redeploy & Playwright animation verification + 3-option transition storyboard PNG upload",
+      "files": [
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-28.json"
+      ],
+      "acceptance": "release/next-release pushed, fellowship-run-stage.vercel.app aliased to latest build, Playwright verifies expand/collapse morph + You/Team auto-cycle on Stage, 3-option transition storyboard PNG + Stage QA capture uploaded to PIDG-28, issue moved to pipeline:ready-for-qa",
+      "status": "in_progress"
+    },
+    {
+      "id": "t5",
       "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship and Next Release train readiness)",
       "files": [
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "All Next Release milestone tickets ready, release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, PIDG-28 moved to pipeline:released",
-      "status": "waiting_approval"
+      "status": "pending"
     }
   ]
 }

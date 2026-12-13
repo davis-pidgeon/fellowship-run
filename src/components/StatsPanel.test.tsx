@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { StatsPanel, STATS_LENS_STORAGE_KEY, nextLandmark } from "./StatsPanel";
+import { render, screen, fireEvent, act } from "@testing-library/react";
+import { StatsPanel, STATS_LENS_STORAGE_KEY, HUD_CYCLE_INTERVAL_MS, nextLandmark } from "./StatsPanel";
 import type { MeResponse } from "../api-client";
 
 const me: MeResponse = {
@@ -181,5 +181,93 @@ describe("StatsPanel", () => {
     const fullArc = screen.getByTestId("hud-compass-arc");
     expect(fullArc).toHaveAttribute("stroke-opacity", "1");
     expect(Number(fullArc.getAttribute("stroke-dashoffset"))).toBeCloseTo(0, 5);
+  });
+
+  it("cycles cleanly between You and Team while collapsed without overwriting saved lens", () => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <StatsPanel
+          me={me}
+          collapsed={true}
+          onSync={() => {}}
+          syncing={false}
+          onSelectMember={() => {}}
+          fellowships={me.fellowships}
+          fellowshipId="f1"
+          onSelectFellowship={() => {}}
+        />
+      );
+
+      const orb = screen.getByTestId("hud-compass-orb");
+      expect(orb).toHaveAttribute("data-lens", "me");
+      expect(orb).toHaveTextContent("25.7%");
+      expect(orb).toHaveTextContent("You");
+      expect(screen.getByTestId("hud-compass-arc")).toHaveAttribute("stroke", "#e53935");
+
+      act(() => {
+        vi.advanceTimersByTime(HUD_CYCLE_INTERVAL_MS);
+      });
+      expect(orb).toHaveAttribute("data-lens", "fellowship");
+      expect(screen.getByTestId("hud-orb-outgoing")).toHaveTextContent("You");
+      expect(screen.getByTestId("hud-compass-arc")).toHaveAttribute("stroke", "#c0392b");
+
+      act(() => {
+        vi.advanceTimersByTime(400);
+      });
+      expect(screen.queryByTestId("hud-orb-outgoing")).not.toBeInTheDocument();
+      expect(orb).toHaveTextContent("37.0%");
+      expect(orb).toHaveTextContent("Team");
+      expect(localStorage.getItem(STATS_LENS_STORAGE_KEY)).toBeNull();
+
+      act(() => {
+        vi.advanceTimersByTime(HUD_CYCLE_INTERVAL_MS);
+      });
+      expect(orb).toHaveAttribute("data-lens", "me");
+      expect(screen.getByTestId("hud-compass-arc")).toHaveAttribute("stroke", "#e53935");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("pauses orb auto-cycling when prefers-reduced-motion is enabled", () => {
+    vi.useFakeTimers();
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+
+    try {
+      render(
+        <StatsPanel
+          me={me}
+          collapsed={true}
+          onSync={() => {}}
+          syncing={false}
+          onSelectMember={() => {}}
+          fellowships={me.fellowships}
+          fellowshipId="f1"
+          onSelectFellowship={() => {}}
+        />
+      );
+      const orb = screen.getByTestId("hud-compass-orb");
+      expect(orb).toHaveAttribute("data-lens", "me");
+
+      act(() => {
+        vi.advanceTimersByTime(HUD_CYCLE_INTERVAL_MS * 2);
+      });
+      expect(orb).toHaveAttribute("data-lens", "me");
+      expect(orb).toHaveTextContent("You");
+    } finally {
+      window.matchMedia = origMatchMedia;
+      vi.useRealTimers();
+    }
   });
 });
