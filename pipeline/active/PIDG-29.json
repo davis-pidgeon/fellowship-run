@@ -9,7 +9,7 @@
   "scope": "fellowship-aware-strava-login",
   "status": "in_progress",
   "createdAt": "2026-12-13T18:58:00Z",
-  "updatedAt": "2026-12-13T19:07:20Z",
+  "updatedAt": "2026-12-13T19:08:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -33,6 +33,7 @@
       "id": "t2",
       "title": "Fellowship-aware /login selector, fr_login_app memory, ?error= banners, 409 reconnect flow & component tests",
       "files": [
+        "src/lib/loginApp.ts",
         "src/api-client.ts",
         "src/api-client.test.ts",
         "src/useSession.ts",
@@ -47,7 +48,9 @@
         "src/styles.css"
       ],
       "acceptance": "fr_login_app caches user stravaClientId/fellowshipId from /api/me; /login shows Fellowship selector when custom apps exist (or remembered-app banner with Switch toggle); App preserves query params on /login redirect; Login and Join render clear ?error= banners; Dashboard 409 guides reconnect via /login; npm test + npm run build pass",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-13T19:08:00Z",
+      "notes": "56/56 Vitest files (326/326 tests) + tsc -b && vite build passed"
     },
     {
       "id": "t3",
@@ -57,7 +60,7 @@
         "pipeline/active/PIDG-29.json"
       ],
       "acceptance": "release/next-release pushed and deployed to Vercel Stage Preview; fellowship-run-stage.vercel.app aliased; Playwright mobile (393x852) verifies Fellowship selector Strava OAuth URL, error banners, and Preview Demo Sign-In with 0 console/API errors; QA screenshot uploaded to PIDG-29; PIDG-29 moved to pipeline:ready-for-qa",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t4",

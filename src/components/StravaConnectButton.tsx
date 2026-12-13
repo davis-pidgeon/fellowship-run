@@ -31,11 +31,17 @@ export function StravaConnectButton({
   label,
   clientId,
   inviteToken,
+  loginFellowshipId,
+  loginClientId,
+  disabled = false,
   onSignedIn = () => window.location.replace("/"),
 }: {
   label: string;
   clientId?: string | null;
   inviteToken?: string;
+  loginFellowshipId?: string;
+  loginClientId?: string;
+  disabled?: boolean;
   onSignedIn?: () => void;
 }) {
   const standalone = isStandaloneDisplayMode();
@@ -78,10 +84,20 @@ export function StravaConnectButton({
   };
 
   if (!standalone || !waiting) {
+    if (disabled) {
+      return (
+        <button type="button" className="sync-btn strava-connect-disabled" disabled>
+          {label}
+        </button>
+      );
+    }
     return (
       <a
         className="sync-btn"
-        href={stravaAuthUrl(clientId, inviteToken, standalone)}
+        href={stravaAuthUrl(clientId, inviteToken, standalone, {
+          loginFellowshipId,
+          loginClientId,
+        })}
         onClick={standalone ? startStandalone : undefined}
       >
         {label}

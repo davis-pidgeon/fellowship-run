@@ -233,6 +233,80 @@ html, body { margin: 0; background: #14100a; overscroll-behavior: none; -webkit-
 .subtitle { opacity: 0.8; margin: 14px 0 6px; letter-spacing: 0.5px; }
 .centered a.sync-btn { display: inline-block; width: auto; padding: 10px 22px;
   text-decoration: none; }
+.centered button.sync-btn { width: auto; padding: 10px 22px; font-family: Georgia, serif; font-size: 16px; cursor: pointer; }
+.sync-btn:disabled,
+.strava-connect-disabled { opacity: 0.52; cursor: not-allowed; }
+.login-error-banner {
+  width: min(340px, 90vw);
+  box-sizing: border-box;
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  background: rgba(192, 57, 43, 0.16);
+  border: 1.5px solid #e57373;
+  border-radius: 8px;
+  color: #ffd7d4;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.login-fellowship-box {
+  width: min(340px, 90vw);
+  box-sizing: border-box;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.login-fellowship-label {
+  font-size: 13px;
+  color: #e8c96a;
+  font-weight: 600;
+}
+.login-fellowship-select {
+  width: 100%;
+  box-sizing: border-box;
+  background: #1d1710;
+  color: #f0e2c0;
+  border: 1.5px solid #8a6b42;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: Georgia, serif;
+  font-size: 15px;
+}
+.login-fellowship-hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #cdbf9a;
+  line-height: 1.35;
+}
+.login-remembered-bar {
+  width: min(340px, 90vw);
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 9px 12px;
+  background: #1d1710;
+  border: 1.5px solid #8a6b42;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: #cdbf9a;
+  text-align: left;
+}
+.login-remembered-bar strong { color: #f0e2c0; }
+.login-switch-btn {
+  flex: 0 0 auto;
+  background: transparent;
+  border: 1px solid #8a6b42;
+  border-radius: 6px;
+  color: #e8c96a;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
 
 .color-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .color-swatch { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #4a3a26;

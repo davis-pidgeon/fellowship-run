@@ -149,7 +149,11 @@ export default function Dashboard({
       }
       refresh();
     } catch (e) {
-      if (e instanceof Error && e.message === "409") alert("Please reconnect Strava.");
+      if (e instanceof Error && e.message === "409") {
+        if (window.confirm("Your Strava connection needs to be refreshed. Reconnect with Strava now?")) {
+          window.location.assign("/login?error=reconnect");
+        }
+      }
       else if (e instanceof Error && e.message === "429") alert("Strava is busy — try again shortly.");
       else alert("Sync failed — please try again shortly.");
     } finally {

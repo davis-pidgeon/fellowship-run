@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type MeResponse, type GlobalResponse } from "./api-client";
+import { writeRememberedLoginApp } from "./lib/loginApp";
 
 export type DashboardView = "fellowship" | "global";
 
@@ -17,10 +18,22 @@ export function useSession() {
       view === "global"
         ? api.meGlobal().then((d) => {
             setGlobalData(d);
+            if (d) {
+              writeRememberedLoginApp({
+                stravaClientId: d.user.stravaClientId ?? null,
+                fellowshipId: d.fellowships[0]?.id ?? null,
+              });
+            }
             return null;
           })
         : api.me(fellowshipId).then((d) => {
             setData(d);
+            if (d) {
+              writeRememberedLoginApp({
+                stravaClientId: d.user.stravaClientId ?? null,
+                fellowshipId: d.fellowship.id ?? d.fellowships[0]?.id ?? null,
+              });
+            }
             if (d && !fellowshipId) {
               // Avoid a redundant second /api/me fetch and Dashboard unmount when hydrating the default fellowship.
               hydratedFellowshipIdRef.current = d.fellowship.id;
