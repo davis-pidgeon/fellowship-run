@@ -128,9 +128,9 @@
 }
 .hud-compass-svg {
   position: absolute;
-  inset: -2px;
-  width: 54px;
-  height: 54px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: block;
   pointer-events: none;
 }

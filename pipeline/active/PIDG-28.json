@@ -9,7 +9,7 @@
   "scope": "compact-circular-hud",
   "status": "in_progress",
   "createdAt": "2026-12-13T11:56:30Z",
-  "updatedAt": "2026-12-13T13:04:00Z",
+  "updatedAt": "2026-12-13T13:11:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -47,8 +47,8 @@
       ],
       "acceptance": "Smooth two-way container morph between 54x54 circle and expanded 264px card (respecting prefers-reduced-motion); collapsed orb smoothly cycles You <-> Team every 3.6s with Spring Slot-Roll + Ring Sweep animation without mutating localStorage lens preference; npm test + npm run build pass",
       "status": "done",
-      "completedAt": "2026-12-13T13:07:00Z",
-      "notes": "54/54 Vitest files (311/311 tests) + tsc -b && vite build passed"
+      "completedAt": "2026-12-13T13:11:00Z",
+      "notes": "Two-way container morph (54x54 <-> 292px border-box, 360ms expand / 280ms collapse with mid-transition snapshot) + collapsed You <-> Team Spring Slot-Roll + Ring Sweep (3.6s interval, StrictMode-safe cycle state, unclipped compass ticks, prefers-reduced-motion pause); 54/54 Vitest files (311/311 tests) + tsc -b && vite build passed"
     },
     {
       "id": "t4",

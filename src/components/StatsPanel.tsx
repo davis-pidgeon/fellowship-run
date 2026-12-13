@@ -109,9 +109,11 @@ export function StatsPanel({
 }) {
   const reducedMotion = useReducedMotion();
   const [lens, setLensState] = useState<StatsLens>(readStoredLens);
-  const [cycleLens, setCycleLens] = useState<StatsLens>(lens);
-  const [outgoingLens, setOutgoingLens] = useState<StatsLens | null>(null);
-  const [cycleSeq, setCycleSeq] = useState(0);
+  const [orbCycle, setOrbCycle] = useState<{ lens: StatsLens; outgoing: StatsLens | null; seq: number }>({
+    lens,
+    outgoing: null,
+    seq: 0,
+  });
   const [morphPhase, setMorphPhase] = useState<"idle" | "expanding" | "collapsing">("idle");
   const [rankView, setRankView] = useState<"week" | "all">("week");
   const [internalCollapsed, setInternalCollapsed] = useState(false);
@@ -129,27 +131,29 @@ export function StatsPanel({
   };
 
   useEffect(() => {
-    setCycleLens(lens);
-    setOutgoingLens(null);
+    setOrbCycle({ lens, outgoing: null, seq: 0 });
     if (!collapsed || reducedMotion) return;
 
-    let clearTimer: number | undefined;
     const interval = window.setInterval(() => {
-      setCycleLens((prev) => {
-        const next: StatsLens = prev === "me" ? "fellowship" : "me";
-        setOutgoingLens(prev);
-        setCycleSeq((n) => n + 1);
-        if (clearTimer !== undefined) window.clearTimeout(clearTimer);
-        clearTimer = window.setTimeout(() => setOutgoingLens(null), HUD_SLOT_EXIT_MS);
-        return next;
-      });
+      setOrbCycle((prev) => ({
+        lens: prev.lens === "me" ? "fellowship" : "me",
+        outgoing: prev.lens,
+        seq: prev.seq + 1,
+      }));
     }, HUD_CYCLE_INTERVAL_MS);
 
     return () => {
       window.clearInterval(interval);
-      if (clearTimer !== undefined) window.clearTimeout(clearTimer);
     };
   }, [collapsed, lens, reducedMotion]);
+
+  useEffect(() => {
+    if (!orbCycle.outgoing) return;
+    const clearTimer = window.setTimeout(() => {
+      setOrbCycle((prev) => (prev.outgoing ? { ...prev, outgoing: null } : prev));
+    }, HUD_SLOT_EXIT_MS);
+    return () => window.clearTimeout(clearTimer);
+  }, [orbCycle.seq, orbCycle.outgoing]);
 
   useLayoutEffect(() => {
     const el = panelRef.current;
@@ -165,15 +169,26 @@ export function StatsPanel({
       node.style.overflow = "";
     };
 
-    if (prev === collapsed) {
-      if (!collapsed && el && el.offsetHeight > HUD_ORB_SIZE) {
-        expandedSizeRef.current = { width: el.offsetWidth, height: el.offsetHeight };
-      }
-      return;
-    }
+    if (prev === collapsed) return;
 
-    if (morphTimerRef.current !== null) {
-      window.clearTimeout(morphTimerRef.current);
+    const wasMidTransition = morphTimerRef.current !== null;
+    let liveStart: { width: number; height: number; radius: string; padding: string } | null = null;
+    if (wasMidTransition) {
+      if (el) {
+        const cs = window.getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        const width = parseFloat(cs.width) || rect.width;
+        const height = parseFloat(cs.height) || rect.height;
+        if (width > 0 && height > 0) {
+          liveStart = {
+            width,
+            height,
+            radius: cs.borderRadius || (prev ? "27px" : "8px"),
+            padding: cs.padding || (prev ? "0px" : "12px"),
+          };
+        }
+      }
+      window.clearTimeout(morphTimerRef.current!);
       morphTimerRef.current = null;
     }
 
@@ -184,9 +199,11 @@ export function StatsPanel({
     }
 
     if (!collapsed) {
-      const startW = el.offsetWidth || HUD_ORB_SIZE;
-      const startH = el.offsetHeight || HUD_ORB_SIZE;
-      const wasOrb = startW <= HUD_ORB_SIZE + 2;
+      const startW = liveStart ? liveStart.width : HUD_ORB_SIZE;
+      const startH = liveStart ? liveStart.height : HUD_ORB_SIZE;
+      const startRadius = liveStart ? liveStart.radius : "27px";
+      const startPadding = liveStart ? liveStart.padding : "0px";
+
       clearInline(el);
       const targetW = el.offsetWidth;
       const targetH = el.offsetHeight;
@@ -200,8 +217,8 @@ export function StatsPanel({
       el.style.transition = "none";
       el.style.width = `${startW}px`;
       el.style.height = `${startH}px`;
-      el.style.borderRadius = wasOrb ? "27px" : "8px";
-      el.style.padding = wasOrb ? "0px" : "12px";
+      el.style.borderRadius = startRadius;
+      el.style.padding = startPadding;
       el.style.overflow = "hidden";
       void el.offsetHeight;
 
@@ -218,11 +235,11 @@ export function StatsPanel({
         morphTimerRef.current = null;
       }, HUD_EXPAND_MS);
     } else {
-      const currentW = el.offsetWidth;
-      const currentH = el.offsetHeight;
       const prevSize = expandedSizeRef.current;
-      const startW = currentW > HUD_ORB_SIZE ? currentW : (prevSize?.width ?? 0);
-      const startH = currentH > HUD_ORB_SIZE ? currentH : (prevSize?.height ?? 0);
+      const startW = liveStart ? liveStart.width : (prevSize?.width ?? 0);
+      const startH = liveStart ? liveStart.height : (prevSize?.height ?? 0);
+      const startRadius = liveStart ? liveStart.radius : "8px";
+      const startPadding = liveStart ? liveStart.padding : "12px";
       if (startH <= HUD_ORB_SIZE || startW <= HUD_ORB_SIZE) {
         clearInline(el);
         setMorphPhase("idle");
@@ -233,8 +250,8 @@ export function StatsPanel({
       el.style.transition = "none";
       el.style.width = `${startW}px`;
       el.style.height = `${startH}px`;
-      el.style.borderRadius = "8px";
-      el.style.padding = "12px";
+      el.style.borderRadius = startRadius;
+      el.style.padding = startPadding;
       el.style.overflow = "hidden";
       void el.offsetHeight;
 
@@ -272,9 +289,12 @@ export function StatsPanel({
 
   const personalPct = percentComplete(me.user.totalMiles, ROUTE);
   const fellowshipPct = percentComplete(me.fellowshipMiles, ROUTE);
-  const displayLens = collapsed ? cycleLens : lens;
+  const displayLens = collapsed ? orbCycle.lens : lens;
+  const cycleSeq = orbCycle.seq;
   const orbView = computeOrbView(displayLens, personalPct, fellowshipPct, me.user.color);
-  const outgoingView = outgoingLens ? computeOrbView(outgoingLens, personalPct, fellowshipPct, me.user.color) : null;
+  const outgoingView = orbCycle.outgoing
+    ? computeOrbView(orbCycle.outgoing, personalPct, fellowshipPct, me.user.color)
+    : null;
   const expandedView = computeOrbView(lens, personalPct, fellowshipPct, me.user.color);
   const lensMiles = lens === "me" ? me.user.totalMiles : me.fellowshipMiles;
   const lensPct = lens === "me" ? personalPct : fellowshipPct;
@@ -318,7 +338,11 @@ export function StatsPanel({
           >
             <g
               className="hud-compass-ticks"
-              style={{ transform: `rotate(${cycleSeq * 90}deg)`, transformOrigin: "27px 27px" }}
+              style={{
+                transform: `rotate(${cycleSeq * 90}deg)`,
+                transformOrigin: "27px 27px",
+                transformBox: "view-box",
+              }}
             >
               <line x1={27} y1={0} x2={27} y2={2.8} stroke="#b5905a" strokeWidth={1.4} />
               <line x1={51.2} y1={27} x2={54} y2={27} stroke="#b5905a" strokeWidth={1.4} />
