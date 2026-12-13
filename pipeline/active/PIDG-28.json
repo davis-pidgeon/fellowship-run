@@ -9,7 +9,7 @@
   "scope": "compact-circular-hud",
   "status": "in_progress",
   "createdAt": "2026-12-13T11:56:30Z",
-  "updatedAt": "2026-12-13T11:59:15Z",
+  "updatedAt": "2026-12-13T12:03:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -33,7 +33,9 @@
         "pipeline/active/PIDG-28.json"
       ],
       "acceptance": "0011_unlock_seen.sql applied on Stage (plnfdfszuzomoumowasz), release/next-release pushed & deployed, fellowship-run-stage.vercel.app aliased, Playwright mobile (393x852) & desktop checks pass, QA PNG uploaded to PIDG-28, issue moved to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-13T12:03:00Z",
+      "notes": "0011_unlock_seen applied on Stage; preview https://fellowship-issupr3ua-fellowship81.vercel.app aliased to https://fellowship-run-stage.vercel.app; Playwright 393x852 & 1280x800 verified exact 54x54 box, expanded controls, lens persistence across reload, map-tap collapse, Global card intact, and 0 console/5xx errors."
     },
     {
       "id": "t3",
@@ -42,7 +44,7 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "All Next Release milestone tickets ready, release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, PIDG-28 moved to pipeline:released",
-      "status": "pending"
+      "status": "waiting_approval"
     }
   ]
 }
