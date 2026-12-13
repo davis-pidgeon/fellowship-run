@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { buildRankingRows, handlePreviewLogin, handleReleaseSeen, handleUnlockSeen, isPreviewLoginAllowed } from "./me.js";
+import { buildRankingRows, handleMe, handlePreviewLogin, handleReleaseSeen, handleUnlockSeen, isPreviewLoginAllowed } from "./me.js";
 import { evaluateUserUnlocks } from "./_lib/unlocks.js";
 import { RELEASE_NOTES } from "../shared/release-notes.js";
 import type { FellowshipInput } from "../shared/weekly.js";
@@ -206,5 +206,138 @@ describe("handleUnlockSeen & evaluateUserUnlocks", () => {
     expect(postRes.status).toHaveBeenCalledWith(200);
     expect(updates).toHaveLength(1);
     expect(postJson).toHaveBeenCalledWith({ ok: true, keys: ["santa-hat", "rudolph-nose"] });
+  });
+});
+
+describe("handleMe", () => {
+  it("exposes user.stravaClientId on GET /api/me without leaking secrets", async () => {
+    const db = {
+      from: (table: string) => {
+        if (table === "users") {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({
+                  data: {
+                    id: "u1",
+                    display_name: "Elijah Roache",
+                    avatar_url: null,
+                    chosen_character: "aragorn",
+                    color: "#2e7d32",
+                    is_admin: false,
+                    opened_quests: {},
+                    notified_achievements: {},
+                    equipped_items: {},
+                    push_enabled: false,
+                    release_push_enabled: false,
+                    seen_release_ids: [],
+                    strava_client_id: "235179",
+                  },
+                }),
+              }),
+              in: async () => ({
+                data: [
+                  {
+                    id: "u1",
+                    display_name: "Elijah Roache",
+                    chosen_character: "aragorn",
+                    color: "#2e7d32",
+                    opened_quests: {},
+                    equipped_items: {},
+                  },
+                ],
+              }),
+            }),
+          };
+        }
+        if (table === "activities") {
+          return {
+            select: () => ({
+              eq: async () => ({ data: [] }),
+              in: async () => ({ data: [] }),
+            }),
+          };
+        }
+        if (table === "weekly_awards") {
+          return {
+            select: () => ({
+              eq: (col: string) => {
+                if (col === "user_id") return Promise.resolve({ data: [] });
+                return {
+                  eq: () => ({
+                    eq: () => ({
+                      order: async () => ({ data: [] }),
+                    }),
+                  }),
+                };
+              },
+            }),
+          };
+        }
+        if (table === "user_unlocks") {
+          return {
+            select: () => ({
+              eq: async () => ({ data: [] }),
+            }),
+          };
+        }
+        if (table === "fellowship_members") {
+          return {
+            select: () => ({
+              eq: (col: string) => {
+                if (col === "user_id") {
+                  return {
+                    order: async () => ({
+                      data: [
+                        {
+                          joined_at: "2026-01-01T00:00:00Z",
+                          fellowship: {
+                            id: "f-mordor",
+                            name: "Does Mordor have Parking?",
+                            start_date: "2026-01-01",
+                            allowed_activity_types: ["Run"],
+                            activity_multipliers: {},
+                          },
+                        },
+                      ],
+                    }),
+                  };
+                }
+                return Promise.resolve({ data: [{ user_id: "u1" }] });
+              },
+            }),
+          };
+        }
+        if (table === "santa_dialog_settings") {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({ data: null }),
+              }),
+            }),
+          };
+        }
+        throw new Error(`Unexpected table: ${table}`);
+      },
+    } as unknown as NonNullable<Parameters<typeof handleMe>[2]>["db"];
+
+    const json = vi.fn();
+    const res = { status: vi.fn(() => ({ json })), setHeader: vi.fn(), end: vi.fn() } as unknown as Parameters<typeof handleMe>[1];
+    await handleMe(
+      { method: "GET", query: {} } as unknown as Parameters<typeof handleMe>[0],
+      res,
+      { db, readSessionUserIdImpl: async () => "u1" }
+    );
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user: expect.objectContaining({
+          id: "u1",
+          stravaClientId: "235179",
+        }),
+        fellowship: { id: "f-mordor", name: "Does Mordor have Parking?" },
+      })
+    );
   });
 });

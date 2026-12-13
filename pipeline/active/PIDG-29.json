@@ -9,7 +9,7 @@
   "scope": "fellowship-aware-strava-login",
   "status": "in_progress",
   "createdAt": "2026-12-13T18:58:00Z",
-  "updatedAt": "2026-12-13T19:03:30Z",
+  "updatedAt": "2026-12-13T19:07:20Z",
   "tasks": [
     {
       "id": "t1",
@@ -26,14 +26,13 @@
       ],
       "acceptance": "encodeOAuthState/decodeOAuthState support login:<fellowshipId> and app:<clientId> without breaking inviteToken/standalone; GET /api/invite?login=1 exposes only {id, name, stravaClientId}; strava-callback resolves credentials for loginFellowshipId/loginClientId without allowing uninvited signup; GET /api/me exposes user.stravaClientId; 12/12 api/ cap preserved; npm test + npm run build pass",
       "status": "done",
-      "completedAt": "2026-12-13T19:03:30Z",
-      "notes": "56/56 Vitest files (317/317 tests) + tsc -b && vite build passed"
+      "completedAt": "2026-12-13T19:07:20Z",
+      "notes": "56/56 Vitest files (326/326 tests) + tsc -b && vite build passed; 12/12 api/ cap preserved"
     },
     {
       "id": "t2",
       "title": "Fellowship-aware /login selector, fr_login_app memory, ?error= banners, 409 reconnect flow & component tests",
       "files": [
-        "src/lib/loginApp.ts",
         "src/api-client.ts",
         "src/api-client.test.ts",
         "src/useSession.ts",

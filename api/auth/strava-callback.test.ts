@@ -209,4 +209,75 @@ describe("handleStravaCallback", () => {
     expect(status).toHaveBeenCalledWith(200);
     expect(send).toHaveBeenCalledWith(expect.stringContaining("Copy Sign-In Code"));
   });
+
+  it("resolves custom app credentials via users fallback when state is app:<clientId>", async () => {
+    const encryptedCustomSecret = encrypt("custom-secret-235179", TEST_KEY);
+    const updatedRows: Record<string, unknown>[] = [];
+    const db = {
+      from: (table: string) => {
+        if (table === "fellowship") {
+          return {
+            select: () => ({
+              eq: () => ({
+                limit: () => ({
+                  maybeSingle: async () => ({ data: null }),
+                }),
+              }),
+            }),
+          };
+        }
+        if (table === "users") {
+          return {
+            select: (cols: string) => {
+              if (cols.includes("strava_client_secret")) {
+                return {
+                  eq: () => ({
+                    not: () => ({
+                      limit: () => ({
+                        maybeSingle: async () => ({
+                          data: {
+                            strava_client_id: "235179",
+                            strava_client_secret: encryptedCustomSecret,
+                          },
+                        }),
+                      }),
+                    }),
+                  }),
+                };
+              }
+              return {
+                eq: () => ({
+                  maybeSingle: async () => ({ data: { id: "user-elijah" } }),
+                }),
+              };
+            },
+            update: (vals: Record<string, unknown>) => {
+              updatedRows.push(vals);
+              return { eq: async () => ({ error: null }) };
+            },
+          };
+        }
+        throw new Error(`Unexpected table: ${table}`);
+      },
+    } as unknown as StravaCallbackDeps["db"];
+
+    const exchangeCodeImpl = vi.fn(async () => ({
+      tokens: { accessToken: "acc-3", refreshToken: "ref-3", expiresAt: 2000000000 },
+      athlete: { id: 172017744, firstname: "Elijah", lastname: "Roache", profile: "" },
+    }));
+
+    const { res, redirect } = makeRes();
+    await handleStravaCallback(
+      { query: { code: "c4", state: "app:235179" } } as unknown as Parameters<typeof handleStravaCallback>[0],
+      res,
+      { db, exchangeCodeImpl }
+    );
+
+    expect(exchangeCodeImpl).toHaveBeenCalledWith("c4", {
+      clientId: "235179",
+      clientSecret: "custom-secret-235179",
+    });
+    expect(updatedRows[0].strava_client_id).toBe("235179");
+    expect(redirect).toHaveBeenCalledWith("/");
+  });
 });

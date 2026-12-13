@@ -206,11 +206,20 @@ export async function handleUnlockSeen(
   }
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.query?.kind === "claim") return handleClaimHandoff(req, res);
-  if (req.query?.kind === "preview-login") return handlePreviewLogin(req, res);
+export interface MeDeps {
+  db?: ReturnType<typeof getServiceClient>;
+  readSessionUserIdImpl?: typeof readSessionUserId;
+}
 
-  const userId = await readSessionUserId(req);
+export async function handleMe(
+  req: VercelRequest,
+  res: VercelResponse,
+  deps: MeDeps = {}
+) {
+  if (req.query?.kind === "claim") return handleClaimHandoff(req, res);
+  if (req.query?.kind === "preview-login") return handlePreviewLogin(req, res, deps.db);
+
+  const userId = await (deps.readSessionUserIdImpl ?? readSessionUserId)(req);
   if (!userId) return res.status(401).json({ error: "unauthenticated" });
 
   const slice = (col: unknown, fid: string): string[] => {
@@ -218,7 +227,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return Array.isArray(obj[fid]) ? (obj[fid] as string[]) : [];
   };
 
-  const db = getServiceClient();
+  const db = deps.db ?? getServiceClient();
   const { data: user } = await db
     .from("users")
     .select("id, display_name, avatar_url, chosen_character, color, is_admin, opened_quests, notified_achievements, equipped_items, push_enabled, release_push_enabled, seen_release_ids, strava_client_id")
@@ -412,4 +421,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     unlockProgress,
     santaDialog: santaConfig.categories,
   });
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  return handleMe(req, res);
 }
