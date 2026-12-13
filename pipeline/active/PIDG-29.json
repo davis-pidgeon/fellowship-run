@@ -7,9 +7,9 @@
   "specPath": "pipeline/specs/PIDG-29.md",
   "milestone": "Next Release",
   "scope": "fellowship-aware-strava-login",
-  "status": "in_progress",
+  "status": "waiting_approval",
   "createdAt": "2026-12-13T18:58:00Z",
-  "updatedAt": "2026-12-13T19:08:00Z",
+  "updatedAt": "2026-12-13T19:12:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -60,7 +60,9 @@
         "pipeline/active/PIDG-29.json"
       ],
       "acceptance": "release/next-release pushed and deployed to Vercel Stage Preview; fellowship-run-stage.vercel.app aliased; Playwright mobile (393x852) verifies Fellowship selector Strava OAuth URL, error banners, and Preview Demo Sign-In with 0 console/API errors; QA screenshot uploaded to PIDG-29; PIDG-29 moved to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-13T19:12:00Z",
+      "notes": "release/next-release (1c82aa2) deployed to https://fellowship-ibi3ozofi-fellowship81.vercel.app and aliased to https://fellowship-run-stage.vercel.app; seeded Stage Rangers of Ithilien (test) strava_client_id='235179'; Playwright mobile (393x852) verified Fellowship selector -> client_id=235179 & state=login%3Ab9867762-421a-4785-adc7-88502e1e30a4, /?error=oauth & /join?error=invite banners, Preview Demo Sign-In -> fr_login_app cache -> remembered login bar + Switch toggle, and 0 post-auth console/page/API errors; uploaded pidg29_stage_login_qa.png to PIDG-29."
     },
     {
       "id": "t4",
@@ -69,7 +71,8 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "All Next Release milestone tickets ready, release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, PIDG-29 moved to pipeline:released",
-      "status": "pending"
+      "status": "waiting_approval",
+      "notes": "Stage QA ready on https://fellowship-run-stage.vercel.app; waiting on @davispidgeon81 Stage QA sign-off and Next Release train mate PIDG-27 (paused on weekly image-gen quota until 2026-12-16T23:05:00Z) before Production ship."
     }
   ]
 }
