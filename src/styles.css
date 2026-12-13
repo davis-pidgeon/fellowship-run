@@ -31,6 +31,87 @@
   transition: max-height 0.4s ease, opacity 0.28s ease; }
 .stats-panel.is-collapsed .panel-details { max-height: 0; opacity: 0; }
 .stats-panel.is-collapsed { cursor: pointer; }
+.stats-panel--hud.is-collapsed {
+  box-sizing: border-box;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+.hud-compass-orb {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #f0e2c0;
+  font-family: Georgia, serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hud-compass-orb:focus-visible {
+  outline: 2px solid #f4d98b;
+  outline-offset: 2px;
+}
+.hud-compass-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.hud-compass-arc {
+  transition: stroke-dashoffset 0.4s ease, stroke 0.2s ease;
+}
+.hud-orb-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+.hud-orb-pct {
+  font-size: 10.5px;
+  font-weight: bold;
+  line-height: 1;
+  letter-spacing: -0.3px;
+  font-variant-numeric: tabular-nums;
+  color: #f5ead0;
+}
+.hud-orb-pct.is-hundred {
+  font-size: 10px;
+}
+.hud-orb-lens {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  font-size: 7.5px;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  color: #dfd0ac;
+}
+.hud-orb-dot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.7);
+}
 .lens-toggle button[aria-pressed="true"] { background: #c0392b; color: #fff; }
 .sync-btn { width: 100%; margin-top: 10px; background: #c0392b; color: #fff;
   border: none; border-radius: 6px; padding: 8px; }
@@ -1448,5 +1529,8 @@ input, textarea, select {
   .map-bulb-core,
   .map-bulb-halo {
     animation: none !important;
+  }
+  .hud-compass-arc {
+    transition: none;
   }
 }

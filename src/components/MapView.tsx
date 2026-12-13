@@ -283,6 +283,7 @@ function NavWatcher({ onNavigate }: { onNavigate: () => void }) {
   useMapEvents({
     dragstart: () => onNavigate(),
     zoomstart: () => onNavigate(),
+    click: () => onNavigate(),
   });
   return null;
 }

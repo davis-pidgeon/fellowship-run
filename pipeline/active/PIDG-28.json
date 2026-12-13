@@ -1,0 +1,48 @@
+{
+  "issueId": "PIDG-28",
+  "title": "Minimize the floating menu",
+  "projectSlug": "fellowship-run",
+  "branch": "release/next-release",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-28.md",
+  "milestone": "Next Release",
+  "scope": "compact-circular-hud",
+  "status": "in_progress",
+  "createdAt": "2026-12-13T11:56:30Z",
+  "updatedAt": "2026-12-13T11:59:15Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Circular Compass Ring HUD, localStorage lens persistence & map-tap collapse",
+      "files": [
+        "src/components/StatsPanel.tsx",
+        "src/components/StatsPanel.test.tsx",
+        "src/components/MapView.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "Option B 54x54px Gold-Bezel Compass Ring when collapsed, clockwise SVG progress arc tracking active Me/Fellowship lens, Sync Strava + Fellowship switcher + reload hidden while collapsed, localStorage fellowship_stats_lens persistence, map-tap collapse in MapView, expanded StatsPanel.test.tsx + npm test + npm run build pass",
+      "status": "done",
+      "completedAt": "2026-12-13T11:59:15Z",
+      "notes": "54/54 Vitest files (309/309 tests) + tsc -b && vite build passed"
+    },
+    {
+      "id": "t2",
+      "title": "Stage DB migration (0011_unlock_seen.sql), Stage Preview deployment & alias, Playwright verification, and QA screenshots",
+      "files": [
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-28.json"
+      ],
+      "acceptance": "0011_unlock_seen.sql applied on Stage (plnfdfszuzomoumowasz), release/next-release pushed & deployed, fellowship-run-stage.vercel.app aliased, Playwright mobile (393x852) & desktop checks pass, QA PNG uploaded to PIDG-28, issue moved to pipeline:ready-for-qa",
+      "status": "in_progress"
+    },
+    {
+      "id": "t3",
+      "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship and Next Release train readiness)",
+      "files": [
+        "pipeline/CONTEXT.md"
+      ],
+      "acceptance": "All Next Release milestone tickets ready, release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, PIDG-28 moved to pipeline:released",
+      "status": "pending"
+    }
+  ]
+}
