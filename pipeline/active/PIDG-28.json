@@ -7,9 +7,9 @@
   "specPath": "pipeline/specs/PIDG-28.md",
   "milestone": "Next Release",
   "scope": "compact-circular-hud",
-  "status": "in_progress",
+  "status": "waiting_approval",
   "createdAt": "2026-12-13T11:56:30Z",
-  "updatedAt": "2026-12-14T01:30:35Z",
+  "updatedAt": "2026-12-14T01:38:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -84,7 +84,9 @@
         "pipeline/active/PIDG-28.json"
       ],
       "acceptance": "release/next-release pushed, fellowship-run-stage.vercel.app aliased to latest build, Playwright verifies 64x64px orb + morph + auto-cycle on Stage, 4-size options PNG (54/60/64/72px) + live Stage PNG uploaded to PIDG-28, issue moved to pipeline:ready-for-qa",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-14T01:38:00Z",
+      "notes": "release/next-release (af2e021) deployed to https://fellowship-qucrjpruu-fellowship81.vercel.app and aliased to https://fellowship-run-stage.vercel.app; Playwright 393x852 mobile verified 64x64 collapsed panel (60x60 orb), 3.6s You<->Team auto-cycle without mutating localStorage, fluid expand to 292x322, map-tap re-collapse to 64x64, and 0 post-auth errors; uploaded pidg28_stage_64px_mobile.png and pidg28_size_options.png."
     },
     {
       "id": "t5",
@@ -93,8 +95,8 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "All Next Release milestone tickets ready, release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, PIDG-28 moved to pipeline:released",
-      "status": "pending",
-      "notes": "Re-opened for 64px size tweak + size options review (2026-12-14T01:29:13Z)."
+      "status": "waiting_approval",
+      "notes": "64x64px orb + 4-size options (54/60/64/72px) deployed to Stage for @davispidgeon81 review. Waiting on QA sign-off and Next Release train mate PIDG-27 (paused on weekly image-gen quota until 2026-12-16T23:05:00Z) before Production ship."
     }
   ]
 }
