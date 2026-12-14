@@ -9,7 +9,7 @@
   "scope": "compact-circular-hud",
   "status": "waiting_approval",
   "createdAt": "2026-12-13T11:56:30Z",
-  "updatedAt": "2026-12-14T01:38:00Z",
+  "updatedAt": "2026-12-14T01:43:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -85,8 +85,8 @@
       ],
       "acceptance": "release/next-release pushed, fellowship-run-stage.vercel.app aliased to latest build, Playwright verifies 64x64px orb + morph + auto-cycle on Stage, 4-size options PNG (54/60/64/72px) + live Stage PNG uploaded to PIDG-28, issue moved to pipeline:ready-for-qa",
       "status": "done",
-      "completedAt": "2026-12-14T01:38:00Z",
-      "notes": "release/next-release (af2e021) deployed to https://fellowship-qucrjpruu-fellowship81.vercel.app and aliased to https://fellowship-run-stage.vercel.app; Playwright 393x852 mobile verified 64x64 collapsed panel (60x60 orb), 3.6s You<->Team auto-cycle without mutating localStorage, fluid expand to 292x322, map-tap re-collapse to 64x64, and 0 post-auth errors; uploaded pidg28_stage_64px_mobile.png and pidg28_size_options.png."
+      "completedAt": "2026-12-14T01:43:00Z",
+      "notes": "release/next-release (af2e021) verified live on https://fellowship-run-stage.vercel.app (fellowship-qucrjpruu-fellowship81.vercel.app); 56/56 Vitest files (326/326 tests) + tsc -b && vite build passed (12/12 Vercel api/ functions preserved); Playwright mobile (393x852) & desktop (1280x800) verified 64x64px collapsed orb (60x60px SVG viewBox, r=24), 3.6s You<->Team auto-cycle without mutating localStorage, smooth 64px<->292px morph, map-tap collapse, localStorage fellowship_stats_lens persistence across reload, GlobalRankingPanel intact, and 0 post-auth console/page/HTTP errors; uploaded pidg28_stage_64px_qa.png and pidg28_size_options.png to PIDG-28."
     },
     {
       "id": "t5",
@@ -96,7 +96,7 @@
       ],
       "acceptance": "All Next Release milestone tickets ready, release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, PIDG-28 moved to pipeline:released",
       "status": "waiting_approval",
-      "notes": "64x64px orb + 4-size options (54/60/64/72px) deployed to Stage for @davispidgeon81 review. Waiting on QA sign-off and Next Release train mate PIDG-27 (paused on weekly image-gen quota until 2026-12-16T23:05:00Z) before Production ship."
+      "notes": "64px orb Stage QA ready on https://fellowship-run-stage.vercel.app with 4-size comparison sheet; awaiting @davispidgeon81 review/sign-off and Next Release train mate PIDG-27 (paused on weekly image-gen quota until 2026-12-16T23:05:00Z)."
     }
   ]
 }
