@@ -7,9 +7,9 @@
   "specPath": "pipeline/specs/PIDG-28.md",
   "milestone": "Next Release",
   "scope": "compact-circular-hud",
-  "status": "waiting_approval",
+  "status": "in_progress",
   "createdAt": "2026-12-13T11:56:30Z",
-  "updatedAt": "2026-12-13T13:23:00Z",
+  "updatedAt": "2026-12-14T01:30:35Z",
   "tasks": [
     {
       "id": "t1",
@@ -63,14 +63,38 @@
       "notes": "release/next-release (6f14bda) deployed to https://fellowship-l9xvg77zk-fellowship81.vercel.app and aliased to https://fellowship-run-stage.vercel.app; Playwright mobile (393x852) verified 54x54 collapsed orb (3.8% You), 3.6s auto-cycle to Team (46.1% Team) with localStorage untouched, fluid morph to 292x322 expanded card, map-tap re-collapse to 54x54, GlobalRankingPanel untouched, and 0 post-auth console/page errors; uploaded pidg28_transition_options.png and pidg28_stage_hud_cycle.png to PIDG-28."
     },
     {
+      "id": "t6",
+      "title": "Enlarge collapsed HUD compass ring from 54px to 64px and update tests",
+      "files": [
+        "src/components/StatsPanel.tsx",
+        "src/components/StatsPanel.test.tsx",
+        "src/styles.css",
+        "pipeline/specs/PIDG-28.md"
+      ],
+      "acceptance": "Collapsed HUD orb scaled cleanly to 64x64px (60x60px SVG viewBox, r=24, 12.5px pct / 8.5px label, 32px morph radius), StatsPanel.test.tsx + npm test + npm run build pass",
+      "status": "done",
+      "completedAt": "2026-12-14T01:33:15Z",
+      "notes": "56/56 Vitest files (326/326 tests) + tsc -b && vite build passed; 12/12 Vercel api/ functions preserved."
+    },
+    {
+      "id": "t7",
+      "title": "Stage Preview redeploy (64px orb), Playwright verification, and 4-size comparison PNG upload",
+      "files": [
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-28.json"
+      ],
+      "acceptance": "release/next-release pushed, fellowship-run-stage.vercel.app aliased to latest build, Playwright verifies 64x64px orb + morph + auto-cycle on Stage, 4-size options PNG (54/60/64/72px) + live Stage PNG uploaded to PIDG-28, issue moved to pipeline:ready-for-qa",
+      "status": "in_progress"
+    },
+    {
       "id": "t5",
       "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship and Next Release train readiness)",
       "files": [
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "All Next Release milestone tickets ready, release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, PIDG-28 moved to pipeline:released",
-      "status": "waiting_approval",
-      "notes": "Stage QA passed by @davispidgeon81 (2026-12-13T13:21:55Z): 'This looks great!! This has passed my testing, this can ship once all tickets in the release are ready'. Waiting on Next Release train mate PIDG-27 (paused on weekly image-gen quota until 2026-12-16T23:05:00Z) before Production ship."
+      "status": "pending",
+      "notes": "Re-opened for 64px size tweak + size options review (2026-12-14T01:29:13Z)."
     }
   ]
 }

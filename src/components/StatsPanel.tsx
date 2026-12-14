@@ -10,11 +10,14 @@ import { RankIcon } from "./RankIcon";
 const FELLOWSHIP_COLOR = "#c0392b";
 export const STATS_LENS_STORAGE_KEY = "fellowship_stats_lens";
 export const HUD_CYCLE_INTERVAL_MS = 3600;
-const HUD_ORB_SIZE = 54;
+export const HUD_ORB_SIZE = 64;
+const HUD_ORB_RADIUS_PX = `${HUD_ORB_SIZE / 2}px`;
 const HUD_EXPAND_MS = 360;
 const HUD_COLLAPSE_MS = 280;
 const HUD_SLOT_EXIT_MS = 380;
-const HUD_RING_RADIUS = 21;
+const HUD_SVG_SIZE = 60;
+const HUD_SVG_CENTER = HUD_SVG_SIZE / 2;
+const HUD_RING_RADIUS = 24;
 const HUD_RING_CIRCUMFERENCE = 2 * Math.PI * HUD_RING_RADIUS;
 
 export type StatsLens = "me" | "fellowship";
@@ -183,7 +186,7 @@ export function StatsPanel({
           liveStart = {
             width,
             height,
-            radius: cs.borderRadius || (prev ? "27px" : "8px"),
+            radius: cs.borderRadius || (prev ? HUD_ORB_RADIUS_PX : "8px"),
             padding: cs.padding || (prev ? "0px" : "12px"),
           };
         }
@@ -201,7 +204,7 @@ export function StatsPanel({
     if (!collapsed) {
       const startW = liveStart ? liveStart.width : HUD_ORB_SIZE;
       const startH = liveStart ? liveStart.height : HUD_ORB_SIZE;
-      const startRadius = liveStart ? liveStart.radius : "27px";
+      const startRadius = liveStart ? liveStart.radius : HUD_ORB_RADIUS_PX;
       const startPadding = liveStart ? liveStart.padding : "0px";
 
       clearInline(el);
@@ -259,7 +262,7 @@ export function StatsPanel({
         "width 0.28s cubic-bezier(0.4, 0, 0.2, 1), height 0.28s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.26s ease, padding 0.26s ease, box-shadow 0.26s ease";
       el.style.width = `${HUD_ORB_SIZE}px`;
       el.style.height = `${HUD_ORB_SIZE}px`;
-      el.style.borderRadius = "27px";
+      el.style.borderRadius = HUD_ORB_RADIUS_PX;
       el.style.padding = "0px";
 
       morphTimerRef.current = window.setTimeout(() => {
@@ -331,44 +334,44 @@ export function StatsPanel({
           )}
           <svg
             className="hud-compass-svg"
-            viewBox="0 0 54 54"
-            width="54"
-            height="54"
+            viewBox={`0 0 ${HUD_SVG_SIZE} ${HUD_SVG_SIZE}`}
+            width={HUD_SVG_SIZE}
+            height={HUD_SVG_SIZE}
             aria-hidden="true"
           >
             <g
               className="hud-compass-ticks"
               style={{
                 transform: `rotate(${cycleSeq * 90}deg)`,
-                transformOrigin: "27px 27px",
+                transformOrigin: `${HUD_SVG_CENTER}px ${HUD_SVG_CENTER}px`,
                 transformBox: "view-box",
               }}
             >
-              <line x1={27} y1={0} x2={27} y2={2.8} stroke="#b5905a" strokeWidth={1.4} />
-              <line x1={51.2} y1={27} x2={54} y2={27} stroke="#b5905a" strokeWidth={1.4} />
-              <line x1={27} y1={51.2} x2={27} y2={54} stroke="#b5905a" strokeWidth={1.4} />
-              <line x1={0} y1={27} x2={2.8} y2={27} stroke="#b5905a" strokeWidth={1.4} />
+              <line x1={HUD_SVG_CENTER} y1={0} x2={HUD_SVG_CENTER} y2={3.2} stroke="#b5905a" strokeWidth={1.5} />
+              <line x1={HUD_SVG_SIZE - 3.2} y1={HUD_SVG_CENTER} x2={HUD_SVG_SIZE} y2={HUD_SVG_CENTER} stroke="#b5905a" strokeWidth={1.5} />
+              <line x1={HUD_SVG_CENTER} y1={HUD_SVG_SIZE - 3.2} x2={HUD_SVG_CENTER} y2={HUD_SVG_SIZE} stroke="#b5905a" strokeWidth={1.5} />
+              <line x1={0} y1={HUD_SVG_CENTER} x2={3.2} y2={HUD_SVG_CENTER} stroke="#b5905a" strokeWidth={1.5} />
             </g>
             <circle
               className="hud-compass-track"
-              cx={27}
-              cy={27}
+              cx={HUD_SVG_CENTER}
+              cy={HUD_SVG_CENTER}
               r={HUD_RING_RADIUS}
               fill="none"
               stroke="#4a3a26"
-              strokeWidth={3.2}
+              strokeWidth={3.5}
             />
             <circle
               className="hud-compass-arc"
               data-testid="hud-compass-arc"
-              cx={27}
-              cy={27}
+              cx={HUD_SVG_CENTER}
+              cy={HUD_SVG_CENTER}
               r={HUD_RING_RADIUS}
               fill="none"
               stroke={orbView.fillColor}
-              strokeWidth={3.2}
+              strokeWidth={3.5}
               strokeLinecap="round"
-              transform="rotate(-90 27 27)"
+              transform={`rotate(-90 ${HUD_SVG_CENTER} ${HUD_SVG_CENTER})`}
               strokeDasharray={HUD_RING_CIRCUMFERENCE}
               strokeDashoffset={orbView.dashOffset}
               strokeOpacity={orbView.clampedPct <= 0 ? 0 : 1}

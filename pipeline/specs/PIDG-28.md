@@ -89,13 +89,18 @@ Shrink the collapsed floating HUD (`StatsPanel`) on the Fellowship map down from
 ### 3.4 QA Iteration (`t3` / `t4`): Fluid Expand/Collapse Morph & Collapsed `You ↔ Team` Auto-Cycle
 Following `@davispidgeon81`'s Stage QA feedback:
 1. **Fluid Circle ↔ Full Menu Morph (Option 1 — Scroll Morph):**
-   - Scope `box-sizing: border-box` uniformly to `.stats-panel--hud` (`width: 292px` expanded, `54px` collapsed) so container width/height/radius/padding morph smoothly in both directions without a box-sizing snap.
-   - When `collapsed` flips `true -> false` (and `!useReducedMotion()`), `StatsPanel` measures the expanded height in `useLayoutEffect` and smoothly animates from `54 × 54 px` (`border-radius: 27px`, `padding: 0`) to the full card size (`border-radius: 8px`, `padding: 12px`) over `360ms cubic-bezier(0.22, 1.16, 0.36, 1)` while `.hud-expanded-body` fades and settles in.
-   - When `collapsed` flips `false -> true`, `StatsPanel` animates back from the recorded expanded dimensions to `54 × 54 px` (`border-radius: 27px`) while `.hud-compass-orb` settles cleanly with a subtle spring scale.
+   - Scope `box-sizing: border-box` uniformly to `.stats-panel--hud` (`width: 292px` expanded, `64px` collapsed after `t6`) so container width/height/radius/padding morph smoothly in both directions without a box-sizing snap.
+   - When `collapsed` flips `true -> false` (and `!useReducedMotion()`), `StatsPanel` measures the expanded height in `useLayoutEffect` and smoothly animates from `64 × 64 px` (`border-radius: 32px`, `padding: 0`) to the full card size (`border-radius: 8px`, `padding: 12px`) over `360ms cubic-bezier(0.22, 1.16, 0.36, 1)` while `.hud-expanded-body` fades and settles in.
+   - When `collapsed` flips `false -> true`, `StatsPanel` animates back from the recorded expanded dimensions to `64 × 64 px` (`border-radius: 32px`) while `.hud-compass-orb` settles cleanly with a subtle spring scale.
 2. **Collapsed Circle `You ↔ Team` Auto-Cycle (Option A — Spring Slot-Roll + Ring Sweep):**
    - While `collapsed === true` (and `!useReducedMotion()`), an interval (`3600ms`) alternates the orb's displayed lens (`displayLens`) between `"me"` and `"fellowship"`, starting from the user's saved `localStorage` lens (`fellowship_stats_lens`) without mutating `localStorage`.
    - On each cycle tick, the SVG `.hud-compass-arc` sweeps smoothly (`0.65s cubic-bezier(0.22, 1, 0.36, 1)`), the N/E/S/W compass ticks rotate `90°`, a subtle colored halo ripple pulses, and the `%` + `• You` / `• Team` slot performs a bouncy vertical roll (`translateY` + `scale` + `opacity`).
    - Also present 3 visual transition options each for Circle ↔ Menu and `You ↔ Team` cycling in a storyboard PNG uploaded to `PIDG-28`.
+
+### 3.5 QA Iteration (`t6` / `t7`): Slightly Larger Collapsed Ring (`64 × 64 px`) & Size Options Comparison
+Following `@davispidgeon81`'s follow-up QA feedback (*"we want the circle to just be a little bit bigger so can you make it a little bit bigger and stage for me to review and then also give me size options that I can look at and review"*):
+- Bump `.stats-panel--hud.is-collapsed` from `54 × 54 px` to **`64 × 64 px`** (`60 × 60 px` inner `.hud-compass-orb` & `viewBox="0 0 60 60"`, `r="24"`, `strokeWidth="3.5"`, `12.5px` `%` readout, `8.5px` `• You`/`• Team` label, `32px` morph radius).
+- Stage on https://fellowship-run-stage.vercel.app and upload a **4-Size Comparison PNG** (`54 px` Previous vs `60 px` Subtle vs `64 px` Live on Stage vs `72 px` Large) to `PIDG-28` so `@davispidgeon81` can review both the live Stage build and alternative diameters.
 
 ---
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
-import { StatsPanel, STATS_LENS_STORAGE_KEY, HUD_CYCLE_INTERVAL_MS, nextLandmark } from "./StatsPanel";
+import { StatsPanel, STATS_LENS_STORAGE_KEY, HUD_CYCLE_INTERVAL_MS, HUD_ORB_SIZE, nextLandmark } from "./StatsPanel";
 import type { MeResponse } from "../api-client";
 
 const me: MeResponse = {
@@ -82,6 +82,8 @@ describe("StatsPanel", () => {
       />
     );
     const orb = screen.getByTestId("hud-compass-orb");
+    expect(HUD_ORB_SIZE).toBe(64);
+    expect(orb.querySelector("svg.hud-compass-svg")).toHaveAttribute("viewBox", "0 0 60 60");
     expect(orb).toHaveAttribute("aria-expanded", "false");
     expect(orb).toHaveAttribute("data-lens", "me");
     expect(orb).toHaveTextContent("25.7%");
