@@ -7,8 +7,6 @@
   "specPath": "pipeline/specs/PIDG-27.md",
   "scope": "holiday-wearables-and-unlock-infra",
   "status": "in_progress",
-  "resumeAfter": "2026-12-16T23:05:00Z",
-  "cooldownReason": "t8 complete (arwen = 11/11 santa-hat) + partial t9 complete (frodo, sam, legolas = 3/5 santa-coat, 4/11 total, 27/44 overlays overall); remaining t9 (aragorn, gimli) hit weekly HTTP 429 RESOURCE_EXHAUSTED resetting in 142h47m53s (~2026-12-16T23:02Z + 3m buffer -> 2026-12-16T23:05:00Z)",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -22,7 +20,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, rich festive crimson/white/gold pixel palette harmonized with Fellowship Run's muted pixel art. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); candy-cane held at ~20-30 deg diagonal tilt through viewer's-left low hanging fist; santa-coat parts cleanly below beards; rudolph-nose sits at center-face nose coordinate without obscuring 2px slit eyes; santa-hat fits snugly without covering faces/eyes/beards."
   },
   "createdAt": "2026-12-10T14:37:30Z",
-  "updatedAt": "2026-12-11T00:18:30Z",
+  "updatedAt": "2026-12-16T23:10:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -164,14 +162,9 @@
         "public/collectables/overlays/gimli/body__santa-coat.png"
       ],
       "acceptance": "All 5 overlays extracted, composite-verified, and committed",
-      "status": "in_progress",
-      "resumeAfter": "2026-12-16T23:05:00Z",
-      "completedFiles": [
-        "public/collectables/overlays/frodo/body__santa-coat.png",
-        "public/collectables/overlays/sam/body__santa-coat.png",
-        "public/collectables/overlays/legolas/body__santa-coat.png"
-      ],
-      "notes": "frodo, sam, legolas extracted and composite-verified on dark checkerboard (4/11 santa-coat, 27/44 holiday overlays complete; legolas XY-aligned cleanly to bare base with crisp hands/belt/shoulders); aragorn & gimli hit weekly HTTP 429 RESOURCE_EXHAUSTED (reset in 142h47m53s -> resumeAfter 2026-12-16T23:05:00Z)."
+      "status": "done",
+      "completedAt": "2026-12-16T23:10:00Z",
+      "notes": "All 5 santa-coat overlays extracted and composite-verified on dark checkerboard (frodo, sam, legolas earlier + aragorn, gimli with clean beard/face/edge separation; 6/11 santa-coat, 29/44 total holiday overlays complete)."
     },
     {
       "id": "t10",
@@ -184,7 +177,7 @@
         "public/collectables/overlays/arwen/body__santa-coat.png"
       ],
       "acceptance": "All 5 overlays extracted, composite-verified, and committed",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t11",
