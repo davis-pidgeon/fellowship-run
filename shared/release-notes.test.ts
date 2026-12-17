@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   RELEASE_NOTES,
@@ -42,6 +44,16 @@ describe("shared/release-notes", () => {
       expect(entry.pushBody).toBeTruthy();
     }
     expect(RELEASE_NOTES[0].date >= RELEASE_NOTES[1].date).toBe(true);
+    expect(getLatestRelease()?.id).toBe("2026-12-17-holiday-wearables-hud");
+    for (let i = 1; i < RELEASE_NOTES.length; i++) {
+      expect(RELEASE_NOTES[i - 1].date >= RELEASE_NOTES[i].date).toBe(true);
+    }
+    for (const entry of RELEASE_NOTES) {
+      for (const shot of entry.screenshots ?? []) {
+        const assetPath = resolve(process.cwd(), "public", shot.src.replace(/^\/+/, ""));
+        expect(existsSync(assetPath)).toBe(true);
+      }
+    }
   });
 
   it("returns latest release and resolves entries by ID", () => {
