@@ -6,7 +6,7 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-27.md",
   "scope": "holiday-wearables-and-unlock-infra",
-  "status": "in_progress",
+  "status": "waiting_approval",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -20,7 +20,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, rich festive crimson/white/gold pixel palette harmonized with Fellowship Run's muted pixel art. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); candy-cane held at ~20-30 deg diagonal tilt through viewer's-left low hanging fist; santa-coat parts cleanly below beards; rudolph-nose sits at center-face nose coordinate without obscuring 2px slit eyes; santa-hat fits snugly without covering faces/eyes/beards."
   },
   "createdAt": "2026-12-10T14:37:30Z",
-  "updatedAt": "2026-12-17T04:14:00Z",
+  "updatedAt": "2026-12-17T04:21:45Z",
   "tasks": [
     {
       "id": "t1",
@@ -221,7 +221,9 @@
         "pipeline/active/PIDG-27.json"
       ],
       "acceptance": "44/44 holiday overlays + 4/4 icons verified, Stage DB migrated, npm test + npm run build pass, Stage Preview verified at https://fellowship-run-stage.vercel.app, QA sheets uploaded to PIDG-27, issue moved to pipeline:ready-for-qa",
-      "status": "pending"
+      "status": "done",
+      "completedAt": "2026-12-17T04:21:45Z",
+      "notes": "Updated scripts/make-qa-md.py + docs/wearables-qa.md (18/18 icons, 44/44 holiday overlays, 11/11 holiday-loadout previews); 56/56 Vitest files (326/326 tests) + tsc -b && vite build passed (12/12 Vercel api/ functions preserved); 0011_unlock_seen.sql verified on Stage (plnfdfszuzomoumowasz) + seeded 28.5 Dec 2026 mi for Stage Demo QA; https://fellowship-run-stage.vercel.app aliased to https://fellowship-35xkdutus-fellowship81.vercel.app; Playwright 393x852 verified festive UnlockReveal queue (3 modals), Gear Up unlocked + locked Candy Cane (28.5/50 mi), Armory Seasonal/Challenges/Unlocked filters, and live equipped holiday Frodo; reset seen_at = null on Stage demo unlocks for fresh @davispidgeon81 QA; uploaded pidg27_all_11_holiday_qa.png and pidg27_stage_ui_qa.png to PIDG-27."
     },
     {
       "id": "t14",
@@ -230,7 +232,8 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "0011_unlock_seen.sql applied to Prod (qdwuzvztnzxtouowjmjx), release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, Next Release milestone rotated, PIDG-27 moved to pipeline:released",
-      "status": "pending"
+      "status": "waiting_approval",
+      "notes": "All dev, art (44/44 overlays + 4/4 icons), and Stage QA checks complete on https://fellowship-run-stage.vercel.app; awaiting @davispidgeon81 QA sign-off and SHIP RELEASE."
     }
   ]
 }
