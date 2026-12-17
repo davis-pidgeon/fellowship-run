@@ -4,7 +4,7 @@
   "project": "fellowship-run",
   "branch": "release/next-release",
   "specPath": "pipeline/specs/PIDG-31.md",
-  "status": "building",
+  "status": "ready_for_qa",
   "resumeAfter": null,
   "tasks": [
     {
@@ -15,7 +15,7 @@
     {
       "id": "t2",
       "title": "Push to release/next-release, alias fellowship-run-stage.vercel.app & verify Stage QA",
-      "status": "in_progress"
+      "status": "done"
     },
     {
       "id": "t3",
