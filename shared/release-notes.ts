@@ -22,6 +22,33 @@ export interface ReleaseNoteEntry {
  */
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    id: "2026-12-17-holiday-wearables-hud",
+    date: "2026-12-17",
+    title: "Holiday Wearables & Compact Compass HUD",
+    summary:
+      "Unlock festive holiday gear as you log December miles, enjoy a sleek circular Compass HUD on the map, and sign in seamlessly across custom Fellowships.",
+    highlights: [
+      "Holiday Wearables & Unlock Reveals: Earn Rudolph's Red Nose (1 mi), Santa's Hat (12 mi), Santa's Coat (25 mi), and Candy Cane (50 mi) across all 11 heroes with December progress tracking in Gear Up and Armory filters.",
+      "Compact Compass HUD: A 64 × 64 px Gold-Bezel Compass Ring keeps your map uncluttered while cycling between You and Team progress—tap it to expand or tap the map to collapse.",
+      "Fellowship-Aware Strava Login: Pick your Fellowship right on the login screen so custom-app runners connect cleanly without hitting Strava's athlete cap.",
+    ],
+    screenshots: [
+      {
+        src: "/releases/2026-12-17-holiday-wearables.png",
+        alt: "Holiday Wearables inside Your Journey Armory Seasonal filter",
+        caption: "Unlock Rudolph's Nose, Santa's Hat & Coat, and Candy Cane with December miles",
+      },
+      {
+        src: "/releases/2026-12-17-compass-hud.png",
+        alt: "Middle-earth map with the compact 64x64 px Gold-Bezel Compass HUD",
+        caption: "Compact 64 × 64 px Gold-Bezel Compass HUD on holiday-lit Middle-earth",
+      },
+    ],
+    pushTitle: "🎅 Holiday Wearables & Compass HUD!",
+    pushBody:
+      "Unlock Rudolph's Nose, Santa's Hat & Coat, and Candy Cane with December miles, plus a new circular map HUD!",
+  },
+  {
     id: "2026-12-08-christmas-edition",
     date: "2026-12-08",
     title: "Christmas Edition & Event Mode",

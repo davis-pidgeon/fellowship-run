@@ -54,15 +54,21 @@ include `localhost` (redirects use `http://localhost:3000`).
    `supabase/migrations/` (the source of truth applied to both DBs).
 2. **Stage (no approval):** apply the migration to stage
    (`mcp__supabase-stage__apply_migration`), seed data
-   (`mcp__supabase-stage__execute_sql`, reusable SQL in `scripts/`), run
-   `npm test`, and validate the real flow in `vercel dev` (or a Preview deploy).
+   (`mcp__supabase-stage__execute_sql`, reusable SQL in `scripts/`), add the
+   newest-first release entry in `shared/release-notes.ts` + compressed PNG
+   screenshots in `public/releases/` (required before Stage QA for every
+   `fellowship-run` release train so **What's New** and `/admin` → **Release Push**
+   work immediately upon Production ship), run `npm test` and `npm run build`,
+   and validate the real flow in `vercel dev` (or a Preview deploy aliased to
+   `fellowship-run-stage.vercel.app`).
 3. **Approval gate:** Claude summarizes what changed and exactly what the prod
    promotion will run.
 4. **Prod (after approval — Claude executes):**
    - apply the same migration via `mcp__supabase-prod__apply_migration`,
    - `vercel env add …` for any new vars,
    - `vercel --prod` to deploy,
-   - verify.
+   - verify **Settings → What's New** and confirm the new entry is selectable in
+     `/admin` → **Release Push**.
 
 Claude never promotes to prod without an explicit "go." Everything on stage is
 free-running.
