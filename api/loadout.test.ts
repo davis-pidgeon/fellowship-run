@@ -66,4 +66,19 @@ describe("validateLoadout", () => {
       clean: { weapon: "test-relic" },
     });
   });
+
+  it("gates universal Christmas items on user_unlocks ownership across all heroes", () => {
+    expect(validateLoadout({ head: "santa-hat" }, [], collectableByKey, "gimli").ok).toBe(false);
+    expect(
+      validateLoadout(
+        { weapon: "candy-cane", head: "santa-hat", body: "santa-coat", accessory: "rudolph-nose" },
+        ["candy-cane", "santa-hat", "santa-coat", "rudolph-nose"],
+        collectableByKey,
+        "gimli"
+      )
+    ).toEqual({
+      ok: true,
+      clean: { weapon: "candy-cane", head: "santa-hat", body: "santa-coat", accessory: "rudolph-nose" },
+    });
+  });
 });

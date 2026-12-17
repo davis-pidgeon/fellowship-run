@@ -1,4 +1,5 @@
 import type { CharacterKey } from "./types.js";
+import type { AppEventId } from "./events.js";
 import { CHARACTERS } from "./characters.js";
 
 export type Slot = "weapon" | "head" | "body" | "mount" | "accessory";
@@ -8,6 +9,7 @@ export type UnlockRule =
   | { type: "free" }
   | { type: "distance"; miles: number }
   | { type: "single_run"; miles: number }
+  | { type: "month_distance"; month: number; miles: number }
   | { type: "weekly_placement"; scope: "member" | "global_pooled" | "global_percapita" }
   | { type: "activity_type"; sportType: string; miles?: number }
   | { type: "activity_variety"; count: number }
@@ -21,6 +23,8 @@ export interface Collectable {
   icon: string;                                   // /collectables/icons/*.png
   lore?: string;
   unlock: UnlockRule;
+  eventId?: AppEventId;                           // seasonal event scope (e.g. "christmas")
+  secret?: boolean;                               // hides name/hint in Armory until unlocked
   // characters:
   characterKey?: CharacterKey;
   defaultLoadout?: Partial<Record<Slot, string>>;
@@ -66,6 +70,29 @@ function item(
     icon: `/collectables/icons/${key}.png`, promptDesc, promptPlacement };
 }
 
+function seasonalItem(
+  key: string,
+  name: string,
+  slot: Slot,
+  eventId: AppEventId,
+  unlock: UnlockRule,
+  promptDesc: string,
+  promptPlacement: string,
+): Collectable {
+  return {
+    key,
+    kind: "item",
+    name,
+    slot,
+    tier: "unlockable",
+    eventId,
+    unlock,
+    icon: `/collectables/icons/${key}.png`,
+    promptDesc,
+    promptPlacement,
+  };
+}
+
 const ITEM_COLLECTABLES: Collectable[] = [
   // weapon
   item("gandalf-staff", "Gandalf's Staff", "weapon", "a tall gnarled wooden wizard's staff", "held upright in the character's right hand, butt near the ground"),
@@ -73,18 +100,22 @@ const ITEM_COLLECTABLES: Collectable[] = [
   item("sting", "Sting", "weapon", "a short elvish sword glowing faint blue", "held in the character's right hand, angled forward"),
   item("legolas-bow", "Elven Bow", "weapon", "a slender curved elven longbow", "held in the character's left hand at their side"),
   item("gimli-axe", "Dwarven Axe", "weapon", "a broad double-bladed battle axe", "held in the character's right hand, head near the ground"),
+  seasonalItem("candy-cane", "Candy Cane", "weapon", "christmas", { type: "month_distance", month: 12, miles: 50 }, "a festive red-and-white striped pixel candy cane staff", "held at a 25-degree diagonal tilt in the character's low left hand"),
   // head
   item("gandalf-hat", "Grey Wizard Hat", "head", "a wide-brimmed pointed grey wizard hat", "resting on the character's head, tilted to match"),
   item("dwarven-helm", "Dwarven Helm", "head", "an ornate iron dwarven helmet", "worn on the character's head"),
   item("rohan-helm", "Rohan Helm", "head", "a horsehair-crested helm of Rohan", "worn on the character's head"),
+  seasonalItem("santa-hat", "Santa's Hat", "head", "christmas", { type: "month_distance", month: 12, miles: 12 }, "a cozy crimson Santa hat with fluffy white fur trim and pom-pom", "worn snugly on the character's head above the eyes"),
   // body
   item("grey-cloak", "Grey Wizard Cloak", "body", "a long flowing grey cloak", "draped over the character's shoulders and body"),
   item("elven-cloak", "Lórien Elven Cloak", "body", "a grey-green elven travelling cloak with a leaf brooch", "draped over the character's shoulders and body"),
   item("gondor-mail", "Gondor Mail", "body", "a steel chainmail hauberk with a white-tree tabard", "worn over the character's torso"),
+  seasonalItem("santa-coat", "Santa's Coat", "body", "christmas", { type: "month_distance", month: 12, miles: 25 }, "a festive crimson Santa coat with white fur trim and a black belt with gold buckle", "worn over the character's torso with both arms at hip level"),
   // accessory
   item("one-ring", "The One Ring", "accessory", "a plain gold ring on a fine chain necklace", "hanging on a chain around the character's neck"),
   item("sam-backpack", "Sam's Pack", "accessory", "a bulky travelling backpack with a bedroll", "worn on the character's back, straps over the shoulders"),
   item("horn-of-gondor", "Horn of Gondor", "accessory", "a great curved ivory war-horn banded with silver", "slung at the character's hip on a baldric"),
+  seasonalItem("rudolph-nose", "Rudolph's Red Nose", "accessory", "christmas", { type: "month_distance", month: 12, miles: 1 }, "a bright glowing crimson Rudolph red nose dot", "centered on the character's nose below the eyes"),
 ];
 
 export const COLLECTABLES: Collectable[] = [...HERO_COLLECTABLES, ...ITEM_COLLECTABLES];
@@ -100,13 +131,22 @@ export function itemsInSlot(slot: Slot): Collectable[] {
 export function defaultLoadoutFor(characterKey: string): Partial<Record<Slot, string>> {
   return BY_KEY.get(characterKey)?.defaultLoadout ?? {};
 }
-const UNIVERSAL_ITEMS = new Set<string>(["elven-cloak", "gondor-mail", "grey-cloak"]);
+const UNIVERSAL_ITEMS = new Set<string>([
+  "elven-cloak",
+  "gondor-mail",
+  "grey-cloak",
+  "rudolph-nose",
+  "santa-hat",
+  "santa-coat",
+  "candy-cane",
+]);
 
 /**
  * Whether `itemKey` is currently wearable by `characterKey`.
- * Body cloaks/armor (`UNIVERSAL_ITEMS`) are wearable by all 11 heroes (`PIDG-12`);
- * Weapon, Head, and Accessory slots remain scoped to each hero's signature gear
- * (`defaultLoadout`) until follow-up weekly releases (`PIDG-13`–`PIDG-16`).
+ * Body cloaks/armor and seasonal holiday gear (`UNIVERSAL_ITEMS`) are wearable
+ * by all 11 heroes (`PIDG-12`, `PIDG-27`); other Weapon, Head, and Accessory
+ * slots remain scoped to each hero's signature gear (`defaultLoadout`) until
+ * follow-up weekly releases (`PIDG-13`–`PIDG-16`).
  */
 export function isItemWearableBy(characterKey: string | null | undefined, itemKey: string): boolean {
   if (!characterKey || BY_KEY.get(characterKey)?.kind !== "character") return false;
@@ -161,11 +201,20 @@ export function resolveLoadoutOnCharacterSelect(
 export function isFreeCollectable(key: string): boolean {
   return BY_KEY.get(key)?.unlock.type === "free";
 }
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+] as const;
+
 export function unlockHint(rule: UnlockRule): string {
   switch (rule.type) {
     case "free": return "";
     case "distance": return `Reach ${rule.miles} lifetime miles`;
     case "single_run": return `Finish a ${rule.miles}-mile run`;
+    case "month_distance": {
+      const monthName = MONTH_NAMES[rule.month - 1] ?? `Month ${rule.month}`;
+      return `Run ${rule.miles} mi in ${monthName}`;
+    }
     case "weekly_placement": return "Win a week";
     case "activity_type": return rule.miles != null ? `Log ${rule.miles} miles of ${rule.sportType}` : `Log a ${rule.sportType}`;
     case "activity_variety": return `Try ${rule.count} activity types`;

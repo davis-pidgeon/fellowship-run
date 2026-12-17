@@ -61,13 +61,34 @@ describe("collectables catalog", () => {
     expect(isItemWearableBy("sauron", "elven-cloak")).toBe(false);
     expect(isItemWearableBy(null, "anduril")).toBe(false);
     expect(isItemWearableBy(null, "elven-cloak")).toBe(false);
-    expect(itemsForCharacterInSlot("gandalf", "weapon").map((c) => c.key)).toEqual(["gandalf-staff"]);
+    expect(itemsForCharacterInSlot("gandalf", "weapon").map((c) => c.key)).toEqual([
+      "gandalf-staff",
+      "candy-cane",
+    ]);
+    expect(itemsForCharacterInSlot("gandalf", "head").map((c) => c.key)).toEqual([
+      "gandalf-hat",
+      "santa-hat",
+    ]);
     expect(itemsForCharacterInSlot("gandalf", "body").map((c) => c.key)).toEqual([
       "grey-cloak",
       "elven-cloak",
       "gondor-mail",
+      "santa-coat",
     ]);
-    expect(itemsForCharacterInSlot("gandalf", "accessory")).toEqual([]);
+    expect(itemsForCharacterInSlot("gandalf", "accessory").map((c) => c.key)).toEqual([
+      "rudolph-nose",
+    ]);
+    expect(filterLoadoutForCharacter("sam", {
+      weapon: "candy-cane",
+      head: "santa-hat",
+      body: "santa-coat",
+      accessory: "rudolph-nose",
+    })).toEqual({
+      weapon: "candy-cane",
+      head: "santa-hat",
+      body: "santa-coat",
+      accessory: "rudolph-nose",
+    });
     expect(filterLoadoutForCharacter("sam", {
       weapon: "sting",
       body: "gondor-mail",
@@ -76,6 +97,19 @@ describe("collectables catalog", () => {
       body: "gondor-mail",
       accessory: "sam-backpack",
     });
+  });
+
+  it("registers the 4 Christmas unlockable items on the 1/12/25/50 mi December ladder", () => {
+    const christmas = COLLECTABLES.filter((c) => c.eventId === "christmas");
+    expect(christmas.map((c) => [c.key, c.slot, c.tier, c.unlock])).toEqual([
+      ["candy-cane", "weapon", "unlockable", { type: "month_distance", month: 12, miles: 50 }],
+      ["santa-hat", "head", "unlockable", { type: "month_distance", month: 12, miles: 12 }],
+      ["santa-coat", "body", "unlockable", { type: "month_distance", month: 12, miles: 25 }],
+      ["rudolph-nose", "accessory", "unlockable", { type: "month_distance", month: 12, miles: 1 }],
+    ]);
+    for (const item of christmas) {
+      expect(isFreeCollectable(item.key)).toBe(false);
+    }
   });
 });
 
@@ -92,5 +126,9 @@ describe("unlockHint", () => {
   it("describes activity_type with and without a mile threshold", () => {
     expect(unlockHint({ type: "activity_type", sportType: "Ride" })).toBe("Log a Ride");
     expect(unlockHint({ type: "activity_type", sportType: "Ride", miles: 50 })).toBe("Log 50 miles of Ride");
+  });
+  it("describes month_distance unlocks", () => {
+    expect(unlockHint({ type: "month_distance", month: 12, miles: 25 })).toBe("Run 25 mi in December");
+    expect(unlockHint({ type: "month_distance", month: 1, miles: 10 })).toBe("Run 10 mi in January");
   });
 });

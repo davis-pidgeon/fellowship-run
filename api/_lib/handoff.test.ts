@@ -24,6 +24,21 @@ describe("oauth-state helpers", () => {
     expect(decodeOAuthState("standalone:inv-123")).toEqual({ standalone: true, inviteToken: "inv-123" });
   });
 
+  it("encodes and decodes non-invite loginFellowshipId and loginClientId markers", () => {
+    expect(encodeOAuthState({ loginFellowshipId: "fel-1" })).toBe("login:fel-1");
+    expect(encodeOAuthState({ loginFellowshipId: "fel-1", standalone: true })).toBe("standalone:login:fel-1");
+    expect(encodeOAuthState({ loginClientId: "235179" })).toBe("app:235179");
+    expect(encodeOAuthState({ loginClientId: "235179", standalone: true })).toBe("standalone:app:235179");
+
+    expect(decodeOAuthState("login:fel-1")).toEqual({ standalone: false, loginFellowshipId: "fel-1" });
+    expect(decodeOAuthState("standalone:login:fel-1")).toEqual({ standalone: true, loginFellowshipId: "fel-1" });
+    expect(decodeOAuthState("app:235179")).toEqual({ standalone: false, loginClientId: "235179" });
+    expect(decodeOAuthState("standalone:app:235179")).toEqual({ standalone: true, loginClientId: "235179" });
+    // Empty markers must never leak into inviteToken.
+    expect(decodeOAuthState("login:")).toEqual({ standalone: false });
+    expect(decodeOAuthState("standalone:app:")).toEqual({ standalone: true });
+  });
+
   it("extracts handoff token from raw token or full URL", () => {
     expect(extractHandoffToken("  abc.def.ghi  ")).toBe("abc.def.ghi");
     expect(extractHandoffToken("https://fellowship-run.vercel.app/?handoff=tok123")).toBe("tok123");

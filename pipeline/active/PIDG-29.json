@@ -1,0 +1,78 @@
+{
+  "issueId": "PIDG-29",
+  "title": "User Cannot login",
+  "projectSlug": "fellowship-run",
+  "branch": "release/next-release",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-29.md",
+  "milestone": "Next Release",
+  "scope": "fellowship-aware-strava-login",
+  "status": "waiting_approval",
+  "createdAt": "2026-12-13T18:58:00Z",
+  "updatedAt": "2026-12-13T19:12:00Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "OAuth state, GET /api/invite?login=1, strava-callback login resolution, /api/me stravaClientId & unit tests",
+      "files": [
+        "shared/oauth-state.ts",
+        "api/_lib/handoff.test.ts",
+        "api/invite.ts",
+        "api/invite.test.ts",
+        "api/auth/strava-callback.ts",
+        "api/auth/strava-callback.test.ts",
+        "api/me.ts",
+        "api/me.test.ts"
+      ],
+      "acceptance": "encodeOAuthState/decodeOAuthState support login:<fellowshipId> and app:<clientId> without breaking inviteToken/standalone; GET /api/invite?login=1 exposes only {id, name, stravaClientId}; strava-callback resolves credentials for loginFellowshipId/loginClientId without allowing uninvited signup; GET /api/me exposes user.stravaClientId; 12/12 api/ cap preserved; npm test + npm run build pass",
+      "status": "done",
+      "completedAt": "2026-12-13T19:07:20Z",
+      "notes": "56/56 Vitest files (326/326 tests) + tsc -b && vite build passed; 12/12 api/ cap preserved"
+    },
+    {
+      "id": "t2",
+      "title": "Fellowship-aware /login selector, fr_login_app memory, ?error= banners, 409 reconnect flow & component tests",
+      "files": [
+        "src/lib/loginApp.ts",
+        "src/api-client.ts",
+        "src/api-client.test.ts",
+        "src/useSession.ts",
+        "src/useSession.test.ts",
+        "src/App.tsx",
+        "src/components/StravaConnectButton.tsx",
+        "src/components/StravaConnectButton.test.tsx",
+        "src/pages/Login.tsx",
+        "src/pages/Login.test.tsx",
+        "src/pages/Join.tsx",
+        "src/pages/Dashboard.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "fr_login_app caches user stravaClientId/fellowshipId from /api/me; /login shows Fellowship selector when custom apps exist (or remembered-app banner with Switch toggle); App preserves query params on /login redirect; Login and Join render clear ?error= banners; Dashboard 409 guides reconnect via /login; npm test + npm run build pass",
+      "status": "done",
+      "completedAt": "2026-12-13T19:08:00Z",
+      "notes": "56/56 Vitest files (326/326 tests) + tsc -b && vite build passed"
+    },
+    {
+      "id": "t3",
+      "title": "Stage Preview deployment, fellowship-run-stage.vercel.app alias, Playwright mobile QA & transition to pipeline:ready-for-qa",
+      "files": [
+        "pipeline/CONTEXT.md",
+        "pipeline/active/PIDG-29.json"
+      ],
+      "acceptance": "release/next-release pushed and deployed to Vercel Stage Preview; fellowship-run-stage.vercel.app aliased; Playwright mobile (393x852) verifies Fellowship selector Strava OAuth URL, error banners, and Preview Demo Sign-In with 0 console/API errors; QA screenshot uploaded to PIDG-29; PIDG-29 moved to pipeline:ready-for-qa",
+      "status": "done",
+      "completedAt": "2026-12-13T19:12:00Z",
+      "notes": "release/next-release (1c82aa2) deployed to https://fellowship-ibi3ozofi-fellowship81.vercel.app and aliased to https://fellowship-run-stage.vercel.app; seeded Stage Rangers of Ithilien (test) strava_client_id='235179'; Playwright mobile (393x852) verified Fellowship selector -> client_id=235179 & state=login%3Ab9867762-421a-4785-adc7-88502e1e30a4, /?error=oauth & /join?error=invite banners, Preview Demo Sign-In -> fr_login_app cache -> remembered login bar + Switch toggle, and 0 post-auth console/page/API errors; uploaded pidg29_stage_login_qa.png to PIDG-29."
+    },
+    {
+      "id": "t4",
+      "title": "Production Ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship and Next Release train readiness)",
+      "files": [
+        "pipeline/CONTEXT.md"
+      ],
+      "acceptance": "All Next Release milestone tickets ready, release/next-release merged to main, Production verified on https://fellowship-run.vercel.app, PIDG-29 moved to pipeline:released",
+      "status": "waiting_approval",
+      "notes": "Stage QA ready on https://fellowship-run-stage.vercel.app; waiting on @davispidgeon81 Stage QA sign-off and Next Release train mate PIDG-27 (paused on weekly image-gen quota until 2026-12-16T23:05:00Z) before Production ship."
+    }
+  ]
+}

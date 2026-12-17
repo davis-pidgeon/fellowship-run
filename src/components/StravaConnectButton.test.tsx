@@ -38,6 +38,24 @@ describe("StravaConnectButton", () => {
     expect(link.getAttribute("href")).toContain("state=inv-1");
   });
 
+  it("renders a disabled button when disabled=true and passes loginFellowshipId when enabled", () => {
+    setStandalone(false);
+    const { rerender } = render(<StravaConnectButton label="Connect with Strava" disabled />);
+    const btn = screen.getByRole("button", { name: "Connect with Strava" });
+    expect(btn).toBeDisabled();
+
+    rerender(
+      <StravaConnectButton
+        label="Connect with Strava"
+        clientId="235179"
+        loginFellowshipId="fel-mordor"
+      />
+    );
+    const link = screen.getByRole("link", { name: "Connect with Strava" });
+    expect(link.getAttribute("href")).toContain("client_id=235179");
+    expect(link.getAttribute("href")).toContain("state=login%3Afel-mordor");
+  });
+
   it("tags state=standalone and guides handoff claim when launched in standalone mode", async () => {
     setStandalone(true);
     const fetchMock = vi.fn(() =>

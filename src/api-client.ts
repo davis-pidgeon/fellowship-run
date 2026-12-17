@@ -15,6 +15,7 @@ export interface RecentActivity {
   date: string;
 }
 export type EquippedItems = Record<string, string>; // slot -> collectable key
+export type UnlockProgressMap = Record<string, { current: number; target: number }>;
 export interface Member {
   id: string;
   displayName: string;
@@ -32,6 +33,11 @@ export interface FellowshipSummary {
   id: string;
   name: string;
 }
+export interface LoginFellowshipOption {
+  id: string;
+  name: string;
+  stravaClientId: string | null;
+}
 export interface MeResponse {
   user: {
     id: string;
@@ -44,6 +50,7 @@ export interface MeResponse {
     pushEnabled?: boolean;
     releasePushEnabled?: boolean;
     seenReleaseIds?: string[];
+    stravaClientId?: string | null;
   };
   isAdmin: boolean;
   fellowships: FellowshipSummary[];
@@ -54,6 +61,8 @@ export interface MeResponse {
   notifiedAchievements: string[];
   weeklyBadges: { week_start: string }[];
   unlocks: string[];
+  unseenUnlocks?: string[];
+  unlockProgress?: UnlockProgressMap;
   santaDialog?: SantaDialogMap;
 }
 export interface Ghost {
@@ -80,6 +89,8 @@ export interface GlobalResponse {
   ghosts: Ghost[];
   rankings: RankingRow[];
   unlocks: string[];
+  unseenUnlocks?: string[];
+  unlockProgress?: UnlockProgressMap;
   santaDialog?: SantaDialogMap;
 }
 export interface SyncResponse {
@@ -136,7 +147,12 @@ async function json<T>(res: Response): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export function stravaAuthUrl(clientId?: string | null, inviteToken?: string, standalone = false): string {
+export function stravaAuthUrl(
+  clientId?: string | null,
+  inviteToken?: string,
+  standalone = false,
+  loginTarget?: { loginFellowshipId?: string; loginClientId?: string }
+): string {
   const params = new URLSearchParams({
     client_id: clientId ?? import.meta.env.VITE_STRAVA_CLIENT_ID,
     redirect_uri: import.meta.env.VITE_STRAVA_REDIRECT_URI,
@@ -144,7 +160,12 @@ export function stravaAuthUrl(clientId?: string | null, inviteToken?: string, st
     scope: "activity:read",
     approval_prompt: "auto",
   });
-  const state = encodeOAuthState(inviteToken, standalone);
+  const state = encodeOAuthState({
+    inviteToken,
+    loginFellowshipId: loginTarget?.loginFellowshipId,
+    loginClientId: loginTarget?.loginClientId,
+    standalone,
+  });
   if (state) params.set("state", state);
   return `https://www.strava.com/oauth/authorize?${params.toString()}`;
 }
@@ -177,6 +198,8 @@ export const api = {
     }).then(json<{ ok: true; equippedItems?: EquippedItems }>),
   checkInvite: (token: string) =>
     fetch(`/api/invite?token=${encodeURIComponent(token)}`).then(json<{ valid: boolean; fellowshipName?: string; stravaClientId: string | null }>),
+  loginOptions: () =>
+    fetch("/api/invite?login=1").then(json<{ fellowships: LoginFellowshipOption[] }>),
   logout: () => fetch("/api/auth/logout", { method: "POST", credentials: "include" }),
   claimHandoff: (token: string) =>
     fetch("/api/me?kind=claim", {
@@ -285,6 +308,13 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(releaseIds ? { releaseIds } : {}),
     }).then(json<{ seenReleaseIds: string[] }>),
+  markUnlocksSeen: (keys: string[]) =>
+    fetch("/api/me?kind=unlock-seen", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ keys }),
+    }).then(json<{ ok: true; keys: string[] }>),
   sendTestPush: async (): Promise<{ ok: true; sent: number }> => {
     const res = await fetch("/api/me?kind=push", {
       method: "POST",

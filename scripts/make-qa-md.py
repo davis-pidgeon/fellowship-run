@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Generate docs/wearables-qa.md and composite PNG previews for PIDG-5 QA.
+"""Generate docs/wearables-qa.md and composite PNG previews for wearables QA.
 
-For every Fellowship hero (11) and every wearable item (14):
+For every Fellowship hero (11) and every wearable item (18):
 - Composites `public/sprites/{hero}.png` + `public/collectables/overlays/{hero}/{slot}__{item}.png`
   on a subtle dark-parchment checkerboard card into `docs/qa-previews/{hero}/{slot}__{item}.png`
   whenever the overlay exists.
 - Composites each hero's signature default loadout into
-  `docs/qa-previews/{hero}/default-loadout.png` when all default overlays exist.
+  `docs/qa-previews/{hero}/default-loadout.png` when all default overlays exist, and
+  each hero's full 4-piece Holiday loadout (`santa-coat` + `santa-hat` + `candy-cane` +
+  `rudolph-nose`) into `docs/qa-previews/{hero}/holiday-loadout.png` when all 4 exist.
 - Renders a combined per-hero QA strip `docs/qa-previews/{hero}/strip.png` when overlays exist.
 - Writes `docs/wearables-qa.md` with every character's bare base, default loadout,
-  and full 14-item matrix (tracking the 20 signature default overlays required
-  for PIDG-5 alongside deferred cross-character overlays).
+  holiday loadout, and full 18-item matrix.
 
 Safe to run at any time — read-only with respect to sprites/overlays.
 Run: python3 scripts/make-qa-md.py
@@ -64,19 +65,30 @@ ITEMS = [
     ("sting", "Sting", "weapon"),
     ("legolas-bow", "Elven Bow", "weapon"),
     ("gimli-axe", "Dwarven Axe", "weapon"),
+    ("candy-cane", "Candy Cane", "weapon"),
     ("gandalf-hat", "Grey Wizard Hat", "head"),
     ("dwarven-helm", "Dwarven Helm", "head"),
     ("rohan-helm", "Rohan Helm", "head"),
+    ("santa-hat", "Santa's Hat", "head"),
     ("grey-cloak", "Grey Wizard Cloak", "body"),
     ("elven-cloak", "Lórien Elven Cloak", "body"),
     ("gondor-mail", "Gondor Mail", "body"),
+    ("santa-coat", "Santa's Coat", "body"),
     ("one-ring", "The One Ring", "accessory"),
     ("sam-backpack", "Sam's Pack", "accessory"),
     ("horn-of-gondor", "Horn of Gondor", "accessory"),
+    ("rudolph-nose", "Rudolph's Red Nose", "accessory"),
 ]
 
 Z_ORDER = ["body", "head", "weapon", "accessory"]
 UNIVERSAL_ITEMS = {"elven-cloak", "gondor-mail", "grey-cloak"}
+HOLIDAY_ITEMS = {"rudolph-nose", "santa-hat", "santa-coat", "candy-cane"}
+HOLIDAY_LOADOUT = {
+    "body": "santa-coat",
+    "head": "santa-hat",
+    "weapon": "candy-cane",
+    "accessory": "rudolph-nose",
+}
 PREVIEW_SIZE = (192, 288)
 
 
@@ -137,10 +149,12 @@ def main() -> None:
         if DEFAULT_LOADOUTS.get(k, {}).get("body") != item_key
     )
     total_body = len(CHARACTERS) * len(UNIVERSAL_ITEMS)
-    total_deferred = total_combos - total_signature - total_pidg12
+    total_holiday = len(CHARACTERS) * len(HOLIDAY_ITEMS)
+    total_deferred = total_combos - total_signature - total_pidg12 - total_holiday
     ready_signature = 0
     ready_pidg12 = 0
     ready_body = 0
+    ready_holiday = 0
     ready_deferred = 0
 
     hero_sections: list[str] = []
@@ -176,6 +190,23 @@ def main() -> None:
             strip_cards.append(("default-loadout", def_img))
             default_preview_md = f"![{hero_key} default loadout](qa-previews/{hero_key}/default-loadout.png)"
 
+        holiday_ov_paths: list[pathlib.Path] = []
+        for slot in Z_ORDER:
+            item_key = HOLIDAY_LOADOUT.get(slot)
+            if item_key:
+                ov_path = OVERLAYS_DIR / hero_key / f"{slot}__{item_key}.png"
+                if ov_path.exists():
+                    holiday_ov_paths.append(ov_path)
+
+        holiday_preview_md = "⏳ Pending `PIDG-27`"
+        if len(holiday_ov_paths) == len(HOLIDAY_LOADOUT) and base_path.exists():
+            hero_prev_dir.mkdir(parents=True, exist_ok=True)
+            hol_img = composite_layers(base_path, holiday_ov_paths)
+            hol_out = hero_prev_dir / "holiday-loadout.png"
+            hol_img.save(hol_out, "PNG")
+            strip_cards.append(("holiday-loadout", hol_img))
+            holiday_preview_md = f"![{hero_key} holiday loadout](qa-previews/{hero_key}/holiday-loadout.png)"
+
         item_rows: list[str] = []
         for item_key, item_name, slot in ITEMS:
             icon_path = ICONS_DIR / f"{item_key}.png"
@@ -186,10 +217,13 @@ def main() -> None:
             )
             is_default = defaults.get(slot) == item_key
             is_pidg12 = (not is_default) and (item_key in UNIVERSAL_ITEMS)
+            is_holiday = item_key in HOLIDAY_ITEMS
             if is_default:
                 role_cell = "⭐ **Signature**"
             elif is_pidg12:
                 role_cell = "🧥 **Universal (`PIDG-12`)**"
+            elif is_holiday:
+                role_cell = "🎄 **Holiday (`PIDG-27`)**"
             else:
                 role_cell = "Deferred (Weekly)"
 
@@ -202,13 +236,15 @@ def main() -> None:
                 strip_cards.append((item_key, prev_img))
                 preview_cell = f"![{hero_key} + {item_key}](qa-previews/{hero_key}/{slot}__{item_key}.png)"
                 status_cell = "✅ Ready"
-                if slot == "body":
+                if slot == "body" and item_key in UNIVERSAL_ITEMS:
                     ready_body += 1
                 if is_default:
                     ready_signature += 1
                     hero_sig_ready += 1
                 elif is_pidg12:
                     ready_pidg12 += 1
+                elif is_holiday:
+                    ready_holiday += 1
                 else:
                     ready_deferred += 1
                 hero_ready += 1
@@ -219,6 +255,9 @@ def main() -> None:
                 elif is_pidg12:
                     preview_cell = "_Pending `PIDG-12` batch_"
                     status_cell = "⏳ Pending `PIDG-12`"
+                elif is_holiday:
+                    preview_cell = "_Pending `PIDG-27` batch_"
+                    status_cell = "⏳ Pending `PIDG-27`"
                 else:
                     preview_cell = "_Deferred to weekly follow-up ticket_"
                     status_cell = "🗓️ Weekly follow-up"
@@ -253,9 +292,9 @@ def main() -> None:
 - **Default Loadout:** {default_labels}
 - **Signature Overlays Ready:** `{hero_sig_ready}/{len(defaults)}` *(Total: `{hero_ready}/{len(ITEMS)}`)*
 
-| Bare Base Sprite | Signature Default Loadout |
-| :---: | :---: |
-| {base_img_md} | {default_preview_md} |
+| Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
+| :---: | :---: | :---: |
+| {base_img_md} | {default_preview_md} | {holiday_preview_md} |
 {strip_md}
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
@@ -274,6 +313,7 @@ def main() -> None:
 - **Armory Icons (`gs3`):** `{icon_count}/{len(ITEMS)}` complete{icon_note}
 - **Signature Overlays (`PIDG-5`):** `{ready_signature}/{total_signature}` complete
 - **Universal Body Overlays (`PIDG-12` new):** `{ready_pidg12}/{total_pidg12}` complete *(Total Body Slot: `{ready_body}/{total_body}`)*
+- **Holiday Overlays (`PIDG-27`):** `{ready_holiday}/{total_holiday}` complete
 - **Deferred Cross-Character Overlays (`PIDG-13`–`PIDG-16`):** `{ready_deferred}/{total_deferred}` complete
 
 ## Hero Summary
@@ -287,7 +327,7 @@ def main() -> None:
 
     OUT_MD.parent.mkdir(parents=True, exist_ok=True)
     OUT_MD.write_text(md, encoding="utf-8")
-    print(f"Wrote {OUT_MD} ({base_count}/{len(CHARACTERS)} bases, {icon_count}/{len(ITEMS)} icons, {ready_signature}/{total_signature} signature, {ready_pidg12}/{total_pidg12} PIDG-12, {ready_body}/{total_body} total body, {ready_deferred}/{total_deferred} deferred)")
+    print(f"Wrote {OUT_MD} ({base_count}/{len(CHARACTERS)} bases, {icon_count}/{len(ITEMS)} icons, {ready_signature}/{total_signature} signature, {ready_pidg12}/{total_pidg12} PIDG-12, {ready_body}/{total_body} total body, {ready_holiday}/{total_holiday} PIDG-27 holiday, {ready_deferred}/{total_deferred} deferred)")
 
 
 if __name__ == "__main__":

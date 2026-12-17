@@ -40,7 +40,12 @@ def strip_glow(im: Image.Image) -> Image.Image:
     return rgba
 
 
-def _align_edit_to_base(base_canvas: Image.Image, edit_im: Image.Image, anchor: str) -> Image.Image:
+def _align_edit_to_base(
+    base_canvas: Image.Image,
+    edit_im: Image.Image,
+    anchor: str,
+    s_init: float | None = None,
+) -> Image.Image:
     """Align AI-edited cutout onto the 512x768 normalized base_canvas using invariant anchors."""
     bb = base_canvas.getbbox()
     eb = edit_im.getbbox()
@@ -49,30 +54,38 @@ def _align_edit_to_base(base_canvas: Image.Image, edit_im: Image.Image, anchor: 
 
     bh = bb[3] - bb[1]
     eh = eb[3] - eb[1]
-    s0 = bh / eh
 
     if anchor == "head":
         # Head edits keep lower body/legs/feet invariant while hat/helm rises above head.
-        anchor_boxes = [
-            (bb[0], bb[1] + int(bh * 0.60), bb[2], bb[3]),
-        ]
-        cx_box_frac = (0.60, 0.95)
+        low_box = (bb[0], bb[1] + int(bh * 0.60), bb[2], bb[3])
+        anchor_boxes = [low_box]
+        b_low_bb = base_canvas.crop(low_box).getbbox()
+        b_low_w = (b_low_bb[2] - b_low_bb[0]) if b_low_bb else (bb[2] - bb[0])
+        b_cx = (bb[0] + (b_low_bb[0] + b_low_bb[2]) / 2) if b_low_bb else (bb[0] + bb[2]) / 2
+        est_s = s_init if s_init and s_init > 0 else (bh / eh)
+        e_low_h = max(1, round((bh * 0.40) / est_s))
+        e_low_bb = edit_im.crop((0, max(0, eb[3] - e_low_h), edit_im.width, eb[3])).getbbox()
+        s0 = (b_low_w / (e_low_bb[2] - e_low_bb[0])) if e_low_bb and (e_low_bb[2] > e_low_bb[0]) else est_s
+        si_range = range(-10, 11)
+        d_lim = 3
     else:
         # Body/weapon/accessory edits keep top-of-head and bottom-of-feet invariant.
+        s0 = bh / eh
         anchor_boxes = [
             (bb[0], bb[1], bb[2], bb[1] + int(bh * 0.25)),
             (bb[0], bb[3] - int(bh * 0.10), bb[2], bb[3]),
         ]
-        cx_box_frac = (0.0, 0.25)
+        b_ref = base_canvas.crop((bb[0], bb[1], bb[2], bb[1] + int(bh * 0.25))).getbbox()
+        b_cx = (bb[0] + (b_ref[0] + b_ref[2]) / 2) if b_ref else (bb[0] + bb[2]) / 2
+        si_range = range(-5, 6)
+        d_lim = 2
 
     b_crops = [base_canvas.crop(box) for box in anchor_boxes]
-    b_ref = base_canvas.crop((bb[0], bb[1] + int(bh * cx_box_frac[0]), bb[2], bb[1] + int(bh * cx_box_frac[1]))).getbbox()
-    b_cx = (bb[0] + (b_ref[0] + b_ref[2]) / 2) if b_ref else (bb[0] + bb[2]) / 2
 
     best_err = float("inf")
     best_canvas: Image.Image | None = None
 
-    for si in range(-5, 6):
+    for si in si_range:
         sy = s0 * (1.0 + si * 0.0025)
         rw, rh = max(1, round(edit_im.width * sy)), max(1, round(edit_im.height * sy))
         sc = edit_im.resize((rw, rh), Image.NEAREST)
@@ -80,13 +93,17 @@ def _align_edit_to_base(base_canvas: Image.Image, edit_im: Image.Image, anchor: 
         if not sb:
             continue
         sh = sb[3] - sb[1]
-        s_ref = sc.crop((sb[0], sb[1] + int(sh * cx_box_frac[0]), sb[2], sb[1] + int(sh * cx_box_frac[1]))).getbbox()
+        if anchor == "head":
+            sc_low_top = max(sb[1], sb[3] - int(bh * 0.40))
+            s_ref = sc.crop((sb[0], sc_low_top, sb[2], sb[3])).getbbox()
+        else:
+            s_ref = sc.crop((sb[0], sb[1], sb[2], sb[1] + int(sh * 0.25))).getbbox()
         s_cx = (sb[0] + (s_ref[0] + s_ref[2]) / 2) if s_ref else (sb[0] + sb[2]) / 2
         dx0 = round(b_cx - s_cx)
         dy0 = bb[3] - sb[3]
 
-        for dx in range(dx0 - 2, dx0 + 3):
-            for dy in range(dy0 - 2, dy0 + 3):
+        for dx in range(dx0 - d_lim, dx0 + d_lim + 1):
+            for dy in range(dy0 - d_lim, dy0 + d_lim + 1):
                 c = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
                 c.paste(sc, (dx, dy), sc)
                 err = sum(sum(ImageChops.difference(bc, c.crop(box)).tobytes()) for box, bc in zip(anchor_boxes, b_crops))
@@ -126,7 +143,12 @@ def map_pair(
     base_canvas.paste(base_scaled, (dx, dy), base_scaled)
 
     if align:
-        edit_canvas = _align_edit_to_base(base_canvas, edit_im, anchor=anchor)
+        edit_canvas = _align_edit_to_base(
+            base_canvas,
+            edit_im,
+            anchor=anchor,
+            s_init=scale * (base_im.width / edit_im.width),
+        )
     else:
         if edit_im.size != base_im.size:
             edit_im = edit_im.resize(base_im.size, Image.NEAREST)

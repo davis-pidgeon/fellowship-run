@@ -6,6 +6,7 @@ import { getEnv } from "./_lib/env.js";
 import { verifyHandoffToken } from "./_lib/handoff.js";
 import { handlePushEndpoint } from "./_lib/push.js";
 import { getSantaDialogConfig } from "./_lib/santaDialog.js";
+import { evaluateUserUnlocks, markUnlocksSeen } from "./_lib/unlocks.js";
 import { mergeSeenReleaseIds } from "../shared/release-notes.js";
 import { memberTotal, activitiesForFellowship, multiplierFor } from "../shared/fellowship-sync.js";
 import type { Fellowship, RunActivity } from "../shared/types.js";
@@ -177,11 +178,48 @@ export async function handleReleaseSeen(
   return res.status(200).json({ seenReleaseIds });
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.query?.kind === "claim") return handleClaimHandoff(req, res);
-  if (req.query?.kind === "preview-login") return handlePreviewLogin(req, res);
+export async function handleUnlockSeen(
+  req: VercelRequest,
+  res: VercelResponse,
+  userId: string,
+  db: ReturnType<typeof getServiceClient>
+) {
+  if (req.method !== "POST") return res.status(405).end();
+  let body: Record<string, unknown> = {};
+  if (typeof req.body === "string") {
+    try {
+      body = JSON.parse(req.body || "{}") as Record<string, unknown>;
+    } catch {
+      return res.status(400).json({ error: "invalid_payload" });
+    }
+  } else if (req.body && typeof req.body === "object") {
+    body = req.body as Record<string, unknown>;
+  }
+  const keys = Array.isArray(body.keys)
+    ? body.keys.filter((k): k is string => typeof k === "string")
+    : [];
+  try {
+    const marked = await markUnlocksSeen(db, userId, keys);
+    return res.status(200).json({ ok: true, keys: marked });
+  } catch (err) {
+    return res.status(500).json({ error: err instanceof Error ? err.message : "unknown_error" });
+  }
+}
 
-  const userId = await readSessionUserId(req);
+export interface MeDeps {
+  db?: ReturnType<typeof getServiceClient>;
+  readSessionUserIdImpl?: typeof readSessionUserId;
+}
+
+export async function handleMe(
+  req: VercelRequest,
+  res: VercelResponse,
+  deps: MeDeps = {}
+) {
+  if (req.query?.kind === "claim") return handleClaimHandoff(req, res);
+  if (req.query?.kind === "preview-login") return handlePreviewLogin(req, res, deps.db);
+
+  const userId = await (deps.readSessionUserIdImpl ?? readSessionUserId)(req);
   if (!userId) return res.status(401).json({ error: "unauthenticated" });
 
   const slice = (col: unknown, fid: string): string[] => {
@@ -189,10 +227,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return Array.isArray(obj[fid]) ? (obj[fid] as string[]) : [];
   };
 
-  const db = getServiceClient();
+  const db = deps.db ?? getServiceClient();
   const { data: user } = await db
     .from("users")
-    .select("id, display_name, avatar_url, chosen_character, color, is_admin, opened_quests, notified_achievements, equipped_items, push_enabled, release_push_enabled, seen_release_ids")
+    .select("id, display_name, avatar_url, chosen_character, color, is_admin, opened_quests, notified_achievements, equipped_items, push_enabled, release_push_enabled, seen_release_ids, strava_client_id")
     .eq("id", userId).maybeSingle();
   if (!user) return res.status(401).json({ error: "unauthenticated" });
 
@@ -210,14 +248,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       db
     );
   }
+  if (req.query?.kind === "unlock-seen") {
+    return handleUnlockSeen(req, res, user.id, db);
+  }
   if (req.query?.kind === "santa-dialog") {
     if (req.method !== "GET") return res.status(405).end();
     const santaConfig = await getSantaDialogConfig(db);
     return res.status(200).json(santaConfig);
   }
 
-  const { data: myUnlockRows } = await db.from("user_unlocks").select("collectable_key").eq("user_id", userId);
-  const myUnlocks = (myUnlockRows ?? []).map((r: { collectable_key: string }) => r.collectable_key);
+  const {
+    unlocks: myUnlocks,
+    unseenUnlocks,
+    unlockProgress,
+  } = await evaluateUserUnlocks(db, userId, user.opened_quests);
   const equippedOf = (u: { chosen_character?: string | null; equipped_items?: unknown }): Record<string, string> => {
     const raw = (u.equipped_items && typeof u.equipped_items === "object" && !Array.isArray(u.equipped_items))
       ? (u.equipped_items as Record<string, string>) : {};
@@ -289,8 +333,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         color: user.color, equippedItems: equippedOf(user), pushEnabled: Boolean(user.push_enabled),
         releasePushEnabled: Boolean(user.release_push_enabled),
         seenReleaseIds: Array.isArray(user.seen_release_ids) ? (user.seen_release_ids as string[]) : [],
+        stravaClientId: user.strava_client_id ?? null,
       },
-      isAdmin: user.is_admin, fellowships: fellowshipsSummary, global: true, ghosts, rankings, unlocks: myUnlocks,
+      isAdmin: user.is_admin, fellowships: fellowshipsSummary, global: true, ghosts, rankings,
+      unlocks: myUnlocks, unseenUnlocks, unlockProgress,
       santaDialog: santaConfig.categories,
     });
   }
@@ -360,6 +406,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       equippedItems: equippedOf(user), pushEnabled: Boolean(user.push_enabled),
       releasePushEnabled: Boolean(user.release_push_enabled),
       seenReleaseIds: Array.isArray(user.seen_release_ids) ? (user.seen_release_ids as string[]) : [],
+      stravaClientId: user.strava_client_id ?? null,
     },
     isAdmin: user.is_admin,
     fellowships: fellowshipsSummary,
@@ -370,6 +417,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     notifiedAchievements: slice(user.notified_achievements, fellowship.id),
     weeklyBadges: weeklyBadgeRows ?? [],
     unlocks: myUnlocks,
+    unseenUnlocks,
+    unlockProgress,
     santaDialog: santaConfig.categories,
   });
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  return handleMe(req, res);
 }

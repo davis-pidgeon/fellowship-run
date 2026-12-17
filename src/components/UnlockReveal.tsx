@@ -12,10 +12,12 @@ export function UnlockReveal({ queue, onDone }: { queue: string[]; onDone: (key:
   if (!c) return null;
 
   const caption = unlockHint(c.unlock) || "New!";
+  const isChristmas = c.eventId === "christmas";
 
   return (
     <div className="reveal-backdrop" role="dialog" aria-modal="true" onClick={() => onDone(key)}>
-      <div className="reveal">
+      <div className={"reveal" + (isChristmas ? " reveal-christmas" : "")}>
+        {isChristmas && <span className="reveal-badge">🎄 Holiday Gear Unlocked</span>}
         <span className="reveal-art">
           {c.kind === "character" ? (
             <CharacterFigure characterKey={c.characterKey ?? c.key} alt={c.name} />
@@ -30,6 +32,7 @@ export function UnlockReveal({ queue, onDone }: { queue: string[]; onDone: (key:
         </span>
         <h2 className="reveal-name">{c.name}</h2>
         <p className="reveal-caption">{caption}</p>
+        <p className="reveal-tap">Tap anywhere to continue</p>
       </div>
     </div>
   );

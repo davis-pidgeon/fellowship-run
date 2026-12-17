@@ -1,6 +1,7 @@
 import { useState, type SyntheticEvent } from "react";
 import { ROUTE } from "../../shared/route";
 import { SIDE_QUESTS, ARCS, type QuestArc } from "../../shared/sidequests";
+import type { UnlockProgressMap } from "../api-client";
 import { Lightbox, type LightboxContent } from "./Lightbox";
 import { Collection } from "./Collection";
 
@@ -75,11 +76,12 @@ function Tile({ e, onOpen }: { e: Entry; onOpen: (e: Entry) => void }) {
   );
 }
 
-export function Passport({ totalMiles, openedQuestIds, weeklyBadges, unlocks }: {
+export function Passport({ totalMiles, openedQuestIds, weeklyBadges, unlocks, unlockProgress }: {
   totalMiles: number;
   openedQuestIds: string[];
   weeklyBadges: { week_start: string }[];
   unlocks: string[];
+  unlockProgress?: UnlockProgressMap;
 }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("all");
@@ -124,9 +126,9 @@ export function Passport({ totalMiles, openedQuestIds, weeklyBadges, unlocks }: 
             </div>
 
             {tab === "heroes" ? (
-              <Collection kind="character" unlocks={unlocks} />
+              <Collection kind="character" unlocks={unlocks} unlockProgress={unlockProgress} />
             ) : tab === "armory" ? (
-              <Collection kind="item" unlocks={unlocks} />
+              <Collection kind="item" unlocks={unlocks} unlockProgress={unlockProgress} />
             ) : empty ? (
               <p className="journal-empty">No postcards, letters, or badges yet — lace up and reach a landmark, find a letter, or win a week!</p>
             ) : tab === "all" ? (

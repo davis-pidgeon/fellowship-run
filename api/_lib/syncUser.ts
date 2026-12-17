@@ -12,8 +12,7 @@ import {
 import { crossedLandmarks } from "../../shared/milestones.js";
 import { ROUTE } from "../../shared/route.js";
 import type { Fellowship, FellowshipBadge, RunActivity } from "../../shared/types.js";
-import { buildSnapshot, computeNewUnlocks, arcsCompleted } from "../../shared/unlocks.js";
-import { countGroupRuns, type TimedActivity } from "../../shared/group-run.js";
+import { evaluateUserUnlocks } from "./unlocks.js";
 import { planSyncPushMessages, sendPushToUsers } from "./push.js";
 
 export type DbClient = ReturnType<typeof getServiceClient>;
@@ -360,59 +359,7 @@ export async function syncUserById(
   }
 
   // ---- Account-wide unlock evaluation (all fellowships) ----
-  const { data: lifetimeRows } = await db
-    .from("activities")
-    .select("distance_miles, sport_type, run_date, moving_seconds, athlete_count")
-    .eq("user_id", userId);
-  const lifetime = lifetimeRows ?? [];
-
-  const { data: awardRows } = await db.from("weekly_awards").select("scope").eq("user_id", userId);
-  const weeklyScopes = [...new Set((awardRows ?? []).map((r: { scope: string }) => r.scope))];
-
-  const openedAll: string[] = [];
-  const oq = user.opened_quests;
-  if (oq && typeof oq === "object" && !Array.isArray(oq)) {
-    for (const v of Object.values(oq as Record<string, unknown>)) {
-      if (Array.isArray(v)) openedAll.push(...(v as string[]));
-    }
-  }
-  const completedArcs = arcsCompleted(openedAll);
-
-  const toTimed = (
-    r: {
-      user_id?: string;
-      sport_type: string;
-      run_date: string;
-      moving_seconds: number | null;
-      athlete_count: number | null;
-    },
-    uid: string
-  ): TimedActivity => ({
-    userId: r.user_id ?? uid,
-    sportType: r.sport_type,
-    start: Date.parse(r.run_date),
-    durationSec: r.moving_seconds ?? 0,
-    athleteCount: r.athlete_count ?? 1,
-  });
-  const mineTimed = lifetime.map((r) => toTimed({ ...r, user_id: userId }, userId));
-  const groupRunCount = countGroupRuns(mineTimed, []).total;
-
-  const snapshot = buildSnapshot({
-    activities: lifetime.map((r) => ({ distanceMiles: r.distance_miles, sportType: r.sport_type })),
-    weeklyScopes,
-    completedArcs: [...completedArcs],
-    groupRunCount,
-  });
-
-  const { data: ownedRows } = await db.from("user_unlocks").select("collectable_key").eq("user_id", userId);
-  const ownedKeys = (ownedRows ?? []).map((r: { collectable_key: string }) => r.collectable_key);
-  const newlyUnlocked = computeNewUnlocks(snapshot, ownedKeys);
-  if (newlyUnlocked.length > 0) {
-    await db.from("user_unlocks").upsert(
-      newlyUnlocked.map((collectableKey) => ({ user_id: userId, collectable_key: collectableKey })),
-      { onConflict: "user_id,collectable_key", ignoreDuplicates: true }
-    );
-  }
+  const { newlyUnlocked } = await evaluateUserUnlocks(db, userId, user.opened_quests);
 
   const primaryPersonalRun =
     (options?.viewFellowshipId

@@ -22,6 +22,34 @@ describe("stravaAuthUrl", () => {
     expect(stravaAuthUrl(null, undefined, true)).toContain("state=standalone");
     expect(stravaAuthUrl(null, "inv-abc", true)).toContain("state=standalone%3Ainv-abc");
   });
+  it("encodes loginFellowshipId and loginClientId for fellowship-aware login", () => {
+    const url = stravaAuthUrl("235179", undefined, false, { loginFellowshipId: "fel-mordor" });
+    expect(url).toContain("client_id=235179");
+    expect(url).toContain("state=login%3Afel-mordor");
+    const standaloneUrl = stravaAuthUrl("235179", undefined, true, { loginClientId: "235179" });
+    expect(standaloneUrl).toContain("state=standalone%3Aapp%3A235179");
+  });
+});
+
+describe("api.loginOptions", () => {
+  it("fetches public fellowship login options from /api/invite?login=1", async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            fellowships: [{ id: "f1", name: "Does Mordor have Parking?", stravaClientId: "235179" }],
+          }),
+          { status: 200 }
+        )
+      )
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await api.loginOptions();
+    expect(res.fellowships).toEqual([
+      { id: "f1", name: "Does Mordor have Parking?", stravaClientId: "235179" },
+    ]);
+    expect(fetchMock).toHaveBeenCalledWith("/api/invite?login=1");
+  });
 });
 
 describe("api.claimHandoff", () => {
