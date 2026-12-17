@@ -7,8 +7,6 @@
   "specPath": "pipeline/specs/PIDG-27.md",
   "scope": "holiday-wearables-and-unlock-infra",
   "status": "in_progress",
-  "resumeAfter": "2026-12-17T04:10:00Z",
-  "cooldownReason": "Completed t9 (aragorn, gimli), t10 (all 5 santa-coat -> 11/11 complete), t11 (all 5 candy-cane), and partial t12 (arwen = 7/11 candy-cane, 40/44 holiday overlays complete); remaining 4 t12 candy-cane (boromir, merry, pippin, eowyn) hit 5-hour HTTP 429 RESOURCE_EXHAUSTED resetting in 4h48m55s (~2026-12-17T04:07Z + 3m buffer -> 2026-12-17T04:10:00Z)",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -22,7 +20,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, rich festive crimson/white/gold pixel palette harmonized with Fellowship Run's muted pixel art. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total); candy-cane held at ~20-30 deg diagonal tilt through viewer's-left low hanging fist; santa-coat parts cleanly below beards; rudolph-nose sits at center-face nose coordinate without obscuring 2px slit eyes; santa-hat fits snugly without covering faces/eyes/beards."
   },
   "createdAt": "2026-12-10T14:37:30Z",
-  "updatedAt": "2026-12-16T23:21:00Z",
+  "updatedAt": "2026-12-17T04:14:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -209,12 +207,9 @@
         "public/collectables/overlays/eowyn/weapon__candy-cane.png"
       ],
       "acceptance": "All 5 overlays extracted, composite-verified, and committed",
-      "status": "in_progress",
-      "resumeAfter": "2026-12-17T04:10:00Z",
-      "completedFiles": [
-        "public/collectables/overlays/arwen/weapon__candy-cane.png"
-      ],
-      "notes": "arwen extracted and composite-verified on dark checkerboard (7/11 candy-cane, 40/44 total holiday overlays complete); boromir, merry, pippin, eowyn hit 5-hour HTTP 429 RESOURCE_EXHAUSTED (reset in 4h48m55s -> resumeAfter 2026-12-17T04:10:00Z)."
+      "status": "done",
+      "completedAt": "2026-12-17T04:14:00Z",
+      "notes": "All 5 candy-cane overlays extracted and composite-verified on dark checkerboard (arwen earlier + boromir, merry, pippin, eowyn with --threshold 50 --min-component 250; 11/11 Candy Cane complete, 44/44 total holiday overlays complete)."
     },
     {
       "id": "t13",
