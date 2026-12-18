@@ -7,6 +7,8 @@
   "specPath": "pipeline/specs/PIDG-13.md",
   "scope": "universal-head-wearables",
   "status": "in_progress",
+  "resumeAfter": "2026-12-19T00:46:00Z",
+  "pausedReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED at 2026-12-18T19:57:02Z (resets in 4h45m53s + ~3m buffer)",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -19,7 +21,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py --anchor head (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total). Hats/helms must fit snugly and proportionally to each hero's head, sitting cleanly ABOVE the 2px vertical slit eyes with hair and beards unobstructed."
   },
   "createdAt": "2026-12-18T19:40:10Z",
-  "updatedAt": "2026-12-18T19:56:25Z",
+  "updatedAt": "2026-12-18T19:58:15Z",
   "tasks": [
     {
       "id": "t1",
@@ -72,11 +74,12 @@
         "public/collectables/overlays/arwen/head__gandalf-hat.png",
         "public/collectables/overlays/eowyn/head__gandalf-hat.png"
       ],
-      "status": "pending"
+      "status": "done",
+      "completedAt": "2026-12-18T19:58:15Z"
     },
     {
       "id": "t5",
-      "title": "dwarven-helm Batch A (5): sam, aragorn, legolas, gandalf, boromir",
+      "title": "dwarven-helm Batch A (4 remaining): sam, aragorn, gandalf, boromir (legolas done)",
       "files": [
         "public/collectables/overlays/sam/head__dwarven-helm.png",
         "public/collectables/overlays/aragorn/head__dwarven-helm.png",
@@ -84,7 +87,17 @@
         "public/collectables/overlays/gandalf/head__dwarven-helm.png",
         "public/collectables/overlays/boromir/head__dwarven-helm.png"
       ],
-      "status": "pending"
+      "completedFiles": [
+        "public/collectables/overlays/legolas/head__dwarven-helm.png"
+      ],
+      "remainingFiles": [
+        "public/collectables/overlays/sam/head__dwarven-helm.png",
+        "public/collectables/overlays/aragorn/head__dwarven-helm.png",
+        "public/collectables/overlays/gandalf/head__dwarven-helm.png",
+        "public/collectables/overlays/boromir/head__dwarven-helm.png"
+      ],
+      "status": "pending",
+      "resumeAfter": "2026-12-19T00:46:00Z"
     },
     {
       "id": "t6",
