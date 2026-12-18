@@ -68,6 +68,12 @@ describe("Loadout", () => {
     expect(andurilCard).toHaveClass("coming-soon");
     expect(andurilCard).toHaveTextContent("Coming soon");
 
+    const headSection = screen.getByRole("region", { name: "Head items" });
+    expect(headSection).toHaveTextContent("3 available · 4 total");
+    expect(within(headSection).getByRole("button", { name: /Grey Wizard Hat \(Head\)/i })).toBeEnabled();
+    expect(within(headSection).getByRole("button", { name: /Dwarven Helm \(Head\)/i })).toBeEnabled();
+    expect(within(headSection).getByRole("button", { name: /Rohan Helm \(Head\)/i })).toBeEnabled();
+
     const bodySection = screen.getByRole("region", { name: "Body items" });
     expect(bodySection).toHaveTextContent("3 available · 4 total");
     expect(within(bodySection).getByRole("button", { name: /Lórien Elven Cloak \(Body\)/i })).toBeEnabled();

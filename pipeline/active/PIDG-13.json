@@ -1,0 +1,136 @@
+{
+  "issueId": "PIDG-13",
+  "title": "Wearables Weekly 2/5: Universal Helms & Hats (30 overlays)",
+  "projectSlug": "fellowship-run",
+  "branch": "release/next-release",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-13.md",
+  "scope": "universal-head-wearables",
+  "status": "in_progress",
+  "styleAnchor": {
+    "bareBase": "public/sprites/_orig/aragorn.png",
+    "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
+    "goldenStandardRefs": [
+      "public/sprites/_orig/aragorn.png",
+      "public/collectables/overlays/gandalf/head__gandalf-hat.png",
+      "public/collectables/overlays/gimli/head__dwarven-helm.png",
+      "public/collectables/overlays/eowyn/head__rohan-helm.png"
+    ],
+    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py --anchor head (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total). Hats/helms must fit snugly and proportionally to each hero's head, sitting cleanly ABOVE the 2px vertical slit eyes with hair and beards unobstructed."
+  },
+  "createdAt": "2026-12-18T19:40:10Z",
+  "updatedAt": "2026-12-18T19:42:15Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Enable universal Head items in catalog, update unit tests & make-qa-md.py",
+      "files": [
+        "shared/collectables.ts",
+        "shared/collectables.test.ts",
+        "api/loadout.test.ts",
+        "api/character.test.ts",
+        "src/components/Loadout.test.tsx",
+        "scripts/make-qa-md.py"
+      ],
+      "acceptance": "gandalf-hat, dwarven-helm, and rohan-helm added to UNIVERSAL_ITEMS; npm test and npm run build pass; make-qa-md.py tracks 30 PIDG-13 overlays and 80 deferred.",
+      "status": "done",
+      "completedAt": "2026-12-18T19:42:15Z"
+    },
+    {
+      "id": "t2",
+      "title": "Visual prototype gate: 3 cross-race Head overlays (gimli+gandalf-hat, frodo+dwarven-helm, arwen+rohan-helm)",
+      "files": [
+        "public/collectables/overlays/gimli/head__gandalf-hat.png",
+        "public/collectables/overlays/frodo/head__dwarven-helm.png",
+        "public/collectables/overlays/arwen/head__rohan-helm.png"
+      ],
+      "acceptance": "Generate 3 real AI-edited overlays, extract pixel-locked transparent diffs, inspect composites, upload PNG preview strip to PIDG-13, and await @davispidgeon81 visual sign-off.",
+      "status": "in_progress"
+    },
+    {
+      "id": "t3",
+      "title": "gandalf-hat Batch A (5): frodo, sam, aragorn, legolas, boromir",
+      "files": [
+        "public/collectables/overlays/frodo/head__gandalf-hat.png",
+        "public/collectables/overlays/sam/head__gandalf-hat.png",
+        "public/collectables/overlays/aragorn/head__gandalf-hat.png",
+        "public/collectables/overlays/legolas/head__gandalf-hat.png",
+        "public/collectables/overlays/boromir/head__gandalf-hat.png"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t4",
+      "title": "gandalf-hat Batch B (4): merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/merry/head__gandalf-hat.png",
+        "public/collectables/overlays/pippin/head__gandalf-hat.png",
+        "public/collectables/overlays/arwen/head__gandalf-hat.png",
+        "public/collectables/overlays/eowyn/head__gandalf-hat.png"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t5",
+      "title": "dwarven-helm Batch A (5): sam, aragorn, legolas, gandalf, boromir",
+      "files": [
+        "public/collectables/overlays/sam/head__dwarven-helm.png",
+        "public/collectables/overlays/aragorn/head__dwarven-helm.png",
+        "public/collectables/overlays/legolas/head__dwarven-helm.png",
+        "public/collectables/overlays/gandalf/head__dwarven-helm.png",
+        "public/collectables/overlays/boromir/head__dwarven-helm.png"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t6",
+      "title": "dwarven-helm Batch B (4): merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/merry/head__dwarven-helm.png",
+        "public/collectables/overlays/pippin/head__dwarven-helm.png",
+        "public/collectables/overlays/arwen/head__dwarven-helm.png",
+        "public/collectables/overlays/eowyn/head__dwarven-helm.png"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t7",
+      "title": "rohan-helm Batch A (5): frodo, sam, aragorn, legolas, gimli",
+      "files": [
+        "public/collectables/overlays/frodo/head__rohan-helm.png",
+        "public/collectables/overlays/sam/head__rohan-helm.png",
+        "public/collectables/overlays/aragorn/head__rohan-helm.png",
+        "public/collectables/overlays/legolas/head__rohan-helm.png",
+        "public/collectables/overlays/gimli/head__rohan-helm.png"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t8",
+      "title": "rohan-helm Batch B (4): gandalf, boromir, merry, pippin",
+      "files": [
+        "public/collectables/overlays/gandalf/head__rohan-helm.png",
+        "public/collectables/overlays/boromir/head__rohan-helm.png",
+        "public/collectables/overlays/merry/head__rohan-helm.png",
+        "public/collectables/overlays/pippin/head__rohan-helm.png"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t9",
+      "title": "QA matrix, What's New release entry + Stage screenshot, Stage deploy & alias",
+      "files": [
+        "docs/wearables-qa.md",
+        "shared/release-notes.ts",
+        "public/releases/"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t10",
+      "title": "Production ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
+      "status": "waiting_approval",
+      "gatedOn": "pipeline:ship"
+    }
+  ]
+}

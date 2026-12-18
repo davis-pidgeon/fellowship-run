@@ -71,6 +71,7 @@ describe("resolveLoadoutOnCharacterSelect", () => {
       }),
     ).toEqual({
       weapon: "anduril",
+      head: "gandalf-hat",
       body: "grey-cloak",
     });
 

@@ -49,24 +49,30 @@ describe("collectables catalog", () => {
       expect(it.unlock.type).toBe("free");
     }
   });
-  it("makes Body items universal across all 11 heroes while scoping Weapon/Head/Accessory to signature gear", () => {
+  it("makes Body and Head items universal across all 11 heroes while scoping Weapon/Accessory to signature gear", () => {
     expect(isItemWearableBy("aragorn", "anduril")).toBe(true);
     expect(isItemWearableBy("aragorn", "gondor-mail")).toBe(true);
     expect(isItemWearableBy("aragorn", "elven-cloak")).toBe(true);
     expect(isItemWearableBy("aragorn", "grey-cloak")).toBe(true);
     expect(isItemWearableBy("gimli", "grey-cloak")).toBe(true);
+    expect(isItemWearableBy("gimli", "gandalf-hat")).toBe(true);
+    expect(isItemWearableBy("frodo", "dwarven-helm")).toBe(true);
+    expect(isItemWearableBy("arwen", "rohan-helm")).toBe(true);
     expect(isItemWearableBy("eowyn", "elven-cloak")).toBe(true);
     expect(isItemWearableBy("frodo", "gondor-mail")).toBe(true);
     expect(isItemWearableBy("aragorn", "gandalf-staff")).toBe(false);
     expect(isItemWearableBy("sauron", "elven-cloak")).toBe(false);
     expect(isItemWearableBy(null, "anduril")).toBe(false);
     expect(isItemWearableBy(null, "elven-cloak")).toBe(false);
+    expect(isItemWearableBy(null, "gandalf-hat")).toBe(false);
     expect(itemsForCharacterInSlot("gandalf", "weapon").map((c) => c.key)).toEqual([
       "gandalf-staff",
       "candy-cane",
     ]);
     expect(itemsForCharacterInSlot("gandalf", "head").map((c) => c.key)).toEqual([
       "gandalf-hat",
+      "dwarven-helm",
+      "rohan-helm",
       "santa-hat",
     ]);
     expect(itemsForCharacterInSlot("gandalf", "body").map((c) => c.key)).toEqual([
@@ -91,9 +97,11 @@ describe("collectables catalog", () => {
     });
     expect(filterLoadoutForCharacter("sam", {
       weapon: "sting",
+      head: "rohan-helm",
       body: "gondor-mail",
       accessory: "sam-backpack",
     })).toEqual({
+      head: "rohan-helm",
       body: "gondor-mail",
       accessory: "sam-backpack",
     });

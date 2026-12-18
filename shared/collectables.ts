@@ -135,6 +135,9 @@ const UNIVERSAL_ITEMS = new Set<string>([
   "elven-cloak",
   "gondor-mail",
   "grey-cloak",
+  "gandalf-hat",
+  "dwarven-helm",
+  "rohan-helm",
   "rudolph-nose",
   "santa-hat",
   "santa-coat",
@@ -143,10 +146,10 @@ const UNIVERSAL_ITEMS = new Set<string>([
 
 /**
  * Whether `itemKey` is currently wearable by `characterKey`.
- * Body cloaks/armor and seasonal holiday gear (`UNIVERSAL_ITEMS`) are wearable
- * by all 11 heroes (`PIDG-12`, `PIDG-27`); other Weapon, Head, and Accessory
- * slots remain scoped to each hero's signature gear (`defaultLoadout`) until
- * follow-up weekly releases (`PIDG-13`–`PIDG-16`).
+ * Base Body cloaks/armor (`PIDG-12`), base Head hats/helms (`PIDG-13`), and
+ * seasonal holiday gear (`PIDG-27`) in `UNIVERSAL_ITEMS` are wearable by all
+ * 11 heroes; Weapon and Accessory slots remain scoped to each hero's signature
+ * gear (`defaultLoadout`) until follow-up weekly releases (`PIDG-14`–`PIDG-16`).
  */
 export function isItemWearableBy(characterKey: string | null | undefined, itemKey: string): boolean {
   if (!characterKey || BY_KEY.get(characterKey)?.kind !== "character") return false;
