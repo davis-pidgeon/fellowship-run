@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { figureLayers } from "../lib/figure";
+import { baseCrownClipPolygon, figureLayers, toCssClipPolygon } from "../lib/figure";
 import type { EquippedItems } from "../api-client";
 
 // Layered character render: base sprite + equipped-item overlays stacked in
@@ -16,6 +16,8 @@ export function CharacterFigure({
   alt?: string;
 }) {
   const layers = figureLayers(characterKey, equipped);
+  const baseClip = baseCrownClipPolygon(characterKey, equipped);
+  const baseStyle = baseClip ? { clipPath: toCssClipPolygon(baseClip) } : undefined;
   return (
     <span
       className={"char-figure" + (silhouette ? " char-figure-silhouette" : "") + (className ? ` ${className}` : "")}
@@ -30,6 +32,7 @@ export function CharacterFigure({
           alt=""
           aria-hidden="true"
           className={"char-figure-layer char-figure-" + l.key}
+          style={l.key === "base" ? baseStyle : undefined}
           onError={(e) => {
             // A missing overlay must not break the figure; the base never 404s.
             if (l.key !== "base") (e.currentTarget as HTMLImageElement).style.display = "none";

@@ -18,8 +18,9 @@ Run: python3 scripts/make-qa-md.py
 """
 from __future__ import annotations
 
+import json
 import pathlib
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPRITES_DIR = ROOT / "public" / "sprites"
@@ -27,6 +28,8 @@ ICONS_DIR = ROOT / "public" / "collectables" / "icons"
 OVERLAYS_DIR = ROOT / "public" / "collectables" / "overlays"
 PREVIEWS_DIR = ROOT / "docs" / "qa-previews"
 OUT_MD = ROOT / "docs" / "wearables-qa.md"
+CROWN_MASKS_PATH = ROOT / "shared" / "crown-masks.json"
+CROWN_MASKS = json.loads(CROWN_MASKS_PATH.read_text(encoding="utf-8")).get("head", {}) if CROWN_MASKS_PATH.exists() else {}
 
 # Mirrors shared/characters.ts
 CHARACTERS = [
@@ -103,8 +106,20 @@ def make_checkerboard(width: int, height: int, cell: int = 12) -> Image.Image:
     return bg
 
 
-def composite_layers(base_path: pathlib.Path, overlay_paths: list[pathlib.Path]) -> Image.Image:
+def composite_layers(
+    base_path: pathlib.Path,
+    overlay_paths: list[pathlib.Path],
+    hero_key: str | None = None,
+    head_item: str | None = None,
+) -> Image.Image:
     base = Image.open(base_path).convert("RGBA")
+    if hero_key and head_item:
+        poly = CROWN_MASKS.get(head_item, {}).get(hero_key)
+        if poly:
+            mask = Image.new("L", base.size, 0)
+            ImageDraw.Draw(mask).polygon([tuple(pt) for pt in poly], fill=255)
+            r, g, b, a = base.split()
+            base.putalpha(ImageChops.darker(a, mask))
     canvas = Image.new("RGBA", base.size, (0, 0, 0, 0))
     canvas.alpha_composite(base)
     for ov_path in overlay_paths:
@@ -243,7 +258,7 @@ def main() -> None:
             ov_path = OVERLAYS_DIR / hero_key / f"{slot}__{item_key}.png"
             if ov_path.exists() and base_path.exists():
                 hero_prev_dir.mkdir(parents=True, exist_ok=True)
-                prev_img = composite_layers(base_path, [ov_path])
+                prev_img = composite_layers(base_path, [ov_path], hero_key=hero_key, head_item=item_key if slot == "head" else None)
                 prev_out = hero_prev_dir / f"{slot}__{item_key}.png"
                 prev_img.save(prev_out, "PNG")
                 strip_cards.append((item_key, prev_img))

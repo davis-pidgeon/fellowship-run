@@ -19,7 +19,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py --anchor head (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total). Hats/helms must fit snugly and proportionally to each hero's head, sitting cleanly ABOVE the 2px vertical slit eyes with hair and beards unobstructed."
   },
   "createdAt": "2026-12-18T19:40:10Z",
-  "updatedAt": "2026-12-19T06:11:00Z",
+  "updatedAt": "2026-12-19T19:35:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -135,6 +135,29 @@
       ],
       "status": "done",
       "completedAt": "2026-12-19T06:11:00Z"
+    },
+    {
+      "id": "t11",
+      "title": "Option 1 QA fix: base-crown clip mask for rohan-helm in CharacterFigure, composeFigure & QA previews",
+      "files": [
+        "shared/crown-masks.json",
+        "src/lib/figure.ts",
+        "src/components/CharacterFigure.tsx",
+        "src/lib/composeFigure.ts",
+        "src/components/CharacterFigure.test.tsx",
+        "src/lib/composeFigure.test.ts",
+        "scripts/make-qa-md.py",
+        "docs/wearables-qa.md",
+        "docs/qa-previews/"
+      ],
+      "acceptance": "Exposed crown hair behind rohan-helm masked cleanly across all 10 non-Eowyn heroes in DOM and Canvas renderers with 0 image-gen quota; npm test and npm run build pass.",
+      "status": "done",
+      "completedAt": "2026-12-19T19:35:00Z"
+    },
+    {
+      "id": "t12",
+      "title": "Push Stage build, update fellowship-run-stage.vercel.app alias, verify live Stage & upload QA preview",
+      "status": "in_progress"
     },
     {
       "id": "t10",
