@@ -44,7 +44,7 @@ describe("shared/release-notes", () => {
       expect(entry.pushBody).toBeTruthy();
     }
     expect(RELEASE_NOTES[0].date >= RELEASE_NOTES[1].date).toBe(true);
-    expect(getLatestRelease()?.id).toBe("2026-12-17-holiday-wearables-hud");
+    expect(getLatestRelease()?.id).toBe("2026-12-19-universal-heads");
     for (let i = 1; i < RELEASE_NOTES.length; i++) {
       expect(RELEASE_NOTES[i - 1].date >= RELEASE_NOTES[i].date).toBe(true);
     }
