@@ -157,7 +157,11 @@
     {
       "id": "t12",
       "title": "Push Stage build, update fellowship-run-stage.vercel.app alias, verify live Stage & upload QA preview",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-19T19:37:00Z",
+      "stageUrl": "https://fellowship-run-stage.vercel.app",
+      "deploymentUrl": "https://fellowship-69c4z2vrb-fellowship81.vercel.app",
+      "commit": "016bed4"
     },
     {
       "id": "t10",
