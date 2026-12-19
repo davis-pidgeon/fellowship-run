@@ -18,8 +18,9 @@ Run: python3 scripts/make-qa-md.py
 """
 from __future__ import annotations
 
+import json
 import pathlib
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPRITES_DIR = ROOT / "public" / "sprites"
@@ -27,6 +28,8 @@ ICONS_DIR = ROOT / "public" / "collectables" / "icons"
 OVERLAYS_DIR = ROOT / "public" / "collectables" / "overlays"
 PREVIEWS_DIR = ROOT / "docs" / "qa-previews"
 OUT_MD = ROOT / "docs" / "wearables-qa.md"
+CROWN_MASKS_PATH = ROOT / "shared" / "crown-masks.json"
+CROWN_MASKS = json.loads(CROWN_MASKS_PATH.read_text(encoding="utf-8")).get("head", {}) if CROWN_MASKS_PATH.exists() else {}
 
 # Mirrors shared/characters.ts
 CHARACTERS = [
@@ -81,7 +84,8 @@ ITEMS = [
 ]
 
 Z_ORDER = ["body", "head", "weapon", "accessory"]
-UNIVERSAL_ITEMS = {"elven-cloak", "gondor-mail", "grey-cloak"}
+UNIVERSAL_BODY_ITEMS = {"elven-cloak", "gondor-mail", "grey-cloak"}
+UNIVERSAL_HEAD_ITEMS = {"gandalf-hat", "dwarven-helm", "rohan-helm"}
 HOLIDAY_ITEMS = {"rudolph-nose", "santa-hat", "santa-coat", "candy-cane"}
 HOLIDAY_LOADOUT = {
     "body": "santa-coat",
@@ -102,8 +106,20 @@ def make_checkerboard(width: int, height: int, cell: int = 12) -> Image.Image:
     return bg
 
 
-def composite_layers(base_path: pathlib.Path, overlay_paths: list[pathlib.Path]) -> Image.Image:
+def composite_layers(
+    base_path: pathlib.Path,
+    overlay_paths: list[pathlib.Path],
+    hero_key: str | None = None,
+    head_item: str | None = None,
+) -> Image.Image:
     base = Image.open(base_path).convert("RGBA")
+    if hero_key and head_item:
+        poly = CROWN_MASKS.get(head_item, {}).get(hero_key)
+        if poly:
+            mask = Image.new("L", base.size, 0)
+            ImageDraw.Draw(mask).polygon([tuple(pt) for pt in poly], fill=255)
+            r, g, b, a = base.split()
+            base.putalpha(ImageChops.darker(a, mask))
     canvas = Image.new("RGBA", base.size, (0, 0, 0, 0))
     canvas.alpha_composite(base)
     for ov_path in overlay_paths:
@@ -145,15 +161,24 @@ def main() -> None:
     total_pidg12 = sum(
         1
         for k, _, _ in CHARACTERS
-        for item_key in UNIVERSAL_ITEMS
+        for item_key in UNIVERSAL_BODY_ITEMS
         if DEFAULT_LOADOUTS.get(k, {}).get("body") != item_key
     )
-    total_body = len(CHARACTERS) * len(UNIVERSAL_ITEMS)
+    total_body = len(CHARACTERS) * len(UNIVERSAL_BODY_ITEMS)
+    total_pidg13 = sum(
+        1
+        for k, _, _ in CHARACTERS
+        for item_key in UNIVERSAL_HEAD_ITEMS
+        if DEFAULT_LOADOUTS.get(k, {}).get("head") != item_key
+    )
+    total_head = len(CHARACTERS) * len(UNIVERSAL_HEAD_ITEMS)
     total_holiday = len(CHARACTERS) * len(HOLIDAY_ITEMS)
-    total_deferred = total_combos - total_signature - total_pidg12 - total_holiday
+    total_deferred = total_combos - total_signature - total_pidg12 - total_pidg13 - total_holiday
     ready_signature = 0
     ready_pidg12 = 0
     ready_body = 0
+    ready_pidg13 = 0
+    ready_head = 0
     ready_holiday = 0
     ready_deferred = 0
 
@@ -216,12 +241,15 @@ def main() -> None:
                 else f"⏳ Pending (`gs3`)"
             )
             is_default = defaults.get(slot) == item_key
-            is_pidg12 = (not is_default) and (item_key in UNIVERSAL_ITEMS)
+            is_pidg12 = (not is_default) and (item_key in UNIVERSAL_BODY_ITEMS)
+            is_pidg13 = (not is_default) and (item_key in UNIVERSAL_HEAD_ITEMS)
             is_holiday = item_key in HOLIDAY_ITEMS
             if is_default:
                 role_cell = "⭐ **Signature**"
             elif is_pidg12:
                 role_cell = "🧥 **Universal (`PIDG-12`)**"
+            elif is_pidg13:
+                role_cell = "🪖 **Universal (`PIDG-13`)**"
             elif is_holiday:
                 role_cell = "🎄 **Holiday (`PIDG-27`)**"
             else:
@@ -230,19 +258,23 @@ def main() -> None:
             ov_path = OVERLAYS_DIR / hero_key / f"{slot}__{item_key}.png"
             if ov_path.exists() and base_path.exists():
                 hero_prev_dir.mkdir(parents=True, exist_ok=True)
-                prev_img = composite_layers(base_path, [ov_path])
+                prev_img = composite_layers(base_path, [ov_path], hero_key=hero_key, head_item=item_key if slot == "head" else None)
                 prev_out = hero_prev_dir / f"{slot}__{item_key}.png"
                 prev_img.save(prev_out, "PNG")
                 strip_cards.append((item_key, prev_img))
                 preview_cell = f"![{hero_key} + {item_key}](qa-previews/{hero_key}/{slot}__{item_key}.png)"
                 status_cell = "✅ Ready"
-                if slot == "body" and item_key in UNIVERSAL_ITEMS:
+                if slot == "body" and item_key in UNIVERSAL_BODY_ITEMS:
                     ready_body += 1
+                if slot == "head" and item_key in UNIVERSAL_HEAD_ITEMS:
+                    ready_head += 1
                 if is_default:
                     ready_signature += 1
                     hero_sig_ready += 1
                 elif is_pidg12:
                     ready_pidg12 += 1
+                elif is_pidg13:
+                    ready_pidg13 += 1
                 elif is_holiday:
                     ready_holiday += 1
                 else:
@@ -255,6 +287,9 @@ def main() -> None:
                 elif is_pidg12:
                     preview_cell = "_Pending `PIDG-12` batch_"
                     status_cell = "⏳ Pending `PIDG-12`"
+                elif is_pidg13:
+                    preview_cell = "_Pending `PIDG-13` batch_"
+                    status_cell = "⏳ Pending `PIDG-13`"
                 elif is_holiday:
                     preview_cell = "_Pending `PIDG-27` batch_"
                     status_cell = "⏳ Pending `PIDG-27`"
@@ -313,8 +348,9 @@ def main() -> None:
 - **Armory Icons (`gs3`):** `{icon_count}/{len(ITEMS)}` complete{icon_note}
 - **Signature Overlays (`PIDG-5`):** `{ready_signature}/{total_signature}` complete
 - **Universal Body Overlays (`PIDG-12` new):** `{ready_pidg12}/{total_pidg12}` complete *(Total Body Slot: `{ready_body}/{total_body}`)*
+- **Universal Head Overlays (`PIDG-13` new):** `{ready_pidg13}/{total_pidg13}` complete *(Total Base Head Slot: `{ready_head}/{total_head}`)*
 - **Holiday Overlays (`PIDG-27`):** `{ready_holiday}/{total_holiday}` complete
-- **Deferred Cross-Character Overlays (`PIDG-13`–`PIDG-16`):** `{ready_deferred}/{total_deferred}` complete
+- **Deferred Cross-Character Overlays (`PIDG-14`–`PIDG-16`):** `{ready_deferred}/{total_deferred}` complete
 
 ## Hero Summary
 | Character | Race | Signature Default Loadout | Signature Ready | Total Ready |
@@ -327,7 +363,7 @@ def main() -> None:
 
     OUT_MD.parent.mkdir(parents=True, exist_ok=True)
     OUT_MD.write_text(md, encoding="utf-8")
-    print(f"Wrote {OUT_MD} ({base_count}/{len(CHARACTERS)} bases, {icon_count}/{len(ITEMS)} icons, {ready_signature}/{total_signature} signature, {ready_pidg12}/{total_pidg12} PIDG-12, {ready_body}/{total_body} total body, {ready_holiday}/{total_holiday} PIDG-27 holiday, {ready_deferred}/{total_deferred} deferred)")
+    print(f"Wrote {OUT_MD} ({base_count}/{len(CHARACTERS)} bases, {icon_count}/{len(ITEMS)} icons, {ready_signature}/{total_signature} signature, {ready_pidg12}/{total_pidg12} PIDG-12, {ready_body}/{total_body} total body, {ready_pidg13}/{total_pidg13} PIDG-13, {ready_head}/{total_head} total base head, {ready_holiday}/{total_holiday} PIDG-27 holiday, {ready_deferred}/{total_deferred} deferred)")
 
 
 if __name__ == "__main__":

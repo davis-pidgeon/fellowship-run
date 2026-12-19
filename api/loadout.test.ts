@@ -8,7 +8,7 @@ describe("validateLoadout", () => {
     expect(r).toEqual({ ok: true, clean: { weapon: "anduril", body: "gondor-mail" } });
   });
 
-  it("accepts universal Body items on any valid hero", () => {
+  it("accepts universal Body and Head items on any valid hero", () => {
     expect(validateLoadout({ body: "grey-cloak" }, [], collectableByKey, "gimli")).toEqual({
       ok: true,
       clean: { body: "grey-cloak" },
@@ -20,6 +20,18 @@ describe("validateLoadout", () => {
     expect(validateLoadout({ body: "elven-cloak" }, [], collectableByKey, "eowyn")).toEqual({
       ok: true,
       clean: { body: "elven-cloak" },
+    });
+    expect(validateLoadout({ head: "gandalf-hat" }, [], collectableByKey, "gimli")).toEqual({
+      ok: true,
+      clean: { head: "gandalf-hat" },
+    });
+    expect(validateLoadout({ head: "dwarven-helm" }, [], collectableByKey, "frodo")).toEqual({
+      ok: true,
+      clean: { head: "dwarven-helm" },
+    });
+    expect(validateLoadout({ head: "rohan-helm" }, [], collectableByKey, "arwen")).toEqual({
+      ok: true,
+      clean: { head: "rohan-helm" },
     });
   });
 

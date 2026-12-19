@@ -22,6 +22,33 @@ export interface ReleaseNoteEntry {
  */
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    id: "2026-12-19-universal-heads",
+    date: "2026-12-19",
+    title: "Universal Helms & Hats",
+    summary:
+      "All 11 Fellowship heroes can now wear the Grey Wizard Hat, Dwarven Helm, and Rohan Helm—mix and match headpieces with any cloak or armor!",
+    highlights: [
+      "Universal Head Gear: Equip the Grey Wizard Hat, Dwarven Helm, or Rohan Helm on any of the 11 heroes inside Gear Up → Head (30 new pixel-art overlays, 33/33 total base Head combos).",
+      "Cloak & Armor Layering: Headpieces sit cleanly above each hero's eyes, beard, and hair and layer crisply over Elven Cloak, Gondor Mail, and Grey Wizard Cloak.",
+      "Seamless Hero Switching: Equipped hats and helms carry over when you switch heroes in Gear Up while preserving each hero's classic signature defaults.",
+    ],
+    screenshots: [
+      {
+        src: "/releases/2026-12-19-universal-heads-gimli.png",
+        alt: "Gimli wearing Grey Wizard Hat and Lórien Elven Cloak in Gear Up Head view",
+        caption: "Gimli sporting the Grey Wizard Hat over his Elven Cloak",
+      },
+      {
+        src: "/releases/2026-12-19-universal-heads-arwen.png",
+        alt: "Arwen wearing Rohan Helm and Lórien Elven Cloak in Gear Up Head view",
+        caption: "Arwen wearing the Rohan Helm with all 4 Head items enabled",
+      },
+    ],
+    pushTitle: "🪖 Universal Helms & Hats Are Live!",
+    pushBody:
+      "All 11 heroes can now wear the Grey Wizard Hat, Dwarven Helm, and Rohan Helm in Gear Up!",
+  },
+  {
     id: "2026-12-17-holiday-wearables-hud",
     date: "2026-12-17",
     title: "Holiday Wearables & Compact Compass HUD",

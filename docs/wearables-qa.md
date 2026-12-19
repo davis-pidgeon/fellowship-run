@@ -7,23 +7,24 @@
 - **Armory Icons (`gs3`):** `18/18` complete
 - **Signature Overlays (`PIDG-5`):** `20/20` complete
 - **Universal Body Overlays (`PIDG-12` new):** `24/24` complete *(Total Body Slot: `33/33`)*
+- **Universal Head Overlays (`PIDG-13` new):** `30/30` complete *(Total Base Head Slot: `33/33`)*
 - **Holiday Overlays (`PIDG-27`):** `44/44` complete
-- **Deferred Cross-Character Overlays (`PIDG-13`–`PIDG-16`):** `0/110` complete
+- **Deferred Cross-Character Overlays (`PIDG-14`–`PIDG-16`):** `0/80` complete
 
 ## Hero Summary
 | Character | Race | Signature Default Loadout | Signature Ready | Total Ready |
 | :--- | :--- | :--- | :---: | :---: |
-| [Frodo (Hobbit)](#frodo) | `hobbit` | `weapon: sting`, `body: elven-cloak`, `accessory: one-ring` | 3/3 | 9/18 |
-| [Sam (Hobbit)](#sam) | `hobbit` | `body: elven-cloak`, `accessory: sam-backpack` | 2/2 | 8/18 |
-| [Aragorn (Ranger)](#aragorn) | `man` | `weapon: anduril`, `body: gondor-mail` | 2/2 | 8/18 |
-| [Legolas (Elf)](#legolas) | `elf` | `weapon: legolas-bow`, `body: elven-cloak` | 2/2 | 8/18 |
-| [Gimli (Dwarf)](#gimli) | `dwarf` | `weapon: gimli-axe`, `head: dwarven-helm` | 2/2 | 9/18 |
-| [Gandalf (Wizard)](#gandalf) | `wizard` | `weapon: gandalf-staff`, `head: gandalf-hat`, `body: grey-cloak` | 3/3 | 9/18 |
-| [Boromir (Warrior)](#boromir) | `man` | `body: gondor-mail`, `accessory: horn-of-gondor` | 2/2 | 8/18 |
-| [Merry (Hobbit)](#merry) | `hobbit` | `body: elven-cloak` | 1/1 | 7/18 |
-| [Pippin (Hobbit)](#pippin) | `hobbit` | `body: elven-cloak` | 1/1 | 7/18 |
-| [Arwen (Elf)](#arwen) | `elf` | `body: elven-cloak` | 1/1 | 7/18 |
-| [Éowyn (Shieldmaiden)](#eowyn) | `man` | `head: rohan-helm` | 1/1 | 8/18 |
+| [Frodo (Hobbit)](#frodo) | `hobbit` | `weapon: sting`, `body: elven-cloak`, `accessory: one-ring` | 3/3 | 12/18 |
+| [Sam (Hobbit)](#sam) | `hobbit` | `body: elven-cloak`, `accessory: sam-backpack` | 2/2 | 11/18 |
+| [Aragorn (Ranger)](#aragorn) | `man` | `weapon: anduril`, `body: gondor-mail` | 2/2 | 11/18 |
+| [Legolas (Elf)](#legolas) | `elf` | `weapon: legolas-bow`, `body: elven-cloak` | 2/2 | 11/18 |
+| [Gimli (Dwarf)](#gimli) | `dwarf` | `weapon: gimli-axe`, `head: dwarven-helm` | 2/2 | 11/18 |
+| [Gandalf (Wizard)](#gandalf) | `wizard` | `weapon: gandalf-staff`, `head: gandalf-hat`, `body: grey-cloak` | 3/3 | 11/18 |
+| [Boromir (Warrior)](#boromir) | `man` | `body: gondor-mail`, `accessory: horn-of-gondor` | 2/2 | 11/18 |
+| [Merry (Hobbit)](#merry) | `hobbit` | `body: elven-cloak` | 1/1 | 10/18 |
+| [Pippin (Hobbit)](#pippin) | `hobbit` | `body: elven-cloak` | 1/1 | 10/18 |
+| [Arwen (Elf)](#arwen) | `elf` | `body: elven-cloak` | 1/1 | 10/18 |
+| [Éowyn (Shieldmaiden)](#eowyn) | `man` | `head: rohan-helm` | 1/1 | 10/18 |
 
 ---
 
@@ -32,7 +33,7 @@
 
 - **Race:** `hobbit`
 - **Default Loadout:** `weapon: sting`, `body: elven-cloak`, `accessory: one-ring`
-- **Signature Overlays Ready:** `3/3` *(Total: `9/18`)*
+- **Signature Overlays Ready:** `3/3` *(Total: `12/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -50,9 +51,9 @@
 | `weapon` | **Elven Bow** (`legolas-bow`) | Deferred (Weekly) | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (Weekly) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![frodo + candy-cane](qa-previews/frodo/weapon__candy-cane.png) | ✅ Ready |
-| `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![frodo + gandalf-hat](qa-previews/frodo/head__gandalf-hat.png) | ✅ Ready |
+| `head` | **Dwarven Helm** (`dwarven-helm`) | 🪖 **Universal (`PIDG-13`)** | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | ![frodo + dwarven-helm](qa-previews/frodo/head__dwarven-helm.png) | ✅ Ready |
+| `head` | **Rohan Helm** (`rohan-helm`) | 🪖 **Universal (`PIDG-13`)** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![frodo + rohan-helm](qa-previews/frodo/head__rohan-helm.png) | ✅ Ready |
 | `head` | **Santa's Hat** (`santa-hat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-hat](../public/collectables/icons/santa-hat.png) | ![frodo + santa-hat](qa-previews/frodo/head__santa-hat.png) | ✅ Ready |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![frodo + grey-cloak](qa-previews/frodo/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![frodo + elven-cloak](qa-previews/frodo/body__elven-cloak.png) | ✅ Ready |
@@ -68,7 +69,7 @@
 
 - **Race:** `hobbit`
 - **Default Loadout:** `body: elven-cloak`, `accessory: sam-backpack`
-- **Signature Overlays Ready:** `2/2` *(Total: `8/18`)*
+- **Signature Overlays Ready:** `2/2` *(Total: `11/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -86,9 +87,9 @@
 | `weapon` | **Elven Bow** (`legolas-bow`) | Deferred (Weekly) | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (Weekly) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![sam + candy-cane](qa-previews/sam/weapon__candy-cane.png) | ✅ Ready |
-| `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![sam + gandalf-hat](qa-previews/sam/head__gandalf-hat.png) | ✅ Ready |
+| `head` | **Dwarven Helm** (`dwarven-helm`) | 🪖 **Universal (`PIDG-13`)** | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | ![sam + dwarven-helm](qa-previews/sam/head__dwarven-helm.png) | ✅ Ready |
+| `head` | **Rohan Helm** (`rohan-helm`) | 🪖 **Universal (`PIDG-13`)** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![sam + rohan-helm](qa-previews/sam/head__rohan-helm.png) | ✅ Ready |
 | `head` | **Santa's Hat** (`santa-hat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-hat](../public/collectables/icons/santa-hat.png) | ![sam + santa-hat](qa-previews/sam/head__santa-hat.png) | ✅ Ready |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![sam + grey-cloak](qa-previews/sam/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![sam + elven-cloak](qa-previews/sam/body__elven-cloak.png) | ✅ Ready |
@@ -104,7 +105,7 @@
 
 - **Race:** `man`
 - **Default Loadout:** `weapon: anduril`, `body: gondor-mail`
-- **Signature Overlays Ready:** `2/2` *(Total: `8/18`)*
+- **Signature Overlays Ready:** `2/2` *(Total: `11/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -122,9 +123,9 @@
 | `weapon` | **Elven Bow** (`legolas-bow`) | Deferred (Weekly) | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (Weekly) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![aragorn + candy-cane](qa-previews/aragorn/weapon__candy-cane.png) | ✅ Ready |
-| `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![aragorn + gandalf-hat](qa-previews/aragorn/head__gandalf-hat.png) | ✅ Ready |
+| `head` | **Dwarven Helm** (`dwarven-helm`) | 🪖 **Universal (`PIDG-13`)** | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | ![aragorn + dwarven-helm](qa-previews/aragorn/head__dwarven-helm.png) | ✅ Ready |
+| `head` | **Rohan Helm** (`rohan-helm`) | 🪖 **Universal (`PIDG-13`)** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![aragorn + rohan-helm](qa-previews/aragorn/head__rohan-helm.png) | ✅ Ready |
 | `head` | **Santa's Hat** (`santa-hat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-hat](../public/collectables/icons/santa-hat.png) | ![aragorn + santa-hat](qa-previews/aragorn/head__santa-hat.png) | ✅ Ready |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![aragorn + grey-cloak](qa-previews/aragorn/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![aragorn + elven-cloak](qa-previews/aragorn/body__elven-cloak.png) | ✅ Ready |
@@ -140,7 +141,7 @@
 
 - **Race:** `elf`
 - **Default Loadout:** `weapon: legolas-bow`, `body: elven-cloak`
-- **Signature Overlays Ready:** `2/2` *(Total: `8/18`)*
+- **Signature Overlays Ready:** `2/2` *(Total: `11/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -158,9 +159,9 @@
 | `weapon` | **Elven Bow** (`legolas-bow`) | ⭐ **Signature** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | ![legolas + legolas-bow](qa-previews/legolas/weapon__legolas-bow.png) | ✅ Ready |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (Weekly) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![legolas + candy-cane](qa-previews/legolas/weapon__candy-cane.png) | ✅ Ready |
-| `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![legolas + gandalf-hat](qa-previews/legolas/head__gandalf-hat.png) | ✅ Ready |
+| `head` | **Dwarven Helm** (`dwarven-helm`) | 🪖 **Universal (`PIDG-13`)** | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | ![legolas + dwarven-helm](qa-previews/legolas/head__dwarven-helm.png) | ✅ Ready |
+| `head` | **Rohan Helm** (`rohan-helm`) | 🪖 **Universal (`PIDG-13`)** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![legolas + rohan-helm](qa-previews/legolas/head__rohan-helm.png) | ✅ Ready |
 | `head` | **Santa's Hat** (`santa-hat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-hat](../public/collectables/icons/santa-hat.png) | ![legolas + santa-hat](qa-previews/legolas/head__santa-hat.png) | ✅ Ready |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![legolas + grey-cloak](qa-previews/legolas/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![legolas + elven-cloak](qa-previews/legolas/body__elven-cloak.png) | ✅ Ready |
@@ -176,7 +177,7 @@
 
 - **Race:** `dwarf`
 - **Default Loadout:** `weapon: gimli-axe`, `head: dwarven-helm`
-- **Signature Overlays Ready:** `2/2` *(Total: `9/18`)*
+- **Signature Overlays Ready:** `2/2` *(Total: `11/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -194,9 +195,9 @@
 | `weapon` | **Elven Bow** (`legolas-bow`) | Deferred (Weekly) | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | ⭐ **Signature** | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | ![gimli + gimli-axe](qa-previews/gimli/weapon__gimli-axe.png) | ✅ Ready |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![gimli + candy-cane](qa-previews/gimli/weapon__candy-cane.png) | ✅ Ready |
-| `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![gimli + gandalf-hat](qa-previews/gimli/head__gandalf-hat.png) | ✅ Ready |
 | `head` | **Dwarven Helm** (`dwarven-helm`) | ⭐ **Signature** | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | ![gimli + dwarven-helm](qa-previews/gimli/head__dwarven-helm.png) | ✅ Ready |
-| `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `head` | **Rohan Helm** (`rohan-helm`) | 🪖 **Universal (`PIDG-13`)** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![gimli + rohan-helm](qa-previews/gimli/head__rohan-helm.png) | ✅ Ready |
 | `head` | **Santa's Hat** (`santa-hat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-hat](../public/collectables/icons/santa-hat.png) | ![gimli + santa-hat](qa-previews/gimli/head__santa-hat.png) | ✅ Ready |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![gimli + grey-cloak](qa-previews/gimli/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![gimli + elven-cloak](qa-previews/gimli/body__elven-cloak.png) | ✅ Ready |
@@ -212,7 +213,7 @@
 
 - **Race:** `wizard`
 - **Default Loadout:** `weapon: gandalf-staff`, `head: gandalf-hat`, `body: grey-cloak`
-- **Signature Overlays Ready:** `3/3` *(Total: `9/18`)*
+- **Signature Overlays Ready:** `3/3` *(Total: `11/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -231,8 +232,8 @@
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (Weekly) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![gandalf + candy-cane](qa-previews/gandalf/weapon__candy-cane.png) | ✅ Ready |
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | ⭐ **Signature** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![gandalf + gandalf-hat](qa-previews/gandalf/head__gandalf-hat.png) | ✅ Ready |
-| `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `head` | **Dwarven Helm** (`dwarven-helm`) | 🪖 **Universal (`PIDG-13`)** | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | ![gandalf + dwarven-helm](qa-previews/gandalf/head__dwarven-helm.png) | ✅ Ready |
+| `head` | **Rohan Helm** (`rohan-helm`) | 🪖 **Universal (`PIDG-13`)** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![gandalf + rohan-helm](qa-previews/gandalf/head__rohan-helm.png) | ✅ Ready |
 | `head` | **Santa's Hat** (`santa-hat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-hat](../public/collectables/icons/santa-hat.png) | ![gandalf + santa-hat](qa-previews/gandalf/head__santa-hat.png) | ✅ Ready |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | ⭐ **Signature** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![gandalf + grey-cloak](qa-previews/gandalf/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![gandalf + elven-cloak](qa-previews/gandalf/body__elven-cloak.png) | ✅ Ready |
@@ -248,7 +249,7 @@
 
 - **Race:** `man`
 - **Default Loadout:** `body: gondor-mail`, `accessory: horn-of-gondor`
-- **Signature Overlays Ready:** `2/2` *(Total: `8/18`)*
+- **Signature Overlays Ready:** `2/2` *(Total: `11/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -266,9 +267,9 @@
 | `weapon` | **Elven Bow** (`legolas-bow`) | Deferred (Weekly) | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (Weekly) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![boromir + candy-cane](qa-previews/boromir/weapon__candy-cane.png) | ✅ Ready |
-| `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![boromir + gandalf-hat](qa-previews/boromir/head__gandalf-hat.png) | ✅ Ready |
+| `head` | **Dwarven Helm** (`dwarven-helm`) | 🪖 **Universal (`PIDG-13`)** | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | ![boromir + dwarven-helm](qa-previews/boromir/head__dwarven-helm.png) | ✅ Ready |
+| `head` | **Rohan Helm** (`rohan-helm`) | 🪖 **Universal (`PIDG-13`)** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![boromir + rohan-helm](qa-previews/boromir/head__rohan-helm.png) | ✅ Ready |
 | `head` | **Santa's Hat** (`santa-hat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-hat](../public/collectables/icons/santa-hat.png) | ![boromir + santa-hat](qa-previews/boromir/head__santa-hat.png) | ✅ Ready |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![boromir + grey-cloak](qa-previews/boromir/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![boromir + elven-cloak](qa-previews/boromir/body__elven-cloak.png) | ✅ Ready |
@@ -284,7 +285,7 @@
 
 - **Race:** `hobbit`
 - **Default Loadout:** `body: elven-cloak`
-- **Signature Overlays Ready:** `1/1` *(Total: `7/18`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `10/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -302,9 +303,9 @@
 | `weapon` | **Elven Bow** (`legolas-bow`) | Deferred (Weekly) | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (Weekly) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![merry + candy-cane](qa-previews/merry/weapon__candy-cane.png) | ✅ Ready |
-| `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![merry + gandalf-hat](qa-previews/merry/head__gandalf-hat.png) | ✅ Ready |
+| `head` | **Dwarven Helm** (`dwarven-helm`) | 🪖 **Universal (`PIDG-13`)** | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | ![merry + dwarven-helm](qa-previews/merry/head__dwarven-helm.png) | ✅ Ready |
+| `head` | **Rohan Helm** (`rohan-helm`) | 🪖 **Universal (`PIDG-13`)** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![merry + rohan-helm](qa-previews/merry/head__rohan-helm.png) | ✅ Ready |
 | `head` | **Santa's Hat** (`santa-hat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-hat](../public/collectables/icons/santa-hat.png) | ![merry + santa-hat](qa-previews/merry/head__santa-hat.png) | ✅ Ready |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![merry + grey-cloak](qa-previews/merry/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![merry + elven-cloak](qa-previews/merry/body__elven-cloak.png) | ✅ Ready |
@@ -320,7 +321,7 @@
 
 - **Race:** `hobbit`
 - **Default Loadout:** `body: elven-cloak`
-- **Signature Overlays Ready:** `1/1` *(Total: `7/18`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `10/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -338,9 +339,9 @@
 | `weapon` | **Elven Bow** (`legolas-bow`) | Deferred (Weekly) | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (Weekly) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![pippin + candy-cane](qa-previews/pippin/weapon__candy-cane.png) | ✅ Ready |
-| `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![pippin + gandalf-hat](qa-previews/pippin/head__gandalf-hat.png) | ✅ Ready |
+| `head` | **Dwarven Helm** (`dwarven-helm`) | 🪖 **Universal (`PIDG-13`)** | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | ![pippin + dwarven-helm](qa-previews/pippin/head__dwarven-helm.png) | ✅ Ready |
+| `head` | **Rohan Helm** (`rohan-helm`) | 🪖 **Universal (`PIDG-13`)** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![pippin + rohan-helm](qa-previews/pippin/head__rohan-helm.png) | ✅ Ready |
 | `head` | **Santa's Hat** (`santa-hat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-hat](../public/collectables/icons/santa-hat.png) | ![pippin + santa-hat](qa-previews/pippin/head__santa-hat.png) | ✅ Ready |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![pippin + grey-cloak](qa-previews/pippin/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![pippin + elven-cloak](qa-previews/pippin/body__elven-cloak.png) | ✅ Ready |
@@ -356,7 +357,7 @@
 
 - **Race:** `elf`
 - **Default Loadout:** `body: elven-cloak`
-- **Signature Overlays Ready:** `1/1` *(Total: `7/18`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `10/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -374,9 +375,9 @@
 | `weapon` | **Elven Bow** (`legolas-bow`) | Deferred (Weekly) | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (Weekly) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![arwen + candy-cane](qa-previews/arwen/weapon__candy-cane.png) | ✅ Ready |
-| `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Rohan Helm** (`rohan-helm`) | Deferred (Weekly) | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![arwen + gandalf-hat](qa-previews/arwen/head__gandalf-hat.png) | ✅ Ready |
+| `head` | **Dwarven Helm** (`dwarven-helm`) | 🪖 **Universal (`PIDG-13`)** | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | ![arwen + dwarven-helm](qa-previews/arwen/head__dwarven-helm.png) | ✅ Ready |
+| `head` | **Rohan Helm** (`rohan-helm`) | 🪖 **Universal (`PIDG-13`)** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![arwen + rohan-helm](qa-previews/arwen/head__rohan-helm.png) | ✅ Ready |
 | `head` | **Santa's Hat** (`santa-hat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-hat](../public/collectables/icons/santa-hat.png) | ![arwen + santa-hat](qa-previews/arwen/head__santa-hat.png) | ✅ Ready |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![arwen + grey-cloak](qa-previews/arwen/body__grey-cloak.png) | ✅ Ready |
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![arwen + elven-cloak](qa-previews/arwen/body__elven-cloak.png) | ✅ Ready |
@@ -392,7 +393,7 @@
 
 - **Race:** `man`
 - **Default Loadout:** `head: rohan-helm`
-- **Signature Overlays Ready:** `1/1` *(Total: `8/18`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `10/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -410,8 +411,8 @@
 | `weapon` | **Elven Bow** (`legolas-bow`) | Deferred (Weekly) | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (Weekly) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![eowyn + candy-cane](qa-previews/eowyn/weapon__candy-cane.png) | ✅ Ready |
-| `head` | **Grey Wizard Hat** (`gandalf-hat`) | Deferred (Weekly) | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `head` | **Dwarven Helm** (`dwarven-helm`) | Deferred (Weekly) | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![eowyn + gandalf-hat](qa-previews/eowyn/head__gandalf-hat.png) | ✅ Ready |
+| `head` | **Dwarven Helm** (`dwarven-helm`) | 🪖 **Universal (`PIDG-13`)** | ![dwarven-helm](../public/collectables/icons/dwarven-helm.png) | ![eowyn + dwarven-helm](qa-previews/eowyn/head__dwarven-helm.png) | ✅ Ready |
 | `head` | **Rohan Helm** (`rohan-helm`) | ⭐ **Signature** | ![rohan-helm](../public/collectables/icons/rohan-helm.png) | ![eowyn + rohan-helm](qa-previews/eowyn/head__rohan-helm.png) | ✅ Ready |
 | `head` | **Santa's Hat** (`santa-hat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-hat](../public/collectables/icons/santa-hat.png) | ![eowyn + santa-hat](qa-previews/eowyn/head__santa-hat.png) | ✅ Ready |
 | `body` | **Grey Wizard Cloak** (`grey-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![grey-cloak](../public/collectables/icons/grey-cloak.png) | ![eowyn + grey-cloak](qa-previews/eowyn/body__grey-cloak.png) | ✅ Ready |
