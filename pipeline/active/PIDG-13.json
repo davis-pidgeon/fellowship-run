@@ -7,6 +7,8 @@
   "specPath": "pipeline/specs/PIDG-13.md",
   "scope": "universal-head-wearables",
   "status": "in_progress",
+  "resumeAfter": "2026-12-19T05:46:00Z",
+  "pausedReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED at 2026-12-19T00:50:52Z (resets in 4h52m4s + ~3m buffer)",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -19,7 +21,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py --anchor head (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total). Hats/helms must fit snugly and proportionally to each hero's head, sitting cleanly ABOVE the 2px vertical slit eyes with hair and beards unobstructed."
   },
   "createdAt": "2026-12-18T19:40:10Z",
-  "updatedAt": "2026-12-19T00:50:15Z",
+  "updatedAt": "2026-12-19T00:52:45Z",
   "tasks": [
     {
       "id": "t1",
@@ -110,7 +112,8 @@
         "public/collectables/overlays/legolas/head__rohan-helm.png",
         "public/collectables/overlays/gimli/head__rohan-helm.png"
       ],
-      "status": "pending"
+      "status": "done",
+      "completedAt": "2026-12-19T00:52:45Z"
     },
     {
       "id": "t8",
@@ -121,7 +124,8 @@
         "public/collectables/overlays/merry/head__rohan-helm.png",
         "public/collectables/overlays/pippin/head__rohan-helm.png"
       ],
-      "status": "pending"
+      "status": "pending",
+      "resumeAfter": "2026-12-19T05:46:00Z"
     },
     {
       "id": "t9",
