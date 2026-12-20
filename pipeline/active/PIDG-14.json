@@ -6,7 +6,8 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-14.md",
   "scope": "universal-accessory-wearables",
-  "status": "waiting_approval",
+  "status": "paused_quota",
+  "resumeAfter": "2026-12-23T23:04:51Z",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -19,7 +20,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py --anchor body (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total). one-ring: plain gold ring on fine dark/silver chain centered at collar/upper chest clear of 2px eyes; sam-backpack: rolled bedroll ends peeking symmetrically behind shoulders with thin brown leather shoulder straps down chest; horn-of-gondor: curved ivory war-horn banded with silver slung at viewer's-right hip on thin diagonal leather baldric with BOTH hands empty and untouched at sides."
   },
   "createdAt": "2026-12-20T02:00:20Z",
-  "updatedAt": "2026-12-20T02:05:10Z",
+  "updatedAt": "2026-12-20T02:08:35Z",
   "tasks": [
     {
       "id": "t1",
@@ -46,21 +47,34 @@
         "public/collectables/overlays/arwen/accessory__horn-of-gondor.png"
       ],
       "acceptance": "Generate 3 real AI-edited overlays, extract pixel-locked transparent diffs, verify Body combo z-order spot-checks, upload PNG preview strip to PIDG-14, and await @davispidgeon81 visual sign-off.",
-      "status": "waiting_approval",
+      "status": "done",
       "gatedOn": "visual_sign_off",
+      "approvedBy": "davispidgeon81",
+      "approvedAt": "2026-12-20T02:06:30Z",
       "completedAt": "2026-12-20T02:05:10Z"
     },
     {
       "id": "t3",
-      "title": "one-ring Batch A (5): sam, aragorn, legolas, gimli, boromir",
+      "title": "one-ring Batch A partial (3/5): sam, aragorn, gimli",
       "files": [
         "public/collectables/overlays/sam/accessory__one-ring.png",
         "public/collectables/overlays/aragorn/accessory__one-ring.png",
+        "public/collectables/overlays/gimli/accessory__one-ring.png"
+      ],
+      "acceptance": "3 real AI-edited overlays extracted, stray sleeve sliver trimmed on aragorn, visually verified bare + Body/Head combos.",
+      "status": "done",
+      "completedAt": "2026-12-20T02:08:26Z"
+    },
+    {
+      "id": "t3b",
+      "title": "one-ring Batch A remaining (2): legolas, boromir",
+      "files": [
         "public/collectables/overlays/legolas/accessory__one-ring.png",
-        "public/collectables/overlays/gimli/accessory__one-ring.png",
         "public/collectables/overlays/boromir/accessory__one-ring.png"
       ],
-      "status": "pending"
+      "status": "pending",
+      "resumeAfter": "2026-12-23T23:04:51Z",
+      "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED (reset after 92h54m29s at 2026-12-23T23:01:51Z)"
     },
     {
       "id": "t4",
