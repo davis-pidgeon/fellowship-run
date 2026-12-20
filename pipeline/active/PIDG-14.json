@@ -1,0 +1,137 @@
+{
+  "issueId": "PIDG-14",
+  "title": "Wearables Weekly 3/5: Universal Accessories — Ring, Pack & Horn (30 overlays)",
+  "projectSlug": "fellowship-run",
+  "branch": "release/next-release",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-14.md",
+  "scope": "universal-accessory-wearables",
+  "status": "building",
+  "styleAnchor": {
+    "bareBase": "public/sprites/_orig/aragorn.png",
+    "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
+    "goldenStandardRefs": [
+      "public/sprites/_orig/aragorn.png",
+      "public/collectables/overlays/frodo/accessory__one-ring.png",
+      "public/collectables/overlays/sam/accessory__sam-backpack.png",
+      "public/collectables/overlays/boromir/accessory__horn-of-gondor.png"
+    ],
+    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py --anchor body (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total). one-ring: plain gold ring on fine dark/silver chain centered at collar/upper chest clear of 2px eyes; sam-backpack: rolled bedroll ends peeking symmetrically behind shoulders with thin brown leather shoulder straps down chest; horn-of-gondor: curved ivory war-horn banded with silver slung at viewer's-right hip on thin diagonal leather baldric with BOTH hands empty and untouched at sides."
+  },
+  "createdAt": "2026-12-20T02:00:20Z",
+  "updatedAt": "2026-12-20T02:02:20Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Enable universal Accessory items in catalog, update unit tests & make-qa-md.py",
+      "files": [
+        "shared/collectables.ts",
+        "shared/collectables.test.ts",
+        "api/loadout.test.ts",
+        "api/character.test.ts",
+        "src/components/Loadout.test.tsx",
+        "scripts/make-qa-md.py",
+        "docs/wearables-qa.md"
+      ],
+      "acceptance": "one-ring, sam-backpack, and horn-of-gondor added to UNIVERSAL_ITEMS; npm test (57 files / 332 tests) and npm run build pass; make-qa-md.py tracks 30 PIDG-14 overlays and 50 deferred.",
+      "status": "done",
+      "completedAt": "2026-12-20T02:02:20Z"
+    },
+    {
+      "id": "t2",
+      "title": "Visual prototype gate: 3 cross-race Accessory overlays (gandalf+one-ring, aragorn+sam-backpack, arwen+horn-of-gondor)",
+      "files": [
+        "public/collectables/overlays/gandalf/accessory__one-ring.png",
+        "public/collectables/overlays/aragorn/accessory__sam-backpack.png",
+        "public/collectables/overlays/arwen/accessory__horn-of-gondor.png"
+      ],
+      "acceptance": "Generate 3 real AI-edited overlays, extract pixel-locked transparent diffs, verify Body combo z-order spot-checks, upload PNG preview strip to PIDG-14, and await @davispidgeon81 visual sign-off.",
+      "status": "in_progress"
+    },
+    {
+      "id": "t3",
+      "title": "one-ring Batch A (5): sam, aragorn, legolas, gimli, boromir",
+      "files": [
+        "public/collectables/overlays/sam/accessory__one-ring.png",
+        "public/collectables/overlays/aragorn/accessory__one-ring.png",
+        "public/collectables/overlays/legolas/accessory__one-ring.png",
+        "public/collectables/overlays/gimli/accessory__one-ring.png",
+        "public/collectables/overlays/boromir/accessory__one-ring.png"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t4",
+      "title": "one-ring Batch B (4): merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/merry/accessory__one-ring.png",
+        "public/collectables/overlays/pippin/accessory__one-ring.png",
+        "public/collectables/overlays/arwen/accessory__one-ring.png",
+        "public/collectables/overlays/eowyn/accessory__one-ring.png"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t5",
+      "title": "sam-backpack Batch A (5): frodo, legolas, gimli, gandalf, boromir",
+      "files": [
+        "public/collectables/overlays/frodo/accessory__sam-backpack.png",
+        "public/collectables/overlays/legolas/accessory__sam-backpack.png",
+        "public/collectables/overlays/gimli/accessory__sam-backpack.png",
+        "public/collectables/overlays/gandalf/accessory__sam-backpack.png",
+        "public/collectables/overlays/boromir/accessory__sam-backpack.png"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t6",
+      "title": "sam-backpack Batch B (4): merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/merry/accessory__sam-backpack.png",
+        "public/collectables/overlays/pippin/accessory__sam-backpack.png",
+        "public/collectables/overlays/arwen/accessory__sam-backpack.png",
+        "public/collectables/overlays/eowyn/accessory__sam-backpack.png"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t7",
+      "title": "horn-of-gondor Batch A (5): frodo, sam, aragorn, legolas, gimli",
+      "files": [
+        "public/collectables/overlays/frodo/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/sam/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/aragorn/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/legolas/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/gimli/accessory__horn-of-gondor.png"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t8",
+      "title": "horn-of-gondor Batch B (4): gandalf, merry, pippin, eowyn",
+      "files": [
+        "public/collectables/overlays/gandalf/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/merry/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/pippin/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/eowyn/accessory__horn-of-gondor.png"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t9",
+      "title": "QA matrix, What's New release entry + Stage screenshot, Stage deploy & alias",
+      "files": [
+        "docs/wearables-qa.md",
+        "shared/release-notes.ts",
+        "public/releases/"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "t10",
+      "title": "Production ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
+      "status": "waiting_approval",
+      "gatedOn": "pipeline:ship"
+    }
+  ]
+}

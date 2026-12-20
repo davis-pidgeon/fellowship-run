@@ -8,8 +8,9 @@
 - **Signature Overlays (`PIDG-5`):** `20/20` complete
 - **Universal Body Overlays (`PIDG-12` new):** `24/24` complete *(Total Body Slot: `33/33`)*
 - **Universal Head Overlays (`PIDG-13` new):** `30/30` complete *(Total Base Head Slot: `33/33`)*
+- **Universal Accessory Overlays (`PIDG-14` new):** `0/30` complete *(Total Base Accessory Slot: `3/33`)*
 - **Holiday Overlays (`PIDG-27`):** `44/44` complete
-- **Deferred Cross-Character Overlays (`PIDG-14`–`PIDG-16`):** `0/80` complete
+- **Deferred Cross-Character Overlays (`PIDG-15`–`PIDG-16`):** `0/50` complete
 
 ## Hero Summary
 | Character | Race | Signature Default Loadout | Signature Ready | Total Ready |
@@ -60,8 +61,8 @@
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![frodo + gondor-mail](qa-previews/frodo/body__gondor-mail.png) | ✅ Ready |
 | `body` | **Santa's Coat** (`santa-coat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-coat](../public/collectables/icons/santa-coat.png) | ![frodo + santa-coat](qa-previews/frodo/body__santa-coat.png) | ✅ Ready |
 | `accessory` | **The One Ring** (`one-ring`) | ⭐ **Signature** | ![one-ring](../public/collectables/icons/one-ring.png) | ![frodo + one-ring](qa-previews/frodo/accessory__one-ring.png) | ✅ Ready |
-| `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | Deferred (Weekly) | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `accessory` | **Sam's Pack** (`sam-backpack`) | 💍 **Universal (`PIDG-14`)** | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | 💍 **Universal (`PIDG-14`)** | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
 | `accessory` | **Rudolph's Red Nose** (`rudolph-nose`) | 🎄 **Holiday (`PIDG-27`)** | ![rudolph-nose](../public/collectables/icons/rudolph-nose.png) | ![frodo + rudolph-nose](qa-previews/frodo/accessory__rudolph-nose.png) | ✅ Ready |
 
 <a id="sam"></a>
@@ -95,9 +96,9 @@
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![sam + elven-cloak](qa-previews/sam/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![sam + gondor-mail](qa-previews/sam/body__gondor-mail.png) | ✅ Ready |
 | `body` | **Santa's Coat** (`santa-coat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-coat](../public/collectables/icons/santa-coat.png) | ![sam + santa-coat](qa-previews/sam/body__santa-coat.png) | ✅ Ready |
-| `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `accessory` | **The One Ring** (`one-ring`) | 💍 **Universal (`PIDG-14`)** | ![one-ring](../public/collectables/icons/one-ring.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
 | `accessory` | **Sam's Pack** (`sam-backpack`) | ⭐ **Signature** | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | ![sam + sam-backpack](qa-previews/sam/accessory__sam-backpack.png) | ✅ Ready |
-| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | Deferred (Weekly) | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | 💍 **Universal (`PIDG-14`)** | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
 | `accessory` | **Rudolph's Red Nose** (`rudolph-nose`) | 🎄 **Holiday (`PIDG-27`)** | ![rudolph-nose](../public/collectables/icons/rudolph-nose.png) | ![sam + rudolph-nose](qa-previews/sam/accessory__rudolph-nose.png) | ✅ Ready |
 
 <a id="aragorn"></a>
@@ -131,9 +132,9 @@
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![aragorn + elven-cloak](qa-previews/aragorn/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | ⭐ **Signature** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![aragorn + gondor-mail](qa-previews/aragorn/body__gondor-mail.png) | ✅ Ready |
 | `body` | **Santa's Coat** (`santa-coat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-coat](../public/collectables/icons/santa-coat.png) | ![aragorn + santa-coat](qa-previews/aragorn/body__santa-coat.png) | ✅ Ready |
-| `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | Deferred (Weekly) | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `accessory` | **The One Ring** (`one-ring`) | 💍 **Universal (`PIDG-14`)** | ![one-ring](../public/collectables/icons/one-ring.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Sam's Pack** (`sam-backpack`) | 💍 **Universal (`PIDG-14`)** | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | 💍 **Universal (`PIDG-14`)** | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
 | `accessory` | **Rudolph's Red Nose** (`rudolph-nose`) | 🎄 **Holiday (`PIDG-27`)** | ![rudolph-nose](../public/collectables/icons/rudolph-nose.png) | ![aragorn + rudolph-nose](qa-previews/aragorn/accessory__rudolph-nose.png) | ✅ Ready |
 
 <a id="legolas"></a>
@@ -167,9 +168,9 @@
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![legolas + elven-cloak](qa-previews/legolas/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![legolas + gondor-mail](qa-previews/legolas/body__gondor-mail.png) | ✅ Ready |
 | `body` | **Santa's Coat** (`santa-coat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-coat](../public/collectables/icons/santa-coat.png) | ![legolas + santa-coat](qa-previews/legolas/body__santa-coat.png) | ✅ Ready |
-| `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | Deferred (Weekly) | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `accessory` | **The One Ring** (`one-ring`) | 💍 **Universal (`PIDG-14`)** | ![one-ring](../public/collectables/icons/one-ring.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Sam's Pack** (`sam-backpack`) | 💍 **Universal (`PIDG-14`)** | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | 💍 **Universal (`PIDG-14`)** | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
 | `accessory` | **Rudolph's Red Nose** (`rudolph-nose`) | 🎄 **Holiday (`PIDG-27`)** | ![rudolph-nose](../public/collectables/icons/rudolph-nose.png) | ![legolas + rudolph-nose](qa-previews/legolas/accessory__rudolph-nose.png) | ✅ Ready |
 
 <a id="gimli"></a>
@@ -203,9 +204,9 @@
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![gimli + elven-cloak](qa-previews/gimli/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![gimli + gondor-mail](qa-previews/gimli/body__gondor-mail.png) | ✅ Ready |
 | `body` | **Santa's Coat** (`santa-coat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-coat](../public/collectables/icons/santa-coat.png) | ![gimli + santa-coat](qa-previews/gimli/body__santa-coat.png) | ✅ Ready |
-| `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | Deferred (Weekly) | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `accessory` | **The One Ring** (`one-ring`) | 💍 **Universal (`PIDG-14`)** | ![one-ring](../public/collectables/icons/one-ring.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Sam's Pack** (`sam-backpack`) | 💍 **Universal (`PIDG-14`)** | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | 💍 **Universal (`PIDG-14`)** | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
 | `accessory` | **Rudolph's Red Nose** (`rudolph-nose`) | 🎄 **Holiday (`PIDG-27`)** | ![rudolph-nose](../public/collectables/icons/rudolph-nose.png) | ![gimli + rudolph-nose](qa-previews/gimli/accessory__rudolph-nose.png) | ✅ Ready |
 
 <a id="gandalf"></a>
@@ -239,9 +240,9 @@
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![gandalf + elven-cloak](qa-previews/gandalf/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![gandalf + gondor-mail](qa-previews/gandalf/body__gondor-mail.png) | ✅ Ready |
 | `body` | **Santa's Coat** (`santa-coat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-coat](../public/collectables/icons/santa-coat.png) | ![gandalf + santa-coat](qa-previews/gandalf/body__santa-coat.png) | ✅ Ready |
-| `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | Deferred (Weekly) | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `accessory` | **The One Ring** (`one-ring`) | 💍 **Universal (`PIDG-14`)** | ![one-ring](../public/collectables/icons/one-ring.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Sam's Pack** (`sam-backpack`) | 💍 **Universal (`PIDG-14`)** | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | 💍 **Universal (`PIDG-14`)** | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
 | `accessory` | **Rudolph's Red Nose** (`rudolph-nose`) | 🎄 **Holiday (`PIDG-27`)** | ![rudolph-nose](../public/collectables/icons/rudolph-nose.png) | ![gandalf + rudolph-nose](qa-previews/gandalf/accessory__rudolph-nose.png) | ✅ Ready |
 
 <a id="boromir"></a>
@@ -275,8 +276,8 @@
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![boromir + elven-cloak](qa-previews/boromir/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | ⭐ **Signature** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![boromir + gondor-mail](qa-previews/boromir/body__gondor-mail.png) | ✅ Ready |
 | `body` | **Santa's Coat** (`santa-coat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-coat](../public/collectables/icons/santa-coat.png) | ![boromir + santa-coat](qa-previews/boromir/body__santa-coat.png) | ✅ Ready |
-| `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `accessory` | **The One Ring** (`one-ring`) | 💍 **Universal (`PIDG-14`)** | ![one-ring](../public/collectables/icons/one-ring.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Sam's Pack** (`sam-backpack`) | 💍 **Universal (`PIDG-14`)** | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
 | `accessory` | **Horn of Gondor** (`horn-of-gondor`) | ⭐ **Signature** | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | ![boromir + horn-of-gondor](qa-previews/boromir/accessory__horn-of-gondor.png) | ✅ Ready |
 | `accessory` | **Rudolph's Red Nose** (`rudolph-nose`) | 🎄 **Holiday (`PIDG-27`)** | ![rudolph-nose](../public/collectables/icons/rudolph-nose.png) | ![boromir + rudolph-nose](qa-previews/boromir/accessory__rudolph-nose.png) | ✅ Ready |
 
@@ -311,9 +312,9 @@
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![merry + elven-cloak](qa-previews/merry/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![merry + gondor-mail](qa-previews/merry/body__gondor-mail.png) | ✅ Ready |
 | `body` | **Santa's Coat** (`santa-coat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-coat](../public/collectables/icons/santa-coat.png) | ![merry + santa-coat](qa-previews/merry/body__santa-coat.png) | ✅ Ready |
-| `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | Deferred (Weekly) | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `accessory` | **The One Ring** (`one-ring`) | 💍 **Universal (`PIDG-14`)** | ![one-ring](../public/collectables/icons/one-ring.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Sam's Pack** (`sam-backpack`) | 💍 **Universal (`PIDG-14`)** | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | 💍 **Universal (`PIDG-14`)** | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
 | `accessory` | **Rudolph's Red Nose** (`rudolph-nose`) | 🎄 **Holiday (`PIDG-27`)** | ![rudolph-nose](../public/collectables/icons/rudolph-nose.png) | ![merry + rudolph-nose](qa-previews/merry/accessory__rudolph-nose.png) | ✅ Ready |
 
 <a id="pippin"></a>
@@ -347,9 +348,9 @@
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![pippin + elven-cloak](qa-previews/pippin/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![pippin + gondor-mail](qa-previews/pippin/body__gondor-mail.png) | ✅ Ready |
 | `body` | **Santa's Coat** (`santa-coat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-coat](../public/collectables/icons/santa-coat.png) | ![pippin + santa-coat](qa-previews/pippin/body__santa-coat.png) | ✅ Ready |
-| `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | Deferred (Weekly) | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `accessory` | **The One Ring** (`one-ring`) | 💍 **Universal (`PIDG-14`)** | ![one-ring](../public/collectables/icons/one-ring.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Sam's Pack** (`sam-backpack`) | 💍 **Universal (`PIDG-14`)** | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | 💍 **Universal (`PIDG-14`)** | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
 | `accessory` | **Rudolph's Red Nose** (`rudolph-nose`) | 🎄 **Holiday (`PIDG-27`)** | ![rudolph-nose](../public/collectables/icons/rudolph-nose.png) | ![pippin + rudolph-nose](qa-previews/pippin/accessory__rudolph-nose.png) | ✅ Ready |
 
 <a id="arwen"></a>
@@ -383,9 +384,9 @@
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | ⭐ **Signature** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![arwen + elven-cloak](qa-previews/arwen/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![arwen + gondor-mail](qa-previews/arwen/body__gondor-mail.png) | ✅ Ready |
 | `body` | **Santa's Coat** (`santa-coat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-coat](../public/collectables/icons/santa-coat.png) | ![arwen + santa-coat](qa-previews/arwen/body__santa-coat.png) | ✅ Ready |
-| `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | Deferred (Weekly) | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `accessory` | **The One Ring** (`one-ring`) | 💍 **Universal (`PIDG-14`)** | ![one-ring](../public/collectables/icons/one-ring.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Sam's Pack** (`sam-backpack`) | 💍 **Universal (`PIDG-14`)** | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | 💍 **Universal (`PIDG-14`)** | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
 | `accessory` | **Rudolph's Red Nose** (`rudolph-nose`) | 🎄 **Holiday (`PIDG-27`)** | ![rudolph-nose](../public/collectables/icons/rudolph-nose.png) | ![arwen + rudolph-nose](qa-previews/arwen/accessory__rudolph-nose.png) | ✅ Ready |
 
 <a id="eowyn"></a>
@@ -419,7 +420,7 @@
 | `body` | **Lórien Elven Cloak** (`elven-cloak`) | 🧥 **Universal (`PIDG-12`)** | ![elven-cloak](../public/collectables/icons/elven-cloak.png) | ![eowyn + elven-cloak](qa-previews/eowyn/body__elven-cloak.png) | ✅ Ready |
 | `body` | **Gondor Mail** (`gondor-mail`) | 🧥 **Universal (`PIDG-12`)** | ![gondor-mail](../public/collectables/icons/gondor-mail.png) | ![eowyn + gondor-mail](qa-previews/eowyn/body__gondor-mail.png) | ✅ Ready |
 | `body` | **Santa's Coat** (`santa-coat`) | 🎄 **Holiday (`PIDG-27`)** | ![santa-coat](../public/collectables/icons/santa-coat.png) | ![eowyn + santa-coat](qa-previews/eowyn/body__santa-coat.png) | ✅ Ready |
-| `accessory` | **The One Ring** (`one-ring`) | Deferred (Weekly) | ![one-ring](../public/collectables/icons/one-ring.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Sam's Pack** (`sam-backpack`) | Deferred (Weekly) | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
-| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | Deferred (Weekly) | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Deferred to weekly follow-up ticket_ | 🗓️ Weekly follow-up |
+| `accessory` | **The One Ring** (`one-ring`) | 💍 **Universal (`PIDG-14`)** | ![one-ring](../public/collectables/icons/one-ring.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Sam's Pack** (`sam-backpack`) | 💍 **Universal (`PIDG-14`)** | ![sam-backpack](../public/collectables/icons/sam-backpack.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
+| `accessory` | **Horn of Gondor** (`horn-of-gondor`) | 💍 **Universal (`PIDG-14`)** | ![horn-of-gondor](../public/collectables/icons/horn-of-gondor.png) | _Pending `PIDG-14` batch_ | ⏳ Pending `PIDG-14` |
 | `accessory` | **Rudolph's Red Nose** (`rudolph-nose`) | 🎄 **Holiday (`PIDG-27`)** | ![rudolph-nose](../public/collectables/icons/rudolph-nose.png) | ![eowyn + rudolph-nose](qa-previews/eowyn/accessory__rudolph-nose.png) | ✅ Ready |

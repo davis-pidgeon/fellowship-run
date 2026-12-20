@@ -79,6 +79,12 @@ describe("Loadout", () => {
     expect(within(bodySection).getByRole("button", { name: /Lórien Elven Cloak \(Body\)/i })).toBeEnabled();
     expect(within(bodySection).getByRole("button", { name: /Gondor Mail \(Body\)/i })).toBeEnabled();
     expect(within(bodySection).getByRole("button", { name: /Grey Wizard Cloak \(Body\)/i })).toBeEnabled();
+
+    const accessorySection = screen.getByRole("region", { name: "Accessory items" });
+    expect(accessorySection).toHaveTextContent("3 available · 4 total");
+    expect(within(accessorySection).getByRole("button", { name: /The One Ring \(Accessory\)/i })).toBeEnabled();
+    expect(within(accessorySection).getByRole("button", { name: /Sam's Pack \(Accessory\)/i })).toBeEnabled();
+    expect(within(accessorySection).getByRole("button", { name: /Horn of Gondor \(Accessory\)/i })).toBeEnabled();
   });
 
   it("toggles an item on and off when tapped", () => {
