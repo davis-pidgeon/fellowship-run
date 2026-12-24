@@ -22,6 +22,33 @@ export interface ReleaseNoteEntry {
  */
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    id: "2026-12-24-universal-accessories",
+    date: "2026-12-24",
+    title: "Universal Accessories: Ring, Pack & Horn",
+    summary:
+      "All 11 Fellowship heroes can now equip The One Ring, Sam's Pack, and the Horn of Gondor—stack them cleanly with any cloak, armor, helm, or weapon!",
+    highlights: [
+      "Universal Accessory Gear: Equip The One Ring, Sam's Pack, or the Horn of Gondor on any of the 11 heroes inside Gear Up → Acc. (30 new pixel-art overlays, 33/33 base Accessory + 11/11 Rudolph's Red Nose = 44/44 total).",
+      "Clean Z-Order Layering: Chains, bedroll straps, and diagonal leather baldrics layer crisply over cloaks and armor while keeping faces, beards, hair, and both hands untouched.",
+      "Seamless Hero Switching: Equipped accessories carry over when you switch heroes in Gear Up while preserving each hero's signature defaults.",
+    ],
+    screenshots: [
+      {
+        src: "/releases/2026-12-24-universal-accessories-gandalf.png",
+        alt: "Gandalf wearing The One Ring, Grey Wizard Cloak, and Gandalf's Staff in Gear Up Acc. view",
+        caption: "Gandalf wearing The One Ring with all 4 Accessory items enabled",
+      },
+      {
+        src: "/releases/2026-12-24-universal-accessories-aragorn.png",
+        alt: "Aragorn wearing Sam's Pack, Gondor Mail, Rohan Helm, and Andúril in Gear Up Acc. view",
+        caption: "Aragorn sporting Sam's Pack stacked over Gondor Mail & Rohan Helm",
+      },
+    ],
+    pushTitle: "💍 Universal Accessories Are Live!",
+    pushBody:
+      "All 11 heroes can now equip The One Ring, Sam's Pack, and the Horn of Gondor in Gear Up!",
+  },
+  {
     id: "2026-12-19-universal-heads",
     date: "2026-12-19",
     title: "Universal Helms & Hats",

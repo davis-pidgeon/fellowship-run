@@ -1,0 +1,174 @@
+{
+  "issueId": "PIDG-14",
+  "title": "Wearables Weekly 3/5: Universal Accessories — Ring, Pack & Horn (30 overlays)",
+  "projectSlug": "fellowship-run",
+  "branch": "release/next-release",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-14.md",
+  "scope": "universal-accessory-wearables",
+  "status": "ready_for_qa",
+  "resumeAfter": null,
+  "styleAnchor": {
+    "bareBase": "public/sprites/_orig/aragorn.png",
+    "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
+    "goldenStandardRefs": [
+      "public/sprites/_orig/aragorn.png",
+      "public/collectables/overlays/frodo/accessory__one-ring.png",
+      "public/collectables/overlays/sam/accessory__sam-backpack.png",
+      "public/collectables/overlays/boromir/accessory__horn-of-gondor.png"
+    ],
+    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py --anchor body (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total). one-ring: plain gold ring on fine dark/silver chain centered at collar/upper chest clear of 2px eyes; sam-backpack: rolled bedroll ends peeking symmetrically behind shoulders with thin brown leather shoulder straps down chest; horn-of-gondor: curved ivory war-horn banded with silver slung at viewer's-right hip on thin diagonal leather baldric with BOTH hands empty and untouched at sides."
+  },
+  "createdAt": "2026-12-20T02:00:20Z",
+  "updatedAt": "2026-12-24T08:28:30Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Enable universal Accessory items in catalog, update unit tests & make-qa-md.py",
+      "files": [
+        "shared/collectables.ts",
+        "shared/collectables.test.ts",
+        "api/loadout.test.ts",
+        "api/character.test.ts",
+        "src/components/Loadout.test.tsx",
+        "scripts/make-qa-md.py",
+        "docs/wearables-qa.md"
+      ],
+      "acceptance": "one-ring, sam-backpack, and horn-of-gondor added to UNIVERSAL_ITEMS; npm test (57 files / 332 tests) and npm run build pass; make-qa-md.py tracks 30 PIDG-14 overlays and 50 deferred.",
+      "status": "done",
+      "completedAt": "2026-12-20T02:02:20Z"
+    },
+    {
+      "id": "t2",
+      "title": "Visual prototype gate: 3 cross-race Accessory overlays (gandalf+one-ring, aragorn+sam-backpack, arwen+horn-of-gondor)",
+      "files": [
+        "public/collectables/overlays/gandalf/accessory__one-ring.png",
+        "public/collectables/overlays/aragorn/accessory__sam-backpack.png",
+        "public/collectables/overlays/arwen/accessory__horn-of-gondor.png"
+      ],
+      "acceptance": "Generate 3 real AI-edited overlays, extract pixel-locked transparent diffs, verify Body combo z-order spot-checks, upload PNG preview strip to PIDG-14, and await @davispidgeon81 visual sign-off.",
+      "status": "done",
+      "gatedOn": "visual_sign_off",
+      "approvedBy": "davispidgeon81",
+      "approvedAt": "2026-12-20T02:06:30Z",
+      "completedAt": "2026-12-20T02:05:10Z"
+    },
+    {
+      "id": "t3",
+      "title": "one-ring Batch A partial (3/5): sam, aragorn, gimli",
+      "files": [
+        "public/collectables/overlays/sam/accessory__one-ring.png",
+        "public/collectables/overlays/aragorn/accessory__one-ring.png",
+        "public/collectables/overlays/gimli/accessory__one-ring.png"
+      ],
+      "acceptance": "3 real AI-edited overlays extracted, stray sleeve sliver trimmed on aragorn, visually verified bare + Body/Head combos.",
+      "status": "done",
+      "completedAt": "2026-12-20T02:08:26Z"
+    },
+    {
+      "id": "t3b",
+      "title": "one-ring Batch A remaining (2): legolas, boromir",
+      "files": [
+        "public/collectables/overlays/legolas/accessory__one-ring.png",
+        "public/collectables/overlays/boromir/accessory__one-ring.png"
+      ],
+      "status": "done",
+      "completedAt": "2026-12-23T23:09:13Z",
+      "notes": "Trimmed tiny viewer's-left sleeve/hand diff on legolas; boromir pure necklace."
+    },
+    {
+      "id": "t4",
+      "title": "one-ring Batch B (4): merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/merry/accessory__one-ring.png",
+        "public/collectables/overlays/pippin/accessory__one-ring.png",
+        "public/collectables/overlays/arwen/accessory__one-ring.png",
+        "public/collectables/overlays/eowyn/accessory__one-ring.png"
+      ],
+      "status": "done",
+      "completedAt": "2026-12-23T23:09:24Z",
+      "notes": "Trimmed stray skirt/edge diffs on eowyn; merry, pippin, arwen pure necklaces."
+    },
+    {
+      "id": "t5",
+      "title": "sam-backpack Batch A (5): frodo, legolas, gimli, gandalf, boromir",
+      "files": [
+        "public/collectables/overlays/frodo/accessory__sam-backpack.png",
+        "public/collectables/overlays/legolas/accessory__sam-backpack.png",
+        "public/collectables/overlays/gimli/accessory__sam-backpack.png",
+        "public/collectables/overlays/gandalf/accessory__sam-backpack.png",
+        "public/collectables/overlays/boromir/accessory__sam-backpack.png"
+      ],
+      "status": "done",
+      "completedAt": "2026-12-23T23:10:51Z",
+      "notes": "Trimmed tiny 4px hair-top outline sliver on gandalf (y<300); verified all 5 + boromir+gondor-mail cleanly."
+    },
+    {
+      "id": "t6",
+      "title": "sam-backpack Batch B (4): merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/merry/accessory__sam-backpack.png",
+        "public/collectables/overlays/pippin/accessory__sam-backpack.png",
+        "public/collectables/overlays/arwen/accessory__sam-backpack.png",
+        "public/collectables/overlays/eowyn/accessory__sam-backpack.png"
+      ],
+      "status": "done",
+      "completedAt": "2026-12-24T04:53:12Z",
+      "notes": "All 4 generated & extracted cleanly after capacity recovered; trimmed tiny vest/leg slivers on merry and head/skirt outline halo on eowyn; verified bare + elven-cloak/gondor-mail layering (sam-backpack now 11/11)."
+    },
+    {
+      "id": "t7",
+      "title": "horn-of-gondor Batch A partial (4/5): frodo, sam, aragorn, legolas",
+      "files": [
+        "public/collectables/overlays/frodo/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/sam/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/aragorn/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/legolas/accessory__horn-of-gondor.png"
+      ],
+      "status": "done",
+      "completedAt": "2026-12-24T04:57:30Z",
+      "notes": "Verified all 4 bare + cloak/mail (+ frodo sting+horn) with strictly 2 untouched hands; trimmed aragorn face skin-drift & specks, legolas sleeve/edge slivers & tip whisker."
+    },
+    {
+      "id": "t7b",
+      "title": "horn-of-gondor Batch A remaining (1): gimli",
+      "files": [
+        "public/collectables/overlays/gimli/accessory__horn-of-gondor.png"
+      ],
+      "status": "done",
+      "completedAt": "2026-12-24T08:16:00Z",
+      "notes": "Extracted & trimmed beard-orange drift and tiny tunic block below horn rim; verified bare + gondor-mail + elven-cloak/dwarven-helm with strictly 2 hands (horn-of-gondor Batch A now 5/5)."
+    },
+    {
+      "id": "t8",
+      "title": "horn-of-gondor Batch B (4): gandalf, merry, pippin, eowyn",
+      "files": [
+        "public/collectables/overlays/gandalf/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/merry/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/pippin/accessory__horn-of-gondor.png",
+        "public/collectables/overlays/eowyn/accessory__horn-of-gondor.png"
+      ],
+      "status": "done",
+      "completedAt": "2026-12-24T08:16:30Z",
+      "notes": "All 4 horn-of-gondor Batch B overlays verified bare + cloak combos with strictly 2 untouched hands; trimmed merry feet/vest/cuff diffs and eowyn hair drift above baldric; gandalf & pippin extracted 100% pure (30/30 PIDG-14 overlays complete, 33/33 base Accessory, 44/44 total Accessory)."
+    },
+    {
+      "id": "t9",
+      "title": "QA matrix, What's New release entry + Stage screenshot, Stage deploy & alias",
+      "files": [
+        "docs/wearables-qa.md",
+        "shared/release-notes.ts",
+        "public/releases/"
+      ],
+      "status": "done",
+      "completedAt": "2026-12-24T08:28:30Z",
+      "notes": "QA matrix refreshed (30/30 PIDG-14, 33/33 base Accessory, 44/44 total Accessory, 0/50 deferred); added 2026-12-24-universal-accessories release entry + 2 quantized Stage PNG screenshots; verified live Stage Gear Up (Gandalf+One Ring, Arwen+Horn, Aragorn+Sam's Pack, Weapon Coming soon, hero-switch carryover, reload persistence) and aliased fellowship-run-stage.vercel.app."
+    },
+    {
+      "id": "t10",
+      "title": "Production ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
+      "status": "waiting_approval",
+      "gatedOn": "pipeline:ship"
+    }
+  ]
+}

@@ -44,7 +44,7 @@ describe("pruneLoadoutOnCharacterSwitch", () => {
         body: "elven-cloak",
         accessory: "one-ring",
       }),
-    ).toEqual({ body: "elven-cloak" });
+    ).toEqual({ body: "elven-cloak", accessory: "one-ring" });
     expect(pruneLoadoutOnCharacterSwitch("aragorn", null)).toEqual({});
     expect(pruneLoadoutOnCharacterSwitch("aragorn", { weapon: "anduril", body: "gondor-mail" })).toEqual({
       weapon: "anduril",
@@ -83,7 +83,7 @@ describe("resolveLoadoutOnCharacterSelect", () => {
       }),
     ).toEqual({
       body: "elven-cloak",
-      accessory: "sam-backpack",
+      accessory: "one-ring",
     });
   });
 
