@@ -6,8 +6,8 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-14.md",
   "scope": "universal-accessory-wearables",
-  "status": "paused_quota",
-  "resumeAfter": "2026-12-24T08:11:00Z",
+  "status": "in_progress",
+  "resumeAfter": null,
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -20,7 +20,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py --anchor body (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total). one-ring: plain gold ring on fine dark/silver chain centered at collar/upper chest clear of 2px eyes; sam-backpack: rolled bedroll ends peeking symmetrically behind shoulders with thin brown leather shoulder straps down chest; horn-of-gondor: curved ivory war-horn banded with silver slung at viewer's-right hip on thin diagonal leather baldric with BOTH hands empty and untouched at sides."
   },
   "createdAt": "2026-12-20T02:00:20Z",
-  "updatedAt": "2026-12-24T04:57:30Z",
+  "updatedAt": "2026-12-24T08:16:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -135,9 +135,9 @@
       "files": [
         "public/collectables/overlays/gimli/accessory__horn-of-gondor.png"
       ],
-      "status": "pending",
-      "resumeAfter": "2026-12-24T08:11:00Z",
-      "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED (resets after 3h10m53s from 2026-12-24T04:56:56Z)"
+      "status": "done",
+      "completedAt": "2026-12-24T08:16:00Z",
+      "notes": "Extracted & trimmed beard-orange drift and tiny tunic block below horn rim; verified bare + gondor-mail + elven-cloak/dwarven-helm with strictly 2 hands (horn-of-gondor Batch A now 5/5)."
     },
     {
       "id": "t8",
