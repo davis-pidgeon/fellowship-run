@@ -6,10 +6,10 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-15.md",
   "scope": "universal-weapon-p1-wearables",
-  "status": "paused_quota",
-  "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED: quota reset after 3h49m49s (hit during t4 after arwen+sting succeeded)",
-  "resumeAfter": "2026-12-25T07:48:00Z",
-  "updatedAt": "2026-12-25T03:55:25Z",
+  "status": "in_progress",
+  "pauseReason": null,
+  "resumeAfter": null,
+  "updatedAt": "2026-12-25T07:53:15Z",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -78,16 +78,15 @@
         "public/collectables/overlays/eowyn/weapon__sting.png"
       ],
       "completedFiles": [
-        "public/collectables/overlays/arwen/weapon__sting.png"
-      ],
-      "remainingFiles": [
+        "public/collectables/overlays/arwen/weapon__sting.png",
         "public/collectables/overlays/merry/weapon__sting.png",
         "public/collectables/overlays/pippin/weapon__sting.png",
         "public/collectables/overlays/eowyn/weapon__sting.png"
       ],
-      "status": "in_progress",
-      "resumeAfter": "2026-12-25T07:48:00Z",
-      "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED (resets ~2026-12-25T07:44:30Z); pippin returned HTTP 503. arwen verified and committed."
+      "remainingFiles": [],
+      "status": "done",
+      "completedAt": "2026-12-25T07:53:15Z",
+      "notes": "All 4 verified pixel-locked (offset 0,0) with strictly 2 hands total and stray specks stripped; all 11/11 sting overlays complete!"
     },
     {
       "id": "t5",
@@ -99,7 +98,7 @@
         "public/collectables/overlays/gimli/weapon__anduril.png",
         "public/collectables/overlays/boromir/weapon__anduril.png"
       ],
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t6",
