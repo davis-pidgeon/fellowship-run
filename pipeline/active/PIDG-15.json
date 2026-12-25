@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-15.md",
   "scope": "universal-weapon-p1-wearables",
   "status": "waiting_approval",
-  "pauseReason": "t2 visual sign-off gate awaiting @davispidgeon81 before generating remaining 27 overlays",
+  "pauseReason": "t2 v2 visual sign-off gate awaiting @davispidgeon81 after double-hand fix before generating remaining 27 overlays",
   "resumeAfter": null,
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
@@ -18,10 +18,10 @@
       "public/collectables/overlays/aragorn/weapon__anduril.png",
       "public/collectables/overlays/legolas/weapon__legolas-bow.png"
     ],
-    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py --anchor body (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total). sting: short glowing faint-blue elvish blade gripped inside viewer's-left low hanging fist pointing down-and-left (~40 deg) clear of hip/leg; anduril: long straight steel longsword with ornate crossguard & round silver pommel gripped inside viewer's-left low hanging fist angling up-and-left (~20 deg) past shoulder/head clear of beard/hair/cloaks; legolas-bow: slender curved pale-gold/ashwood elven recurve longbow with fine dark string gripped inside viewer's-left low hanging fist sweeping diagonally (~25-30 deg) across legs from upper tip above/left of shoulder to lower tip near viewer's-right boot (on Gandalf do NOT attach main:public/sprites/gandalf.png so sleeves stay full-length at hip level)."
+    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base (public/sprites/<hero>.png on pure #FFFFFF) downscaled exact 832x1248->512x768 and extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). ZERO-DOUBLE-HAND RULE: Do NOT attach signature weapon composites (aragorn+anduril, legolas+bow, frodo+sting) as hand pose refs — instead attach only bare white-bg base + Armory icon + clean grip-anchor ref (gandalf+gandalf-staff or merry+candy-cane, strictly for hand position). Explicitly prompt NOT to redraw/enlarge/raise/shift the viewer's-left hanging hand so weapons pass straight through the exact bare hand pixel box, and ALWAYS verify zoomed Hand Zoom crops before accepting. sting: short glowing faint-blue elvish blade angled down-left (~40 deg) clear of hip/leg; anduril: long straight steel longsword with ornate crossguard & round silver pommel below bare fist angled up-left (~20 deg) clear of beard/hair/cloaks; legolas-bow: slender curved pale-gold/ashwood elven recurve longbow with fine dark string sweeping diagonally (~25-30 deg) across legs to viewer's-right boot."
   },
   "createdAt": "2026-12-25T02:41:00Z",
-  "updatedAt": "2026-12-25T02:53:25Z",
+  "updatedAt": "2026-12-25T03:00:30Z",
   "tasks": [
     {
       "id": "t1",
@@ -51,7 +51,7 @@
       "status": "waiting_approval",
       "gatedOn": "visual_sign_off",
       "completedAt": "2026-12-25T02:50:00Z",
-      "notes": "All 3 cross-race prototypes (gimli+sting, gandalf+anduril, merry+legolas-bow) extracted cleanly with strictly 2 hands total and zero clipping in bare + Body/Head/Accessory combos; right-side invariant alignment used for gandalf+anduril and merry+legolas-bow where weapons protrude beyond bare head/bounds."
+      "notes": "v2 regenerated after @davispidgeon81 caught double-hand overlap on gandalf+anduril and merry+legolas-bow (proactively regenerated gimli+sting too). Using gandalf+gandalf-staff / merry+candy-cane strictly as hand-anchor grip refs (no aragorn/legolas shifted-hand refs) + exact 832x1248->512x768 alignment (offset 0,0 on all 3) eliminated all shifted double hands and stray specks; Hand Zoom strip uploaded for re-approval."
     },
     {
       "id": "t3",
