@@ -6,9 +6,8 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-15.md",
   "scope": "universal-weapon-p1-wearables",
-  "status": "paused_quota",
-  "pauseReason": "image-generator HTTP 503 UNAVAILABLE: No capacity available for model gemini-nano-banana-3 on the server (5 parallel t3 attempts)",
-  "resumeAfter": "2026-12-25T03:45:00Z",
+  "status": "building",
+  "updatedAt": "2026-12-25T03:54:20Z",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -21,7 +20,6 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base (public/sprites/<hero>.png on pure #FFFFFF) downscaled exact 832x1248->512x768 and extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). ZERO-DOUBLE-HAND RULE: Do NOT attach signature weapon composites (aragorn+anduril, legolas+bow, frodo+sting) as hand pose refs — instead attach only bare white-bg base + Armory icon + clean grip-anchor ref (gandalf+gandalf-staff or merry+candy-cane, strictly for hand position). Explicitly prompt NOT to redraw/enlarge/raise/shift the viewer's-left hanging hand so weapons pass straight through the exact bare hand pixel box, and ALWAYS verify zoomed Hand Zoom crops before accepting. sting: short glowing faint-blue elvish blade angled down-left (~40 deg) clear of hip/leg; anduril: long straight steel longsword with ornate crossguard & round silver pommel below bare fist angled up-left (~20 deg) clear of beard/hair/cloaks; legolas-bow: slender curved pale-gold/ashwood elven recurve longbow with fine dark string sweeping diagonally (~25-30 deg) across legs to viewer's-right boot."
   },
   "createdAt": "2026-12-25T02:41:00Z",
-  "updatedAt": "2026-12-25T03:12:15Z",
   "tasks": [
     {
       "id": "t1",
@@ -64,9 +62,9 @@
         "public/collectables/overlays/gandalf/weapon__sting.png",
         "public/collectables/overlays/boromir/weapon__sting.png"
       ],
-      "status": "pending",
-      "resumeAfter": "2026-12-25T03:45:00Z",
-      "pauseReason": "image-generator HTTP 503 UNAVAILABLE: No capacity available for model gemini-nano-banana-3 on the server (5 parallel attempts)"
+      "status": "done",
+      "completedAt": "2026-12-25T03:54:20Z",
+      "notes": "All 5 extracted pixel-locked with strictly 2 hands total and verified via Hand Zoom sheet + side-by-side comparison against frodo+sting and approved gimli+sting v2."
     },
     {
       "id": "t4",
