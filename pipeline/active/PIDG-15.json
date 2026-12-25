@@ -6,7 +6,8 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-15.md",
   "scope": "universal-weapon-p1-wearables",
-  "status": "building",
+  "status": "waiting_approval",
+  "pauseReason": "t2 visual sign-off gate awaiting @davispidgeon81 before generating remaining 27 overlays",
   "resumeAfter": null,
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
@@ -20,7 +21,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py --anchor body (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total). sting: short glowing faint-blue elvish blade gripped inside viewer's-left low hanging fist pointing down-and-left (~40 deg) clear of hip/leg; anduril: long straight steel longsword with ornate crossguard & round silver pommel gripped inside viewer's-left low hanging fist angling up-and-left (~20 deg) past shoulder/head clear of beard/hair/cloaks; legolas-bow: slender curved pale-gold/ashwood elven recurve longbow with fine dark string gripped inside viewer's-left low hanging fist sweeping diagonally (~25-30 deg) across legs from upper tip above/left of shoulder to lower tip near viewer's-right boot (on Gandalf do NOT attach main:public/sprites/gandalf.png so sleeves stay full-length at hip level)."
   },
   "createdAt": "2026-12-25T02:41:00Z",
-  "updatedAt": "2026-12-25T02:50:00Z",
+  "updatedAt": "2026-12-25T02:53:25Z",
   "tasks": [
     {
       "id": "t1",
