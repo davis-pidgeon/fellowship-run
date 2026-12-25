@@ -8,7 +8,19 @@ describe("validateLoadout", () => {
     expect(r).toEqual({ ok: true, clean: { weapon: "anduril", body: "gondor-mail" } });
   });
 
-  it("accepts universal Body, Head, and Accessory items on any valid hero", () => {
+  it("accepts universal Body, Head, Accessory, and Weapon Part 1 items on any valid hero", () => {
+    expect(validateLoadout({ weapon: "sting" }, [], collectableByKey, "gimli")).toEqual({
+      ok: true,
+      clean: { weapon: "sting" },
+    });
+    expect(validateLoadout({ weapon: "anduril" }, [], collectableByKey, "gandalf")).toEqual({
+      ok: true,
+      clean: { weapon: "anduril" },
+    });
+    expect(validateLoadout({ weapon: "legolas-bow" }, [], collectableByKey, "merry")).toEqual({
+      ok: true,
+      clean: { weapon: "legolas-bow" },
+    });
     expect(validateLoadout({ body: "grey-cloak" }, [], collectableByKey, "gimli")).toEqual({
       ok: true,
       clean: { body: "grey-cloak" },
@@ -48,7 +60,8 @@ describe("validateLoadout", () => {
   });
 
   it("rejects cross-character items outside a hero's signature gear", () => {
-    expect(validateLoadout({ weapon: "anduril" }, [], collectableByKey, "frodo").ok).toBe(false);
+    expect(validateLoadout({ weapon: "gandalf-staff" }, [], collectableByKey, "frodo").ok).toBe(false);
+    expect(validateLoadout({ weapon: "gimli-axe" }, [], collectableByKey, "aragorn").ok).toBe(false);
     expect(validateLoadout({ weapon: "anduril" }, [], collectableByKey, null).ok).toBe(false);
   });
 

@@ -132,6 +132,9 @@ export function defaultLoadoutFor(characterKey: string): Partial<Record<Slot, st
   return BY_KEY.get(characterKey)?.defaultLoadout ?? {};
 }
 const UNIVERSAL_ITEMS = new Set<string>([
+  "sting",
+  "anduril",
+  "legolas-bow",
   "elven-cloak",
   "gondor-mail",
   "grey-cloak",
@@ -150,10 +153,11 @@ const UNIVERSAL_ITEMS = new Set<string>([
 /**
  * Whether `itemKey` is currently wearable by `characterKey`.
  * Base Body cloaks/armor (`PIDG-12`), base Head hats/helms (`PIDG-13`), base
- * Accessory items (`PIDG-14`), and seasonal holiday gear (`PIDG-27`) in
- * `UNIVERSAL_ITEMS` are wearable by all 11 heroes; Weapon remains scoped to
- * each hero's signature gear (`defaultLoadout`) until follow-up weekly
- * releases (`PIDG-15`–`PIDG-16`).
+ * Accessory items (`PIDG-14`), Weapon Part 1 blades & bow (`PIDG-15`: `sting`,
+ * `anduril`, `legolas-bow`), and seasonal holiday gear (`PIDG-27`) in
+ * `UNIVERSAL_ITEMS` are wearable by all 11 heroes; `gandalf-staff` and
+ * `gimli-axe` remain scoped to signature loadouts (`defaultLoadout`) until
+ * `PIDG-16`.
  */
 export function isItemWearableBy(characterKey: string | null | undefined, itemKey: string): boolean {
   if (!characterKey || BY_KEY.get(characterKey)?.kind !== "character") return false;

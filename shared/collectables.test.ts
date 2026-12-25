@@ -49,8 +49,11 @@ describe("collectables catalog", () => {
       expect(it.unlock.type).toBe("free");
     }
   });
-  it("makes Body, Head, and Accessory items universal across all 11 heroes while scoping Weapon to signature gear", () => {
+  it("makes Body, Head, Accessory, and Weapon Part 1 (Sting, Andúril, Elven Bow) universal across all 11 heroes while scoping Staff and Axe to signature gear", () => {
     expect(isItemWearableBy("aragorn", "anduril")).toBe(true);
+    expect(isItemWearableBy("gimli", "sting")).toBe(true);
+    expect(isItemWearableBy("gandalf", "anduril")).toBe(true);
+    expect(isItemWearableBy("merry", "legolas-bow")).toBe(true);
     expect(isItemWearableBy("aragorn", "gondor-mail")).toBe(true);
     expect(isItemWearableBy("aragorn", "elven-cloak")).toBe(true);
     expect(isItemWearableBy("aragorn", "grey-cloak")).toBe(true);
@@ -64,13 +67,19 @@ describe("collectables catalog", () => {
     expect(isItemWearableBy("eowyn", "elven-cloak")).toBe(true);
     expect(isItemWearableBy("frodo", "gondor-mail")).toBe(true);
     expect(isItemWearableBy("aragorn", "gandalf-staff")).toBe(false);
+    expect(isItemWearableBy("frodo", "gimli-axe")).toBe(false);
     expect(isItemWearableBy("sauron", "elven-cloak")).toBe(false);
     expect(isItemWearableBy(null, "anduril")).toBe(false);
+    expect(isItemWearableBy(null, "sting")).toBe(false);
+    expect(isItemWearableBy(null, "legolas-bow")).toBe(false);
     expect(isItemWearableBy(null, "elven-cloak")).toBe(false);
     expect(isItemWearableBy(null, "gandalf-hat")).toBe(false);
     expect(isItemWearableBy(null, "one-ring")).toBe(false);
     expect(itemsForCharacterInSlot("gandalf", "weapon").map((c) => c.key)).toEqual([
       "gandalf-staff",
+      "anduril",
+      "sting",
+      "legolas-bow",
       "candy-cane",
     ]);
     expect(itemsForCharacterInSlot("gandalf", "head").map((c) => c.key)).toEqual([
@@ -108,9 +117,16 @@ describe("collectables catalog", () => {
       body: "gondor-mail",
       accessory: "horn-of-gondor",
     })).toEqual({
+      weapon: "sting",
       head: "rohan-helm",
       body: "gondor-mail",
       accessory: "horn-of-gondor",
+    });
+    expect(filterLoadoutForCharacter("sam", {
+      weapon: "gimli-axe",
+      head: "rohan-helm",
+    })).toEqual({
+      head: "rohan-helm",
     });
   });
 

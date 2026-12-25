@@ -56,17 +56,23 @@ describe("Loadout", () => {
     expect(screen.getByRole("button", { name: /Rudolph's Red Nose \(Accessory\)/i })).toBeEnabled();
   });
 
-  it("enables signature items for the active hero and grays out non-available items as Coming soon", () => {
+  it("enables universal and signature items for the active hero and grays out non-available items as Coming soon", () => {
     render(<Loadout characterKey="gandalf" equipped={{}} unlocks={[]} saving={false} onChange={() => {}} />);
 
-    const staffCard = screen.getByRole("button", { name: /Gandalf's Staff \(Weapon\)/i });
+    const weaponSection = screen.getByRole("region", { name: "Weapon items" });
+    expect(weaponSection).toHaveTextContent("4 available · 6 total");
+
+    const staffCard = within(weaponSection).getByRole("button", { name: /Gandalf's Staff \(Weapon\)/i });
     expect(staffCard).toBeEnabled();
     expect(staffCard).toHaveAttribute("aria-pressed", "false");
+    expect(within(weaponSection).getByRole("button", { name: /Sting \(Weapon\)/i })).toBeEnabled();
+    expect(within(weaponSection).getByRole("button", { name: /Andúril \(Weapon\)/i })).toBeEnabled();
+    expect(within(weaponSection).getByRole("button", { name: /Elven Bow \(Weapon\)/i })).toBeEnabled();
 
-    const andurilCard = screen.getByRole("button", { name: /Andúril \(Weapon\) — Coming soon/i });
-    expect(andurilCard).toBeDisabled();
-    expect(andurilCard).toHaveClass("coming-soon");
-    expect(andurilCard).toHaveTextContent("Coming soon");
+    const axeCard = within(weaponSection).getByRole("button", { name: /Dwarven Axe \(Weapon\) — Coming soon/i });
+    expect(axeCard).toBeDisabled();
+    expect(axeCard).toHaveClass("coming-soon");
+    expect(axeCard).toHaveTextContent("Coming soon");
 
     const headSection = screen.getByRole("region", { name: "Head items" });
     expect(headSection).toHaveTextContent("3 available · 4 total");
