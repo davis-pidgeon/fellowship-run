@@ -20,7 +20,7 @@
     "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base extracted via scripts/extract-overlay-diff.py --anchor body (NEVER flat PNG sticker-stamping). Keep BOTH arms/hands unmoved at bare-base hip positions (strictly 2 hands total). sting: short glowing faint-blue elvish blade gripped inside viewer's-left low hanging fist pointing down-and-left (~40 deg) clear of hip/leg; anduril: long straight steel longsword with ornate crossguard & round silver pommel gripped inside viewer's-left low hanging fist angling up-and-left (~20 deg) past shoulder/head clear of beard/hair/cloaks; legolas-bow: slender curved pale-gold/ashwood elven recurve longbow with fine dark string gripped inside viewer's-left low hanging fist sweeping diagonally (~25-30 deg) across legs from upper tip above/left of shoulder to lower tip near viewer's-right boot (on Gandalf do NOT attach main:public/sprites/gandalf.png so sleeves stay full-length at hip level)."
   },
   "createdAt": "2026-12-25T02:41:00Z",
-  "updatedAt": "2026-12-25T02:44:00Z",
+  "updatedAt": "2026-12-25T02:50:00Z",
   "tasks": [
     {
       "id": "t1",
@@ -47,8 +47,10 @@
         "public/collectables/overlays/merry/weapon__legolas-bow.png"
       ],
       "acceptance": "Generate 3 real AI-edited overlays, extract pixel-locked transparent diffs, verify Body/Head/Accessory combo z-order spot-checks and strictly 2 hands total, upload PNG preview strip to PIDG-15, and await @davispidgeon81 visual sign-off.",
-      "status": "in_progress",
-      "gatedOn": "visual_sign_off"
+      "status": "waiting_approval",
+      "gatedOn": "visual_sign_off",
+      "completedAt": "2026-12-25T02:50:00Z",
+      "notes": "All 3 cross-race prototypes (gimli+sting, gandalf+anduril, merry+legolas-bow) extracted cleanly with strictly 2 hands total and zero clipping in bare + Body/Head/Accessory combos; right-side invariant alignment used for gandalf+anduril and merry+legolas-bow where weapons protrude beyond bare head/bounds."
     },
     {
       "id": "t3",
