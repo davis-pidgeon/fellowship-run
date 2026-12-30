@@ -7,9 +7,9 @@
   "specPath": "pipeline/specs/PIDG-15.md",
   "scope": "universal-weapon-p1-wearables",
   "status": "paused_quota",
-  "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED: quota reset after 135h8m0s (hit during t5 after boromir+anduril succeeded)",
-  "resumeAfter": "2026-12-30T23:05:00Z",
-  "updatedAt": "2026-12-25T07:54:20Z",
+  "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED: quota reset after 4h55m9s (~2026-12-31T04:07:00Z) during t5 (frodo+anduril, sam+anduril)",
+  "resumeAfter": "2026-12-31T04:10:00Z",
+  "updatedAt": "2026-12-30T23:12:00Z",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -108,8 +108,8 @@
         "public/collectables/overlays/gimli/weapon__anduril.png"
       ],
       "status": "in_progress",
-      "resumeAfter": "2026-12-30T23:05:00Z",
-      "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED (reset in 135h8m0s -> ~2026-12-30T23:01:55Z). boromir verified and committed; frodo attempt 1 rejected (extended left arm -> would double-hand)."
+      "resumeAfter": "2026-12-31T04:10:00Z",
+      "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED (reset in 4h55m9s -> ~2026-12-31T04:07:00Z) on frodo/sam+anduril. boromir verified and committed; 4 remain in t5."
     },
     {
       "id": "t6",
