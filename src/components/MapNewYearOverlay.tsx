@@ -39,6 +39,12 @@ export function MapNewYearFireworksLayer({
       if (!ctx) return;
       ctx.clearRect(0, 0, MAP_WIDTH, MAP_HEIGHT);
       const frame = sampleFireworkFrame(NEW_YEAR_FIREWORK_SITES, elapsedMs, reducedMotion);
+      // Dark 1px pixel border behind sparks so bright champagne/gold fireworks pop over snow & parchment sky
+      for (const p of frame.pixels) {
+        ctx.globalAlpha = p.alpha * 0.72;
+        ctx.fillStyle = "#18181b";
+        ctx.fillRect(p.x - 1, p.y - 1, p.size + 2, p.size + 2);
+      }
       for (const p of frame.pixels) {
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;

@@ -22,7 +22,7 @@ describe("src/lib/newYearMapData", () => {
       expect(site.y).toBeGreaterThan(20);
       expect(site.y).toBeLessThan(site.launchY);
       expect(site.launchY).toBeLessThan(MAP_HEIGHT - 20);
-      expect(site.periodMs).toBeGreaterThanOrEqual(4000);
+      expect(site.periodMs).toBeGreaterThanOrEqual(3500);
     }
 
     // Confirm burst centers stay above Shire, Rivendell, Lothlorien, and Rauros plaques
@@ -37,11 +37,11 @@ describe("src/lib/newYearMapData", () => {
   });
 
   it("samples deterministic pixel rockets and bursts across time, plus static blooms for reduced motion", () => {
-    // At t=0, minas-tirith (phaseOffsetMs=0) is launching upward
+    // At t=200ms, minas-tirith (phaseOffsetMs=0) is launching upward
     const launchFrame = sampleFireworkFrame(NEW_YEAR_FIREWORK_SITES, 200, false);
     const minasPixelsAtLaunch = launchFrame.pixels.filter((p) => p.siteId === "minas-tirith");
     expect(minasPixelsAtLaunch.length).toBeGreaterThan(0);
-    expect(minasPixelsAtLaunch.length).toBeLessThanOrEqual(4);
+    expect(minasPixelsAtLaunch.length).toBeLessThanOrEqual(5);
 
     // At t=1500ms (~0.357 phase), minas-tirith is in full double-starburst bloom
     const burstFrame = sampleFireworkFrame(NEW_YEAR_FIREWORK_SITES, 1500, false);

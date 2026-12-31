@@ -30,11 +30,11 @@ export interface FireworkFrame {
 }
 
 const PALETTES = {
-  champagneIce: ["#fffbeb", "#facc15", "#7dd3fc"] as const,
-  goldRose: ["#fef9c3", "#fde047", "#fb7185"] as const,
-  ivoryEmerald: ["#fffbeb", "#fde68a", "#6ee7b7"] as const,
-  silverBlue: ["#f8fafc", "#bae6fd", "#38bdf8"] as const,
-  goldViolet: ["#fef3c7", "#fbbf24", "#c4b5fd"] as const,
+  goldCrimson: ["#fef08a", "#f59e0b", "#ef4444"] as const,
+  amberViolet: ["#fde047", "#f97316", "#9333ea"] as const,
+  emeraldCyan: ["#fef9c3", "#10b981", "#0284c7"] as const,
+  sapphireRose: ["#e0f2fe", "#2563eb", "#e11d48"] as const,
+  goldMagenta: ["#fffbeb", "#eab308", "#db2777"] as const,
 };
 
 /**
@@ -50,11 +50,11 @@ export const NEW_YEAR_FIREWORK_SITES: readonly FireworkSite[] = [
     x: 1062,
     y: 556,
     launchY: 616,
-    scale: 1.35,
-    periodMs: 4200,
+    scale: 1.4,
+    periodMs: 3800,
     phaseOffsetMs: 0,
     style: "double-starburst",
-    palette: PALETTES.champagneIce,
+    palette: PALETTES.goldCrimson,
   },
   {
     id: "rivendell",
@@ -63,11 +63,11 @@ export const NEW_YEAR_FIREWORK_SITES: readonly FireworkSite[] = [
     x: 522,
     y: 112,
     launchY: 148,
-    scale: 1.3,
-    periodMs: 4500,
-    phaseOffsetMs: 900,
+    scale: 1.35,
+    periodMs: 4000,
+    phaseOffsetMs: 650,
     style: "peony",
-    palette: PALETTES.goldRose,
+    palette: PALETTES.sapphireRose,
   },
   {
     id: "black-gate",
@@ -76,11 +76,11 @@ export const NEW_YEAR_FIREWORK_SITES: readonly FireworkSite[] = [
     x: 1270,
     y: 560,
     launchY: 620,
-    scale: 1.35,
-    periodMs: 4600,
-    phaseOffsetMs: 1850,
+    scale: 1.4,
+    periodMs: 4100,
+    phaseOffsetMs: 1400,
     style: "willow",
-    palette: PALETTES.ivoryEmerald,
+    palette: PALETTES.emeraldCyan,
   },
   {
     id: "bag-end",
@@ -89,11 +89,11 @@ export const NEW_YEAR_FIREWORK_SITES: readonly FireworkSite[] = [
     x: 192,
     y: 204,
     launchY: 238,
-    scale: 1.05,
-    periodMs: 4400,
-    phaseOffsetMs: 2650,
+    scale: 1.12,
+    periodMs: 3900,
+    phaseOffsetMs: 2100,
     style: "peony",
-    palette: PALETTES.goldRose,
+    palette: PALETTES.goldMagenta,
   },
   {
     id: "moria-arch",
@@ -102,11 +102,11 @@ export const NEW_YEAR_FIREWORK_SITES: readonly FireworkSite[] = [
     x: 730,
     y: 222,
     launchY: 274,
-    scale: 1.05,
-    periodMs: 4700,
-    phaseOffsetMs: 3400,
+    scale: 1.12,
+    periodMs: 4200,
+    phaseOffsetMs: 2750,
     style: "double-starburst",
-    palette: PALETTES.silverBlue,
+    palette: PALETTES.sapphireRose,
   },
   {
     id: "lothlorien-pavilion",
@@ -115,11 +115,11 @@ export const NEW_YEAR_FIREWORK_SITES: readonly FireworkSite[] = [
     x: 904,
     y: 288,
     launchY: 326,
-    scale: 1.05,
-    periodMs: 4300,
-    phaseOffsetMs: 1400,
+    scale: 1.12,
+    periodMs: 3850,
+    phaseOffsetMs: 1050,
     style: "willow",
-    palette: PALETTES.champagneIce,
+    palette: PALETTES.goldCrimson,
   },
   {
     id: "shire-cottage",
@@ -128,11 +128,11 @@ export const NEW_YEAR_FIREWORK_SITES: readonly FireworkSite[] = [
     x: 292,
     y: 162,
     launchY: 204,
-    scale: 0.85,
-    periodMs: 4900,
-    phaseOffsetMs: 2200,
+    scale: 0.95,
+    periodMs: 4300,
+    phaseOffsetMs: 1750,
     style: "peony",
-    palette: PALETTES.goldViolet,
+    palette: PALETTES.amberViolet,
   },
   {
     id: "sw-tower",
@@ -141,11 +141,11 @@ export const NEW_YEAR_FIREWORK_SITES: readonly FireworkSite[] = [
     x: 409,
     y: 536,
     launchY: 584,
-    scale: 0.85,
-    periodMs: 4800,
-    phaseOffsetMs: 3900,
+    scale: 0.95,
+    periodMs: 4200,
+    phaseOffsetMs: 3200,
     style: "willow",
-    palette: PALETTES.silverBlue,
+    palette: PALETTES.emeraldCyan,
   },
   {
     id: "south-ruin",
@@ -154,11 +154,11 @@ export const NEW_YEAR_FIREWORK_SITES: readonly FireworkSite[] = [
     x: 728,
     y: 712,
     launchY: 764,
-    scale: 0.9,
-    periodMs: 4600,
-    phaseOffsetMs: 550,
+    scale: 1.0,
+    periodMs: 4050,
+    phaseOffsetMs: 450,
     style: "double-starburst",
-    palette: PALETTES.ivoryEmerald,
+    palette: PALETTES.goldMagenta,
   },
 ];
 
@@ -167,7 +167,7 @@ function snapPixel(val: number): number {
 }
 
 function clampCoord(val: number, max: number): number {
-  return Math.min(max - 4, Math.max(2, val));
+  return Math.min(max - 6, Math.max(2, val));
 }
 
 function siteHash(siteIndex: number, sparkIndex: number): number {
@@ -182,82 +182,83 @@ function sampleSingleSite(
   phase: number,
   pixels: FireworkPixelSample[]
 ): void {
-  // 0.00..0.22: rising rocket trail
-  if (phase < 0.22) {
-    const rise = phase / 0.22;
+  // 0.00..0.18: rising rocket trail
+  if (phase < 0.18) {
+    const rise = phase / 0.18;
     const eased = 1 - Math.pow(1 - rise, 2);
     const ry = site.launchY + (site.y - site.launchY) * eased;
-    for (let t = 0; t < 4; t++) {
+    for (let t = 0; t < 5; t++) {
       const trailY = ry + t * 5;
       if (trailY > site.launchY) continue;
       pixels.push({
-        x: clampCoord(snapPixel(site.x + (t % 2 === 0 ? 0 : (siteIndex % 2 === 0 ? -1 : 1))), MAP_WIDTH),
+        x: clampCoord(snapPixel(site.x + (t % 2 === 0 ? 0 : (siteIndex % 2 === 0 ? -2 : 2))), MAP_WIDTH),
         y: clampCoord(snapPixel(trailY), MAP_HEIGHT),
-        size: t === 0 ? 3 : 2,
+        size: t === 0 ? 4 : 3,
         color: t === 0 ? site.palette[0] : site.palette[1],
-        alpha: Math.max(0.25, 1 - t * 0.24),
+        alpha: Math.max(0.35, 1 - t * 0.18),
         siteId: site.id,
       });
     }
     return;
   }
 
-  // 0.22..0.74: burst expansion + sparkle fade
-  if (phase >= 0.74) return;
+  // 0.18..0.82: vivid pixel burst + trailing embers
+  if (phase >= 0.82) return;
 
-  const burstT = (phase - 0.22) / 0.52; // 0..1
+  const burstT = (phase - 0.18) / 0.64; // 0..1
   const expand = 1 - Math.pow(1 - burstT, 2.2);
-  const baseFade = burstT < 0.65 ? 1 : Math.max(0, 1 - (burstT - 0.65) / 0.35);
+  const baseFade = burstT < 0.68 ? 1 : Math.max(0, 1 - (burstT - 0.68) / 0.32);
 
-  // Brief bright pixel core flash right after detonation
-  if (burstT < 0.16) {
+  // Bright core flash right after detonation
+  if (burstT < 0.2) {
     pixels.push({
-      x: clampCoord(snapPixel(site.x - 1), MAP_WIDTH),
-      y: clampCoord(snapPixel(site.y - 1), MAP_HEIGHT),
-      size: 4,
-      color: "#ffffff",
-      alpha: 0.95 * (1 - burstT / 0.16),
+      x: clampCoord(snapPixel(site.x - 2), MAP_WIDTH),
+      y: clampCoord(snapPixel(site.y - 2), MAP_HEIGHT),
+      size: 6,
+      color: "#fffbeb",
+      alpha: 0.98 * (1 - burstT / 0.2),
       siteId: site.id,
     });
   }
 
   const rayCount = site.tier === "grand" ? 16 : site.tier === "standard" ? 12 : 10;
-  const maxRadius = 26 * site.scale;
-  const gravity = site.style === "willow" ? 20 : 10;
+  const maxRadius = 34 * site.scale;
+  const gravity = site.style === "willow" ? 22 : 11;
 
   for (let i = 0; i < rayCount; i++) {
     const jitterAngle = (siteHash(siteIndex, i) - 0.5) * 0.14;
     const angle = (i / rayCount) * Math.PI * 2 + jitterAngle;
-    const speedJitter = 0.82 + siteHash(siteIndex, i + 100) * 0.32;
+    const speedJitter = 0.84 + siteHash(siteIndex, i + 100) * 0.3;
     const r = maxRadius * expand * speedJitter;
     const px = site.x + Math.cos(angle) * r;
     const py = site.y + Math.sin(angle) * r + gravity * burstT * burstT;
 
-    const twinkle = burstT > 0.45 && ((i + Math.floor(burstT * 18)) % 3 === 0) ? 0.45 : 1;
+    const twinkle = burstT > 0.52 && ((i + Math.floor(burstT * 18)) % 3 === 0) ? 0.55 : 1;
     const alpha = Math.min(1, baseFade * twinkle);
-    if (alpha <= 0.08) continue;
+    if (alpha <= 0.1) continue;
 
     const color = i % 3 === 0 ? site.palette[0] : i % 2 === 0 ? site.palette[1] : site.palette[2];
+    const sparkSize = site.tier === "grand" && burstT < 0.55 ? 4 : 3;
     pixels.push({
       x: clampCoord(snapPixel(px), MAP_WIDTH),
       y: clampCoord(snapPixel(py), MAP_HEIGHT),
-      size: site.tier === "grand" && burstT < 0.45 ? 3 : 2,
+      size: sparkSize,
       color,
       alpha,
       siteId: site.id,
     });
 
-    // Willow/double-starburst add either trailing tail embers or an inner contrasting ring
-    if (site.style === "willow" && burstT > 0.12) {
-      const tailR = Math.max(0, r * 0.72);
+    // Willow/double-starburst add trailing tail embers or an inner contrasting ring
+    if (site.style === "willow" && burstT > 0.1) {
+      const tailR = Math.max(0, r * 0.7);
       const tx = site.x + Math.cos(angle) * tailR;
       const ty = site.y + Math.sin(angle) * tailR + gravity * Math.max(0, burstT - 0.08) ** 2;
       pixels.push({
         x: clampCoord(snapPixel(tx), MAP_WIDTH),
         y: clampCoord(snapPixel(ty), MAP_HEIGHT),
-        size: 2,
+        size: 3,
         color: site.palette[1],
-        alpha: alpha * 0.65,
+        alpha: alpha * 0.78,
         siteId: site.id,
       });
     } else if (site.style === "double-starburst" && i % 2 === 0) {
@@ -267,9 +268,9 @@ function sampleSingleSite(
       pixels.push({
         x: clampCoord(snapPixel(ix), MAP_WIDTH),
         y: clampCoord(snapPixel(iy), MAP_HEIGHT),
-        size: 2,
+        size: 3,
         color: site.palette[2],
-        alpha: alpha * 0.9,
+        alpha: alpha * 0.94,
         siteId: site.id,
       });
     }
