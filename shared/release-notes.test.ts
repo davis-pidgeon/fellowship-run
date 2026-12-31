@@ -44,7 +44,7 @@ describe("shared/release-notes", () => {
       expect(entry.pushBody).toBeTruthy();
     }
     expect(RELEASE_NOTES[0].date >= RELEASE_NOTES[1].date).toBe(true);
-    expect(getLatestRelease()?.id).toBe("2026-12-24-universal-accessories");
+    expect(getLatestRelease()?.id).toBe("2026-12-31-universal-weapons-p1");
     for (let i = 1; i < RELEASE_NOTES.length; i++) {
       expect(RELEASE_NOTES[i - 1].date >= RELEASE_NOTES[i].date).toBe(true);
     }

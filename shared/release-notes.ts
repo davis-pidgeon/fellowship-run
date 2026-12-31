@@ -22,6 +22,33 @@ export interface ReleaseNoteEntry {
  */
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    id: "2026-12-31-universal-weapons-p1",
+    date: "2026-12-31",
+    title: "Universal Blades & Elven Bow",
+    summary:
+      "All 11 Fellowship heroes can now wield Sting, Andúril, and the Elven Bow—mix and match legendary weapons with any cloak, armor, helm, or accessory!",
+    highlights: [
+      "Universal Weapon Gear: Equip Sting, Andúril, or the Elven Bow on any of the 11 heroes inside Gear Up → Weapon (30 new pixel-art overlays, 33/33 across all three weapons).",
+      "Hand-Locked Pixel Craft: Every blade and bowstring is an AI-edited overlay anchored directly over each hero's hanging fist with zero double hands, clean z-order layering, and strictly 2 hands total.",
+      "Seamless Hero Switching: Equipped Sting, Andúril, or Elven Bow carry over when switching heroes in Gear Up while preserving each hero's classic signature defaults.",
+    ],
+    screenshots: [
+      {
+        src: "/releases/2026-12-31-universal-weapons-gimli.png",
+        alt: "Gimli wielding Andúril with Dwarven Helm and Lórien Elven Cloak in Gear Up Weapon view",
+        caption: "Gimli wielding Andúril with 4 Weapon items available",
+      },
+      {
+        src: "/releases/2026-12-31-universal-weapons-eowyn.png",
+        alt: "Éowyn wielding the Elven Bow with Rohan Helm and Lórien Elven Cloak in Gear Up Weapon view",
+        caption: "Éowyn wielding the Elven Bow with non-signature staff & axe coming soon",
+      },
+    ],
+    pushTitle: "⚔️ Universal Blades & Elven Bow!",
+    pushBody:
+      "All 11 heroes can now wield Sting, Andúril, and the Elven Bow in Gear Up!",
+  },
+  {
     id: "2026-12-24-universal-accessories",
     date: "2026-12-24",
     title: "Universal Accessories: Ring, Pack & Horn",

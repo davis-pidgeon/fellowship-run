@@ -6,8 +6,8 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-15.md",
   "scope": "universal-weapon-p1-wearables",
-  "status": "in_progress",
-  "updatedAt": "2026-12-31T14:44:20Z",
+  "status": "ready_for_qa",
+  "updatedAt": "2026-12-31T15:04:30Z",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -176,9 +176,13 @@
       "files": [
         "docs/wearables-qa.md",
         "shared/release-notes.ts",
-        "public/releases/"
+        "shared/release-notes.test.ts",
+        "public/releases/2026-12-31-universal-weapons-gimli.png",
+        "public/releases/2026-12-31-universal-weapons-eowyn.png"
       ],
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-31T15:04:30Z",
+      "notes": "docs/wearables-qa.md + hero strips refreshed (30/30 PIDG-15 new, 33/33 blades & bow, 0/20 deferred); What's New entry 2026-12-31-universal-weapons-p1 prepended with 2 compressed live Stage mobile screenshots; Stage alias fellowship-run-stage.vercel.app updated."
     },
     {
       "id": "t10",
