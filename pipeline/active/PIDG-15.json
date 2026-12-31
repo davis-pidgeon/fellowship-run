@@ -7,9 +7,9 @@
   "specPath": "pipeline/specs/PIDG-15.md",
   "scope": "universal-weapon-p1-wearables",
   "status": "paused_quota",
-  "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED: quota reset after ~4h56m19s (hit during t6/gimli v3 after frodo+anduril, legolas+anduril, and arwen+anduril succeeded)",
-  "resumeAfter": "2026-12-31T04:10:00Z",
-  "updatedAt": "2026-12-30T23:13:30Z",
+  "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED: quota reset after ~4h48m22s (hit at 2026-12-31T04:18:42Z after merry+anduril, pippin+anduril, eowyn+anduril, and frodo+legolas-bow succeeded; t6 completed 4/4!)",
+  "resumeAfter": "2026-12-31T09:10:00Z",
+  "updatedAt": "2026-12-31T04:21:00Z",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -19,7 +19,7 @@
       "public/collectables/overlays/aragorn/weapon__anduril.png",
       "public/collectables/overlays/legolas/weapon__legolas-bow.png"
     ],
-    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base (public/sprites/<hero>.png on pure #FFFFFF) downscaled exact 832x1248->512x768 and extracted via scripts/extract-overlay-diff.py (NEVER flat PNG sticker-stamping). ZERO-DOUBLE-HAND RULE: Do NOT attach signature weapon composites (aragorn+anduril, legolas+bow, frodo+sting) as hand pose refs — instead attach only bare white-bg base + Armory icon + clean grip-anchor ref (gandalf+gandalf-staff or merry+candy-cane, strictly for hand position). Explicitly prompt NOT to redraw/enlarge/raise/shift the viewer's-left hanging hand so weapons pass straight through the exact bare hand pixel box, and ALWAYS verify zoomed Hand Zoom crops before accepting. sting: short glowing faint-blue elvish blade angled down-left (~40 deg) clear of hip/leg; anduril: long straight steel longsword with ornate crossguard & round silver pommel below bare fist angled up-left (~20 deg) clear of beard/hair/cloaks; legolas-bow: slender curved pale-gold/ashwood elven recurve longbow with fine dark string sweeping diagonally (~25-30 deg) across legs to viewer's-right boot. SHORT-HERO LESSON (2026-12-30): When editing Hobbits/Dwarves (sam, gimli, merry, pippin) for anduril, attach merry+candy-cane (matching short hip height) instead of gandalf+gandalf-staff as the grip ref so the fist stays pixel-locked over the bare hand."
+    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base (public/sprites/<hero>.png on pure #FFFFFF) extracted into 512x768 transparent PNG (NEVER flat PNG sticker-stamping). ZERO-DOUBLE-HAND RULE: Do NOT attach signature weapon composites (aragorn+anduril, legolas+bow, frodo+sting) as hand pose refs — instead attach only bare white-bg base + Armory icon + clean grip-anchor ref (gandalf+gandalf-staff for tall heroes or merry+candy-cane for short heroes, strictly for hand position). ALIGNMENT & EXTRACTION LESSON (2026-12-31): scripts/extract-overlay-diff.py's default s_ref alignment gets skewed left when a tall blade sticks far out left — align using invariant RIGHT-HALF + head correlation instead (and --align-head-only for diagonal bows crossing legs). For legolas-bow, extract with morph_clean=False and min_component=10 so the crisp 1px dark bowstring isn't eroded away. ZERO-GAP HAND-LOCK WINNING PROMPT (3-for-3 on merry, pippin, eowyn first try!): explicitly forbid ANY white gap between the viewer's-left fist and trousers/hip/skirt, place the leather grip directly over the vertical CENTER of the existing hanging fist, and tilt anduril ~24-28 deg up-and-left so the right crossguard tip rests cleanly in front of the sleeve without nudging the fist left/up. For non-Merry heroes using merry+candy-cane as a grip ref, explicitly warn NOT to copy Merry's cream sleeve color (e.g. keep Sam's dark brown sleeves!). Always verify zoomed Hand Zoom + 50/50 onion-skin crops before accepting."
   },
   "createdAt": "2026-12-25T02:41:00Z",
   "tasks": [
@@ -108,8 +108,8 @@
         "public/collectables/overlays/gimli/weapon__anduril.png"
       ],
       "status": "in_progress",
-      "resumeAfter": "2026-12-31T04:10:00Z",
-      "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED (reset in ~4h56m -> ~2026-12-31T04:07:02Z). frodo and legolas verified (single-component, strictly 2 hands, combo z-order clean); sam v3 and gimli v2 rejected (double-hand: original bare hand peeking right of hilt/pommel)."
+      "resumeAfter": "2026-12-31T09:10:00Z",
+      "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED (reset in ~4h48m22s -> ~2026-12-31T09:07:04Z). boromir, frodo, legolas committed. sam v3 (zero-gap retry) was close at 1x but showed subtle lower-left bare-fist peek at 4x zoom; gimli v2 (pre-zero-gap prompt) had tiny right-crossguard curl + minor shift — retry both with the winning zero-gap 24-28 deg prompt that nailed merry, pippin, and eowyn first try."
     },
     {
       "id": "t6",
@@ -120,17 +120,16 @@
         "public/collectables/overlays/arwen/weapon__anduril.png",
         "public/collectables/overlays/eowyn/weapon__anduril.png"
       ],
-      "status": "in_progress",
+      "status": "done",
       "completedFiles": [
-        "public/collectables/overlays/arwen/weapon__anduril.png"
-      ],
-      "remainingFiles": [
+        "public/collectables/overlays/arwen/weapon__anduril.png",
         "public/collectables/overlays/merry/weapon__anduril.png",
         "public/collectables/overlays/pippin/weapon__anduril.png",
         "public/collectables/overlays/eowyn/weapon__anduril.png"
       ],
-      "resumeAfter": "2026-12-31T04:10:00Z",
-      "notes": "arwen v2 verified (single-component, strictly 2 hands, combo z-order clean, 3px isolated white fringe stripped). merry v1/v2 & pippin v1 rejected for double-hand (original bare hand peeking right of pommel); eowyn hit HTTP 429."
+      "remainingFiles": [],
+      "completedAt": "2026-12-31T04:21:00Z",
+      "notes": "All 4 verified pixel-locked via right-half+head alignment + 4x Hand Zoom + 50/50 onion skin + +elven-cloak combo check (all single-component, zero white gap, strictly 2 hands): arwen (err prior), merry (err=3.32, num_comps=1), pippin (err=4.41, num_comps=1), eowyn (err=4.52, stripped 142px stray skirt-hem line -> num_comps=1)."
     },
     {
       "id": "t7",
@@ -142,7 +141,18 @@
         "public/collectables/overlays/gimli/weapon__legolas-bow.png",
         "public/collectables/overlays/gandalf/weapon__legolas-bow.png"
       ],
-      "status": "pending"
+      "completedFiles": [
+        "public/collectables/overlays/frodo/weapon__legolas-bow.png"
+      ],
+      "remainingFiles": [
+        "public/collectables/overlays/sam/weapon__legolas-bow.png",
+        "public/collectables/overlays/aragorn/weapon__legolas-bow.png",
+        "public/collectables/overlays/gimli/weapon__legolas-bow.png",
+        "public/collectables/overlays/gandalf/weapon__legolas-bow.png"
+      ],
+      "status": "in_progress",
+      "resumeAfter": "2026-12-31T09:10:00Z",
+      "notes": "frodo+legolas-bow verified pixel-locked (err=3.55, zero-gap bare-fist lock, crisp 1px dark bowstring preserved via morph_clean=False + hairline cleanup). sam v1 rejected for copying Merry's cream sleeve color instead of keeping dark brown sleeves; sam retry hit HTTP 429."
     },
     {
       "id": "t8",
