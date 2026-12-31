@@ -6,8 +6,8 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-47.md",
   "scope": "new-years-edition-event-swap",
-  "status": "building",
-  "updatedAt": "2026-12-31T15:17:00Z",
+  "status": "ready_for_qa",
+  "updatedAt": "2026-12-31T15:32:00Z",
   "createdAt": "2026-12-31T15:11:00Z",
   "tasks": [
     {
@@ -72,7 +72,8 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "npm test and npm run build pass with 0 failures; Stage preview deployed and aliased to fellowship-run-stage.vercel.app; compressed mobile Stage screenshots added to What's New and uploaded to PIDG-47.",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-31T15:32:00Z"
     },
     {
       "id": "t5",

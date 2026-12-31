@@ -22,6 +22,33 @@ export interface ReleaseNoteEntry {
  */
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    id: "2026-12-31-new-years-edition",
+    date: "2026-12-31",
+    title: "New Year's Edition & City Fireworks",
+    summary:
+      "Ring in the New Year across Middle-earth with sparkler loading rings, pixel fireworks launching above every city, winter snow still blanketing the realm, and permanent keepsake status for December gear.",
+    highlights: [
+      "Pixel Fireworks Over Every City: Staggered Peony, Willow, and Double Starburst pixel fireworks now burst above all 9 Middle-earth cities and landmarks (toggleable anytime in Settings → Events).",
+      "Winter Snow Stays for January: Snow-blanketed mountains, roofs, and falling snowflakes stay active through January while Santa's sleigh and Christmas building lights pack away until next December.",
+      "New Year's Sparkler Loading & Keepsake Gear: A champagne-gold sparkler loading ring welcomes you in, and everyone who unlocked December's Christmas gear keeps it permanently wearable across all 11 heroes while unowned December items retire.",
+    ],
+    screenshots: [
+      {
+        src: "/releases/2026-12-31-new-years-edition-fireworks.png",
+        alt: "Pixel fireworks bursting over Minas Tirith and The Black Gate on snowy Middle-earth",
+        caption: "Pixel fireworks above Minas Tirith and The Black Gate with winter snow",
+      },
+      {
+        src: "/releases/2026-12-31-new-years-edition-loading.png",
+        alt: "New Year's Edition champagne-gold, ivory, ice-blue, and silver pixel sparkler loading ring",
+        caption: "New Year's Edition sparkler loading screen",
+      },
+    ],
+    pushTitle: "🎆 New Year's Edition Is Live!",
+    pushBody:
+      "Pixel fireworks are bursting over every Middle-earth city with winter snow!",
+  },
+  {
     id: "2026-12-31-universal-weapons-p1",
     date: "2026-12-31",
     title: "Universal Blades & Elven Bow",
