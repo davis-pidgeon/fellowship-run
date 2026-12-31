@@ -8,17 +8,18 @@ describe("LoadingRing", () => {
     window.localStorage.removeItem(EVENT_EFFECTS_STORAGE_KEY);
   });
 
-  it("renders Christmas lights variant and event badge when Event Effects are enabled", () => {
+  it("renders New Year's sparkler variant and event badge when Event Effects are enabled", () => {
     setEventEffectsEnabled(true);
     render(<LoadingRing label="Summoning the Fellowship…" />);
     const ring = screen.getByRole("status", { name: "Loading" });
-    expect(ring).toHaveClass("pixel-ring--christmas");
+    expect(ring).toHaveClass("pixel-ring--new-year");
+    expect(ring).not.toHaveClass("pixel-ring--christmas");
     expect(ring.querySelectorAll("span")).toHaveLength(12);
-    expect(ring.querySelector(".bulb-red")).toBeInTheDocument();
-    expect(ring.querySelector(".bulb-green")).toBeInTheDocument();
-    expect(ring.querySelector(".bulb-gold")).toBeInTheDocument();
-    expect(ring.querySelector(".bulb-ice")).toBeInTheDocument();
-    expect(screen.getByText(/Christmas Edition/i)).toBeInTheDocument();
+    expect(ring.querySelector(".spark-gold")).toBeInTheDocument();
+    expect(ring.querySelector(".spark-ivory")).toBeInTheDocument();
+    expect(ring.querySelector(".spark-ice")).toBeInTheDocument();
+    expect(ring.querySelector(".spark-silver")).toBeInTheDocument();
+    expect(screen.getByText(/New Year's Edition/i)).toBeInTheDocument();
     expect(screen.getByText("Summoning the Fellowship…")).toBeInTheDocument();
   });
 
@@ -26,8 +27,9 @@ describe("LoadingRing", () => {
     setEventEffectsEnabled(false);
     render(<LoadingRing />);
     const ring = screen.getByRole("status", { name: "Loading" });
+    expect(ring).not.toHaveClass("pixel-ring--new-year");
     expect(ring).not.toHaveClass("pixel-ring--christmas");
-    expect(ring.querySelector(".bulb-red")).not.toBeInTheDocument();
-    expect(screen.queryByText(/Christmas Edition/i)).not.toBeInTheDocument();
+    expect(ring.querySelector(".spark-gold")).not.toBeInTheDocument();
+    expect(screen.queryByText(/New Year's Edition/i)).not.toBeInTheDocument();
   });
 });

@@ -168,14 +168,11 @@ describe("handleUnlockSeen & evaluateUserUnlocks", () => {
     } as unknown as Parameters<typeof evaluateUserUnlocks>[0];
 
     const res = await evaluateUserUnlocks(db, "u1", {}, { now: new Date("2026-12-10T12:00:00Z") });
-    expect(res.newlyUnlocked).toEqual(["santa-hat", "santa-coat"]);
-    expect(res.unlocks).toEqual(["rudolph-nose", "santa-hat", "santa-coat"]);
-    expect(res.unseenUnlocks).toEqual(["santa-hat", "santa-coat"]);
-    expect(res.unlockProgress["candy-cane"]).toEqual({ current: 26, target: 50 });
-    expect(unlockUpserts).toEqual([
-      { user_id: "u1", collectable_key: "santa-hat" },
-      { user_id: "u1", collectable_key: "santa-coat" },
-    ]);
+    expect(res.newlyUnlocked).toEqual([]);
+    expect(res.unlocks).toEqual(["rudolph-nose"]);
+    expect(res.unseenUnlocks).toEqual([]);
+    expect(res.unlockProgress["candy-cane"]).toBeUndefined();
+    expect(unlockUpserts).toEqual([]);
   });
 
   it("marks unlock keys as seen on POST /api/me?kind=unlock-seen", async () => {

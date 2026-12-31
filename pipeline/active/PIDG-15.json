@@ -1,0 +1,194 @@
+{
+  "issueId": "PIDG-15",
+  "title": "Wearables Weekly 4/5: Universal Blades & Elven Bow (30 overlays)",
+  "projectSlug": "fellowship-run",
+  "branch": "release/next-release",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-15.md",
+  "scope": "universal-weapon-p1-wearables",
+  "status": "ready_for_qa",
+  "updatedAt": "2026-12-31T15:04:30Z",
+  "styleAnchor": {
+    "bareBase": "public/sprites/_orig/aragorn.png",
+    "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
+    "goldenStandardRefs": [
+      "public/sprites/_orig/aragorn.png",
+      "public/collectables/overlays/frodo/weapon__sting.png",
+      "public/collectables/overlays/aragorn/weapon__anduril.png",
+      "public/collectables/overlays/legolas/weapon__legolas-bow.png"
+    ],
+    "rules": "Coarse ~28-34px Octopath Traveler / FF6 HD-2D pixel grid, iconic 2px vertical dark RPG slit eyes, snug grounded shoulders, moody Tolkien pixel dithering. Real AI image-edit of each exact hero's bare base (public/sprites/<hero>.png on pure #FFFFFF) extracted into 512x768 transparent PNG (NEVER flat PNG sticker-stamping). ZERO-DOUBLE-HAND RULE: Do NOT attach signature weapon composites (aragorn+anduril, legolas+bow, frodo+sting) as hand pose refs — instead attach only bare white-bg base + Armory icon + clean grip-anchor ref (gandalf+gandalf-staff for tall heroes or merry+candy-cane for short heroes, strictly for hand position). ALIGNMENT & EXTRACTION LESSON (2026-12-31): scripts/extract-overlay-diff.py's default s_ref alignment gets skewed left when a tall blade sticks far out left — align using invariant RIGHT-HALF + head correlation instead (and --align-head-only for diagonal bows crossing legs). For legolas-bow, extract with morph_clean=False and min_component=10 so the crisp 1px dark bowstring isn't eroded away. ZERO-GAP HAND-LOCK WINNING PROMPT (3-for-3 on merry, pippin, eowyn first try!): explicitly forbid ANY white gap between the viewer's-left fist and trousers/hip/skirt, place the leather grip directly over the vertical CENTER of the existing hanging fist, and tilt anduril ~24-28 deg up-and-left so the right crossguard tip rests cleanly in front of the sleeve without nudging the fist left/up. For non-Merry heroes using merry+candy-cane as a grip ref, explicitly warn NOT to copy Merry's cream sleeve color (e.g. keep Sam's dark brown sleeves!). Always verify zoomed Hand Zoom + 50/50 onion-skin crops before accepting."
+  },
+  "createdAt": "2026-12-25T02:41:00Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Enable universal Weapon Part 1 items in catalog, update unit tests & make-qa-md.py",
+      "files": [
+        "shared/collectables.ts",
+        "shared/collectables.test.ts",
+        "api/loadout.test.ts",
+        "api/character.test.ts",
+        "src/components/Loadout.test.tsx",
+        "scripts/make-qa-md.py",
+        "docs/wearables-qa.md"
+      ],
+      "acceptance": "sting, anduril, and legolas-bow added to UNIVERSAL_ITEMS; npm test and npm run build pass; make-qa-md.py tracks 30 PIDG-15 overlays and 20 deferred.",
+      "status": "done",
+      "completedAt": "2026-12-25T02:44:00Z"
+    },
+    {
+      "id": "t2",
+      "title": "Visual prototype gate: 3 cross-race Weapon overlays (gimli+sting, gandalf+anduril, merry+legolas-bow)",
+      "files": [
+        "public/collectables/overlays/gimli/weapon__sting.png",
+        "public/collectables/overlays/gandalf/weapon__anduril.png",
+        "public/collectables/overlays/merry/weapon__legolas-bow.png"
+      ],
+      "acceptance": "Generate 3 real AI-edited overlays, extract pixel-locked transparent diffs, verify Body/Head/Accessory combo z-order spot-checks and strictly 2 hands total, upload PNG preview strip to PIDG-15, and await @davispidgeon81 visual sign-off.",
+      "status": "done",
+      "approvedBy": "davispidgeon81",
+      "approvedAt": "2026-12-25T03:05:36Z",
+      "completedAt": "2026-12-25T03:05:36Z",
+      "notes": "v2 regenerated after @davispidgeon81 caught double-hand overlap on gandalf+anduril and merry+legolas-bow (proactively regenerated gimli+sting too). Approved by @davispidgeon81 on 2026-12-25T03:05:36Z."
+    },
+    {
+      "id": "t3",
+      "title": "sting Batch A (5): sam, aragorn, legolas, gandalf, boromir",
+      "files": [
+        "public/collectables/overlays/sam/weapon__sting.png",
+        "public/collectables/overlays/aragorn/weapon__sting.png",
+        "public/collectables/overlays/legolas/weapon__sting.png",
+        "public/collectables/overlays/gandalf/weapon__sting.png",
+        "public/collectables/overlays/boromir/weapon__sting.png"
+      ],
+      "status": "done",
+      "completedAt": "2026-12-25T03:54:20Z",
+      "notes": "All 5 extracted pixel-locked with strictly 2 hands total and verified via Hand Zoom sheet + side-by-side comparison against frodo+sting and approved gimli+sting v2."
+    },
+    {
+      "id": "t4",
+      "title": "sting Batch B (4): merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/merry/weapon__sting.png",
+        "public/collectables/overlays/pippin/weapon__sting.png",
+        "public/collectables/overlays/arwen/weapon__sting.png",
+        "public/collectables/overlays/eowyn/weapon__sting.png"
+      ],
+      "completedFiles": [
+        "public/collectables/overlays/arwen/weapon__sting.png",
+        "public/collectables/overlays/merry/weapon__sting.png",
+        "public/collectables/overlays/pippin/weapon__sting.png",
+        "public/collectables/overlays/eowyn/weapon__sting.png"
+      ],
+      "remainingFiles": [],
+      "status": "done",
+      "completedAt": "2026-12-25T07:53:15Z",
+      "notes": "All 4 verified pixel-locked (offset 0,0) with strictly 2 hands total and stray specks stripped; all 11/11 sting overlays complete!"
+    },
+    {
+      "id": "t5",
+      "title": "anduril Batch A (5): frodo, sam, legolas, gimli, boromir",
+      "files": [
+        "public/collectables/overlays/frodo/weapon__anduril.png",
+        "public/collectables/overlays/sam/weapon__anduril.png",
+        "public/collectables/overlays/legolas/weapon__anduril.png",
+        "public/collectables/overlays/gimli/weapon__anduril.png",
+        "public/collectables/overlays/boromir/weapon__anduril.png"
+      ],
+      "completedFiles": [
+        "public/collectables/overlays/boromir/weapon__anduril.png",
+        "public/collectables/overlays/frodo/weapon__anduril.png",
+        "public/collectables/overlays/gimli/weapon__anduril.png",
+        "public/collectables/overlays/legolas/weapon__anduril.png",
+        "public/collectables/overlays/sam/weapon__anduril.png"
+      ],
+      "remainingFiles": [],
+      "status": "done",
+      "completedAt": "2026-12-31T14:44:20Z",
+      "notes": "All 5/5 verified pixel-locked d=(0,0) with 4x Hand Zoom + 50/50 onion skin + cloak/helm combo check. gimli+anduril v4 (anchored to ref_gimli_axe + ref_sam_anduril) locked at d=(0,0), err=2.87, single component (11564px), zero bare-knuckle peek, zero white gap, strictly 2 hands."
+    },
+    {
+      "id": "t6",
+      "title": "anduril Batch B (4): merry, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/merry/weapon__anduril.png",
+        "public/collectables/overlays/pippin/weapon__anduril.png",
+        "public/collectables/overlays/arwen/weapon__anduril.png",
+        "public/collectables/overlays/eowyn/weapon__anduril.png"
+      ],
+      "status": "done",
+      "completedFiles": [
+        "public/collectables/overlays/arwen/weapon__anduril.png",
+        "public/collectables/overlays/merry/weapon__anduril.png",
+        "public/collectables/overlays/pippin/weapon__anduril.png",
+        "public/collectables/overlays/eowyn/weapon__anduril.png"
+      ],
+      "remainingFiles": [],
+      "completedAt": "2026-12-31T04:21:00Z",
+      "notes": "All 4 verified pixel-locked via right-half+head alignment + 4x Hand Zoom + 50/50 onion skin + +elven-cloak combo check (all single-component, zero white gap, strictly 2 hands): arwen (err prior), merry (err=3.32, num_comps=1), pippin (err=4.41, num_comps=1), eowyn (err=4.52, stripped 142px stray skirt-hem line -> num_comps=1)."
+    },
+    {
+      "id": "t7",
+      "title": "legolas-bow Batch A (5): frodo, sam, aragorn, gimli, gandalf",
+      "files": [
+        "public/collectables/overlays/frodo/weapon__legolas-bow.png",
+        "public/collectables/overlays/sam/weapon__legolas-bow.png",
+        "public/collectables/overlays/aragorn/weapon__legolas-bow.png",
+        "public/collectables/overlays/gimli/weapon__legolas-bow.png",
+        "public/collectables/overlays/gandalf/weapon__legolas-bow.png"
+      ],
+      "completedFiles": [
+        "public/collectables/overlays/frodo/weapon__legolas-bow.png",
+        "public/collectables/overlays/sam/weapon__legolas-bow.png",
+        "public/collectables/overlays/aragorn/weapon__legolas-bow.png",
+        "public/collectables/overlays/gimli/weapon__legolas-bow.png",
+        "public/collectables/overlays/gandalf/weapon__legolas-bow.png"
+      ],
+      "remainingFiles": [],
+      "status": "done",
+      "completedAt": "2026-12-31T09:22:30Z",
+      "notes": "All 5/5 verified pixel-locked d=(0,0) via 832x1248->512x768 exact aspect resize + 4x Hand Zoom + +elven-cloak combo check + tip-to-tip geometric bowstring cleanup (preserves crisp 1px dark bowstring with zero stray JPEG specks, zero white gap, strictly 2 hands; Sam dark brown sleeves preserved!)."
+    },
+    {
+      "id": "t8",
+      "title": "legolas-bow Batch B (4): boromir, pippin, arwen, eowyn",
+      "files": [
+        "public/collectables/overlays/boromir/weapon__legolas-bow.png",
+        "public/collectables/overlays/pippin/weapon__legolas-bow.png",
+        "public/collectables/overlays/arwen/weapon__legolas-bow.png",
+        "public/collectables/overlays/eowyn/weapon__legolas-bow.png"
+      ],
+      "completedFiles": [
+        "public/collectables/overlays/boromir/weapon__legolas-bow.png",
+        "public/collectables/overlays/pippin/weapon__legolas-bow.png",
+        "public/collectables/overlays/arwen/weapon__legolas-bow.png",
+        "public/collectables/overlays/eowyn/weapon__legolas-bow.png"
+      ],
+      "remainingFiles": [],
+      "status": "done",
+      "completedAt": "2026-12-31T14:44:20Z",
+      "notes": "All 4/4 verified pixel-locked d=(0,0) with 4x Hand Zoom + 50/50 onion skin + cloak/helm combo check. eowyn+legolas-bow locked at d=(0,0), err=4.13, crisp 1px dark bowstring preserved with stray specks stripped, zero white gap, strictly 2 hands."
+    },
+    {
+      "id": "t9",
+      "title": "QA matrix, What's New release entry + Stage screenshot, Stage deploy & alias",
+      "files": [
+        "docs/wearables-qa.md",
+        "shared/release-notes.ts",
+        "shared/release-notes.test.ts",
+        "public/releases/2026-12-31-universal-weapons-gimli.png",
+        "public/releases/2026-12-31-universal-weapons-eowyn.png"
+      ],
+      "status": "done",
+      "completedAt": "2026-12-31T15:04:30Z",
+      "notes": "docs/wearables-qa.md + hero strips refreshed (30/30 PIDG-15 new, 33/33 blades & bow, 0/20 deferred); What's New entry 2026-12-31-universal-weapons-p1 prepended with 2 compressed live Stage mobile screenshots; Stage alias fellowship-run-stage.vercel.app updated."
+    },
+    {
+      "id": "t10",
+      "title": "Production ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship)",
+      "status": "waiting_approval",
+      "gatedOn": "pipeline:ship"
+    }
+  ]
+}

@@ -22,6 +22,60 @@ export interface ReleaseNoteEntry {
  */
 export const RELEASE_NOTES: ReleaseNoteEntry[] = [
   {
+    id: "2026-12-31-new-years-edition",
+    date: "2026-12-31",
+    title: "New Year's Edition & City Fireworks",
+    summary:
+      "Ring in the New Year across Middle-earth with sparkler loading rings, pixel fireworks launching above every city, winter snow still blanketing the realm, and permanent keepsake status for December gear.",
+    highlights: [
+      "Pixel Fireworks Over Every City: Staggered Peony, Willow, and Double Starburst pixel fireworks now burst above all 9 Middle-earth cities and landmarks (toggleable anytime in Settings → Events).",
+      "Winter Snow Stays for January: Snow-blanketed mountains, roofs, and falling snowflakes stay active through January while Santa's sleigh and Christmas building lights pack away until next December.",
+      "New Year's Sparkler Loading & Keepsake Gear: A champagne-gold sparkler loading ring welcomes you in, and everyone who unlocked December's Christmas gear keeps it permanently wearable across all 11 heroes while unowned December items retire.",
+    ],
+    screenshots: [
+      {
+        src: "/releases/2026-12-31-new-years-edition-fireworks.png",
+        alt: "Pixel fireworks bursting over Minas Tirith and The Black Gate on snowy Middle-earth",
+        caption: "Pixel fireworks above Minas Tirith and The Black Gate with winter snow",
+      },
+      {
+        src: "/releases/2026-12-31-new-years-edition-loading.png",
+        alt: "New Year's Edition champagne-gold, ivory, ice-blue, and silver pixel sparkler loading ring",
+        caption: "New Year's Edition sparkler loading screen",
+      },
+    ],
+    pushTitle: "🎆 New Year's Edition Is Live!",
+    pushBody:
+      "Pixel fireworks are bursting over every Middle-earth city with winter snow!",
+  },
+  {
+    id: "2026-12-31-universal-weapons-p1",
+    date: "2026-12-31",
+    title: "Universal Blades & Elven Bow",
+    summary:
+      "All 11 Fellowship heroes can now wield Sting, Andúril, and the Elven Bow—mix and match legendary weapons with any cloak, armor, helm, or accessory!",
+    highlights: [
+      "Universal Weapon Gear: Equip Sting, Andúril, or the Elven Bow on any of the 11 heroes inside Gear Up → Weapon (30 new pixel-art overlays, 33/33 across all three weapons).",
+      "Hand-Locked Pixel Craft: Every blade and bowstring is an AI-edited overlay anchored directly over each hero's hanging fist with zero double hands, clean z-order layering, and strictly 2 hands total.",
+      "Seamless Hero Switching: Equipped Sting, Andúril, or Elven Bow carry over when switching heroes in Gear Up while preserving each hero's classic signature defaults.",
+    ],
+    screenshots: [
+      {
+        src: "/releases/2026-12-31-universal-weapons-gimli.png",
+        alt: "Gimli wielding Andúril with Dwarven Helm and Lórien Elven Cloak in Gear Up Weapon view",
+        caption: "Gimli wielding Andúril with 4 Weapon items available",
+      },
+      {
+        src: "/releases/2026-12-31-universal-weapons-eowyn.png",
+        alt: "Éowyn wielding the Elven Bow with Rohan Helm and Lórien Elven Cloak in Gear Up Weapon view",
+        caption: "Éowyn wielding the Elven Bow with non-signature staff & axe coming soon",
+      },
+    ],
+    pushTitle: "⚔️ Universal Blades & Elven Bow!",
+    pushBody:
+      "All 11 heroes can now wield Sting, Andúril, and the Elven Bow in Gear Up!",
+  },
+  {
     id: "2026-12-24-universal-accessories",
     date: "2026-12-24",
     title: "Universal Accessories: Ring, Pack & Horn",

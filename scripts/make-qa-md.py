@@ -87,6 +87,7 @@ Z_ORDER = ["body", "head", "weapon", "accessory"]
 UNIVERSAL_BODY_ITEMS = {"elven-cloak", "gondor-mail", "grey-cloak"}
 UNIVERSAL_HEAD_ITEMS = {"gandalf-hat", "dwarven-helm", "rohan-helm"}
 UNIVERSAL_ACCESSORY_ITEMS = {"one-ring", "sam-backpack", "horn-of-gondor"}
+UNIVERSAL_WEAPON_P1_ITEMS = {"sting", "anduril", "legolas-bow"}
 HOLIDAY_ITEMS = {"rudolph-nose", "santa-hat", "santa-coat", "candy-cane"}
 HOLIDAY_LOADOUT = {
     "body": "santa-coat",
@@ -180,8 +181,15 @@ def main() -> None:
         if DEFAULT_LOADOUTS.get(k, {}).get("accessory") != item_key
     )
     total_accessory = len(CHARACTERS) * len(UNIVERSAL_ACCESSORY_ITEMS)
+    total_pidg15 = sum(
+        1
+        for k, _, _ in CHARACTERS
+        for item_key in UNIVERSAL_WEAPON_P1_ITEMS
+        if DEFAULT_LOADOUTS.get(k, {}).get("weapon") != item_key
+    )
+    total_weapon_p1 = len(CHARACTERS) * len(UNIVERSAL_WEAPON_P1_ITEMS)
     total_holiday = len(CHARACTERS) * len(HOLIDAY_ITEMS)
-    total_deferred = total_combos - total_signature - total_pidg12 - total_pidg13 - total_pidg14 - total_holiday
+    total_deferred = total_combos - total_signature - total_pidg12 - total_pidg13 - total_pidg14 - total_pidg15 - total_holiday
     ready_signature = 0
     ready_pidg12 = 0
     ready_body = 0
@@ -189,6 +197,8 @@ def main() -> None:
     ready_head = 0
     ready_pidg14 = 0
     ready_accessory = 0
+    ready_pidg15 = 0
+    ready_weapon_p1 = 0
     ready_holiday = 0
     ready_deferred = 0
 
@@ -254,6 +264,7 @@ def main() -> None:
             is_pidg12 = (not is_default) and (item_key in UNIVERSAL_BODY_ITEMS)
             is_pidg13 = (not is_default) and (item_key in UNIVERSAL_HEAD_ITEMS)
             is_pidg14 = (not is_default) and (item_key in UNIVERSAL_ACCESSORY_ITEMS)
+            is_pidg15 = (not is_default) and (item_key in UNIVERSAL_WEAPON_P1_ITEMS)
             is_holiday = item_key in HOLIDAY_ITEMS
             if is_default:
                 role_cell = "⭐ **Signature**"
@@ -263,10 +274,12 @@ def main() -> None:
                 role_cell = "🪖 **Universal (`PIDG-13`)**"
             elif is_pidg14:
                 role_cell = "💍 **Universal (`PIDG-14`)**"
+            elif is_pidg15:
+                role_cell = "⚔️ **Universal (`PIDG-15`)**"
             elif is_holiday:
                 role_cell = "🎄 **Holiday (`PIDG-27`)**"
             else:
-                role_cell = "Deferred (Weekly)"
+                role_cell = "Deferred (`PIDG-16`)"
 
             ov_path = OVERLAYS_DIR / hero_key / f"{slot}__{item_key}.png"
             if ov_path.exists() and base_path.exists():
@@ -283,6 +296,8 @@ def main() -> None:
                     ready_head += 1
                 if slot == "accessory" and item_key in UNIVERSAL_ACCESSORY_ITEMS:
                     ready_accessory += 1
+                if slot == "weapon" and item_key in UNIVERSAL_WEAPON_P1_ITEMS:
+                    ready_weapon_p1 += 1
                 if is_default:
                     ready_signature += 1
                     hero_sig_ready += 1
@@ -292,6 +307,8 @@ def main() -> None:
                     ready_pidg13 += 1
                 elif is_pidg14:
                     ready_pidg14 += 1
+                elif is_pidg15:
+                    ready_pidg15 += 1
                 elif is_holiday:
                     ready_holiday += 1
                 else:
@@ -310,11 +327,14 @@ def main() -> None:
                 elif is_pidg14:
                     preview_cell = "_Pending `PIDG-14` batch_"
                     status_cell = "⏳ Pending `PIDG-14`"
+                elif is_pidg15:
+                    preview_cell = "_Pending `PIDG-15` batch_"
+                    status_cell = "⏳ Pending `PIDG-15`"
                 elif is_holiday:
                     preview_cell = "_Pending `PIDG-27` batch_"
                     status_cell = "⏳ Pending `PIDG-27`"
                 else:
-                    preview_cell = "_Deferred to weekly follow-up ticket_"
+                    preview_cell = "_Deferred to `PIDG-16`_"
                     status_cell = "🗓️ Weekly follow-up"
 
             item_rows.append(
@@ -370,8 +390,9 @@ def main() -> None:
 - **Universal Body Overlays (`PIDG-12` new):** `{ready_pidg12}/{total_pidg12}` complete *(Total Body Slot: `{ready_body}/{total_body}`)*
 - **Universal Head Overlays (`PIDG-13` new):** `{ready_pidg13}/{total_pidg13}` complete *(Total Base Head Slot: `{ready_head}/{total_head}`)*
 - **Universal Accessory Overlays (`PIDG-14` new):** `{ready_pidg14}/{total_pidg14}` complete *(Total Base Accessory Slot: `{ready_accessory}/{total_accessory}`)*
+- **Universal Weapon Part 1 Overlays (`PIDG-15` new):** `{ready_pidg15}/{total_pidg15}` complete *(Total Blades & Bow: `{ready_weapon_p1}/{total_weapon_p1}`)*
 - **Holiday Overlays (`PIDG-27`):** `{ready_holiday}/{total_holiday}` complete
-- **Deferred Cross-Character Overlays (`PIDG-15`–`PIDG-16`):** `{ready_deferred}/{total_deferred}` complete
+- **Deferred Cross-Character Overlays (`PIDG-16`):** `{ready_deferred}/{total_deferred}` complete
 
 ## Hero Summary
 | Character | Race | Signature Default Loadout | Signature Ready | Total Ready |
@@ -384,7 +405,7 @@ def main() -> None:
 
     OUT_MD.parent.mkdir(parents=True, exist_ok=True)
     OUT_MD.write_text(md, encoding="utf-8")
-    print(f"Wrote {OUT_MD} ({base_count}/{len(CHARACTERS)} bases, {icon_count}/{len(ITEMS)} icons, {ready_signature}/{total_signature} signature, {ready_pidg12}/{total_pidg12} PIDG-12, {ready_body}/{total_body} total body, {ready_pidg13}/{total_pidg13} PIDG-13, {ready_head}/{total_head} total base head, {ready_pidg14}/{total_pidg14} PIDG-14, {ready_accessory}/{total_accessory} total base accessory, {ready_holiday}/{total_holiday} PIDG-27 holiday, {ready_deferred}/{total_deferred} deferred)")
+    print(f"Wrote {OUT_MD} ({base_count}/{len(CHARACTERS)} bases, {icon_count}/{len(ITEMS)} icons, {ready_signature}/{total_signature} signature, {ready_pidg12}/{total_pidg12} PIDG-12, {ready_body}/{total_body} total body, {ready_pidg13}/{total_pidg13} PIDG-13, {ready_head}/{total_head} total base head, {ready_pidg14}/{total_pidg14} PIDG-14, {ready_accessory}/{total_accessory} total base accessory, {ready_pidg15}/{total_pidg15} PIDG-15, {ready_weapon_p1}/{total_weapon_p1} total weapon p1, {ready_holiday}/{total_holiday} PIDG-27 holiday, {ready_deferred}/{total_deferred} deferred)")
 
 
 if __name__ == "__main__":

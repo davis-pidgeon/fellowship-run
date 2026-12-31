@@ -41,7 +41,11 @@ export function Collection({
   const [filter, setFilter] = useState<ArmoryFilter>("all");
   const allOfKind = COLLECTABLES.filter((c) => c.kind === kind);
   const items = kind === "item"
-    ? allOfKind.filter((c) => matchesFilter(c, filter, isFreeCollectable(c.key) || unlocks.includes(c.key)))
+    ? allOfKind.filter((c) => {
+        const owned = isFreeCollectable(c.key) || unlocks.includes(c.key);
+        if (!owned && c.retired) return false;
+        return matchesFilter(c, filter, owned);
+      })
     : allOfKind;
 
   return (

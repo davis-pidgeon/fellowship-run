@@ -3,13 +3,12 @@ import { render, screen, fireEvent, within } from "@testing-library/react";
 import { Loadout } from "./Loadout";
 
 describe("Loadout", () => {
-  it("groups owned base items plus locked active-event items by slot and shows filter pills", () => {
+  it("hides unearned retired Christmas items by default while keeping owned items equippable", () => {
     render(
       <Loadout
         characterKey="gandalf"
         equipped={{}}
-        unlocks={[]}
-        unlockProgress={{ "santa-coat": { current: 14, target: 25 } }}
+        unlocks={["rudolph-nose"]}
         saving={false}
         onChange={() => {}}
       />
@@ -22,66 +21,49 @@ describe("Loadout", () => {
     expect(screen.getByRole("button", { name: "Body" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Acc." })).toBeInTheDocument();
 
-    // All 4 active slot groups are rendered (5 default + 1 seasonal weapon, 3+1 head, 3+1 body, 3+1 acc)
+    // Unowned Christmas items stay hidden; owned Rudolph's Red Nose stays visible & equippable
     const weaponSection = screen.getByRole("region", { name: "Weapon items" });
-    expect(within(weaponSection).getAllByRole("button")).toHaveLength(6);
-    expect(screen.getByRole("region", { name: "Head items" })).toBeInTheDocument();
-    const bodySection = screen.getByRole("region", { name: "Body items" });
-    expect(within(bodySection).getAllByRole("button")).toHaveLength(4);
-    expect(screen.getByRole("region", { name: "Accessory items" })).toBeInTheDocument();
-
-    // Locked active seasonal item displays hint + progress and is disabled
-    const santaCoat = within(bodySection).getByRole("button", {
-      name: /Santa's Coat \(Body\) — Locked: Run 25 mi in December \(14 \/ 25 mi\)/i,
-    });
-    expect(santaCoat).toBeDisabled();
-    expect(santaCoat).toHaveClass("locked");
-  });
-
-  it("hides unearned seasonal items when no event is active, while keeping unlocked seasonal items", () => {
-    render(
-      <Loadout
-        characterKey="gandalf"
-        equipped={{}}
-        unlocks={["rudolph-nose"]}
-        activeEvent={null}
-        saving={false}
-        onChange={() => {}}
-      />
-    );
-
+    expect(within(weaponSection).getAllByRole("button")).toHaveLength(5);
+    expect(screen.queryByRole("button", { name: /Candy Cane/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Santa's Hat/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Santa's Coat/i })).not.toBeInTheDocument();
     const bodySection = screen.getByRole("region", { name: "Body items" });
     expect(within(bodySection).getAllByRole("button")).toHaveLength(3);
-    expect(screen.queryByRole("button", { name: /Santa's Coat/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Rudolph's Red Nose \(Accessory\)/i })).toBeEnabled();
   });
 
-  it("enables signature items for the active hero and grays out non-available items as Coming soon", () => {
+  it("enables universal and signature items for the active hero and grays out non-available items as Coming soon", () => {
     render(<Loadout characterKey="gandalf" equipped={{}} unlocks={[]} saving={false} onChange={() => {}} />);
 
-    const staffCard = screen.getByRole("button", { name: /Gandalf's Staff \(Weapon\)/i });
+    const weaponSection = screen.getByRole("region", { name: "Weapon items" });
+    expect(weaponSection).toHaveTextContent("4 available · 5 total");
+
+    const staffCard = within(weaponSection).getByRole("button", { name: /Gandalf's Staff \(Weapon\)/i });
     expect(staffCard).toBeEnabled();
     expect(staffCard).toHaveAttribute("aria-pressed", "false");
+    expect(within(weaponSection).getByRole("button", { name: /Sting \(Weapon\)/i })).toBeEnabled();
+    expect(within(weaponSection).getByRole("button", { name: /Andúril \(Weapon\)/i })).toBeEnabled();
+    expect(within(weaponSection).getByRole("button", { name: /Elven Bow \(Weapon\)/i })).toBeEnabled();
 
-    const andurilCard = screen.getByRole("button", { name: /Andúril \(Weapon\) — Coming soon/i });
-    expect(andurilCard).toBeDisabled();
-    expect(andurilCard).toHaveClass("coming-soon");
-    expect(andurilCard).toHaveTextContent("Coming soon");
+    const axeCard = within(weaponSection).getByRole("button", { name: /Dwarven Axe \(Weapon\) — Coming soon/i });
+    expect(axeCard).toBeDisabled();
+    expect(axeCard).toHaveClass("coming-soon");
+    expect(axeCard).toHaveTextContent("Coming soon");
 
     const headSection = screen.getByRole("region", { name: "Head items" });
-    expect(headSection).toHaveTextContent("3 available · 4 total");
+    expect(headSection).toHaveTextContent("3 available · 3 total");
     expect(within(headSection).getByRole("button", { name: /Grey Wizard Hat \(Head\)/i })).toBeEnabled();
     expect(within(headSection).getByRole("button", { name: /Dwarven Helm \(Head\)/i })).toBeEnabled();
     expect(within(headSection).getByRole("button", { name: /Rohan Helm \(Head\)/i })).toBeEnabled();
 
     const bodySection = screen.getByRole("region", { name: "Body items" });
-    expect(bodySection).toHaveTextContent("3 available · 4 total");
+    expect(bodySection).toHaveTextContent("3 available · 3 total");
     expect(within(bodySection).getByRole("button", { name: /Lórien Elven Cloak \(Body\)/i })).toBeEnabled();
     expect(within(bodySection).getByRole("button", { name: /Gondor Mail \(Body\)/i })).toBeEnabled();
     expect(within(bodySection).getByRole("button", { name: /Grey Wizard Cloak \(Body\)/i })).toBeEnabled();
 
     const accessorySection = screen.getByRole("region", { name: "Accessory items" });
-    expect(accessorySection).toHaveTextContent("3 available · 4 total");
+    expect(accessorySection).toHaveTextContent("3 available · 3 total");
     expect(within(accessorySection).getByRole("button", { name: /The One Ring \(Accessory\)/i })).toBeEnabled();
     expect(within(accessorySection).getByRole("button", { name: /Sam's Pack \(Accessory\)/i })).toBeEnabled();
     expect(within(accessorySection).getByRole("button", { name: /Horn of Gondor \(Accessory\)/i })).toBeEnabled();
@@ -117,7 +99,7 @@ describe("Loadout", () => {
     fireEvent.click(screen.getByRole("button", { name: "Body" }));
     expect(screen.queryByRole("region", { name: "Weapon items" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Body items" })).toBeInTheDocument();
-    expect(within(screen.getByRole("region", { name: "Body items" })).getAllByRole("button")).toHaveLength(4);
+    expect(within(screen.getByRole("region", { name: "Body items" })).getAllByRole("button")).toHaveLength(3);
 
     fireEvent.click(screen.getByRole("button", { name: "All" }));
     expect(screen.getByRole("region", { name: "Weapon items" })).toBeInTheDocument();

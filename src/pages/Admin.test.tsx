@@ -32,18 +32,10 @@ afterEach(() => {
 });
 
 describe("Admin page tabs", () => {
-  it("switches between Fellowships, Release Push, and Santa Dialog tabs", async () => {
+  it("switches between Fellowships and Release Push tabs while hiding Santa Dialog outside Christmas", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn((url: string) => {
-        if (url.includes("kind=santa-dialog")) {
-          return Promise.resolve(
-            new Response(
-              JSON.stringify({ categories: DEFAULT_SANTA_DIALOG, updatedAt: null, isCustom: false }),
-              { status: 200 }
-            )
-          );
-        }
         if (url.includes("kind=release-push")) {
           return Promise.resolve(
             new Response(JSON.stringify({ ok: true, eligibleUserCount: 2, alreadySent: false }), { status: 200 })
@@ -64,10 +56,7 @@ describe("Admin page tabs", () => {
 
     expect(screen.getByRole("tab", { name: "Fellowships" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("heading", { name: "Fellowships" })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("tab", { name: /Santa Dialog/i }));
-    expect(screen.getByRole("tab", { name: /Santa Dialog/i })).toHaveAttribute("aria-selected", "true");
-    expect(await screen.findByTestId("admin-santa-dialog-panel")).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /Santa Dialog/i })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", { name: "Release Push" }));
     expect(screen.getByRole("heading", { name: "Release Push" })).toBeInTheDocument();

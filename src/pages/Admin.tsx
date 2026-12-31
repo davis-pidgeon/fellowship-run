@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate, Link } from "react-router-dom";
 import type { MeResponse } from "../api-client";
+import { isEventActive } from "../../shared/events.js";
 import { AdminFellowshipsPanel } from "../components/AdminFellowshipsPanel";
 import { AdminMembersPanel } from "../components/AdminMembersPanel";
 import { AdminReleasePushPanel } from "../components/AdminReleasePushPanel";
@@ -17,12 +18,17 @@ const ADMIN_TABS: readonly { id: AdminTab; label: string }[] = [
 export default function Admin({ me }: { me: MeResponse }) {
   const [activeTab, setActiveTab] = useState<AdminTab>("fellowships");
   if (!me.isAdmin) return <Navigate to="/" replace />;
+  const christmasActive = isEventActive("christmas");
+  const visibleTabs = christmasActive
+    ? ADMIN_TABS
+    : ADMIN_TABS.filter((tab) => tab.id !== "santa-dialog");
+
   return (
     <div className="admin-page">
       <Link to="/" className="admin-back">← Back to map</Link>
       <h1>Admin</h1>
       <div className="admin-tabs" role="tablist" aria-label="Admin sections">
-        {ADMIN_TABS.map((tab) => (
+        {visibleTabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
@@ -44,7 +50,7 @@ export default function Admin({ me }: { me: MeResponse }) {
           </>
         )}
         {activeTab === "release-push" && <AdminReleasePushPanel />}
-        {activeTab === "santa-dialog" && <AdminSantaDialogPanel />}
+        {christmasActive && activeTab === "santa-dialog" && <AdminSantaDialogPanel />}
       </div>
     </div>
   );

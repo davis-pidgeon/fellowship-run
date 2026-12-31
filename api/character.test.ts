@@ -37,14 +37,20 @@ describe("characterSelectable", () => {
 });
 
 describe("pruneLoadoutOnCharacterSwitch", () => {
-  it("drops items not wearable by the new hero and keeps shared signature items", () => {
+  it("drops items not wearable by the new hero and keeps universal and signature items", () => {
     expect(
       pruneLoadoutOnCharacterSwitch("sam", {
         weapon: "sting",
         body: "elven-cloak",
         accessory: "one-ring",
       }),
-    ).toEqual({ body: "elven-cloak", accessory: "one-ring" });
+    ).toEqual({ weapon: "sting", body: "elven-cloak", accessory: "one-ring" });
+    expect(
+      pruneLoadoutOnCharacterSwitch("sam", {
+        weapon: "gandalf-staff",
+        body: "elven-cloak",
+      }),
+    ).toEqual({ body: "elven-cloak" });
     expect(pruneLoadoutOnCharacterSwitch("aragorn", null)).toEqual({});
     expect(pruneLoadoutOnCharacterSwitch("aragorn", { weapon: "anduril", body: "gondor-mail" })).toEqual({
       weapon: "anduril",
@@ -82,6 +88,7 @@ describe("resolveLoadoutOnCharacterSelect", () => {
         accessory: "one-ring",
       }),
     ).toEqual({
+      weapon: "sting",
       body: "elven-cloak",
       accessory: "one-ring",
     });

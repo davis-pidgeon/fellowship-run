@@ -10,6 +10,14 @@
   0%, 100% { filter: drop-shadow(0 0 3px rgba(0,0,0,0.7)) drop-shadow(0 0 6px rgba(125,211,252,0.85)) drop-shadow(0 0 11px rgba(255,215,90,0.65)); }
   50%      { filter: drop-shadow(0 0 3px rgba(0,0,0,0.7)) drop-shadow(0 0 9px rgba(186,230,253,0.95)) drop-shadow(0 0 14px rgba(253,224,71,0.78)); }
 }
+.fellowship-ring--new-year {
+  filter: drop-shadow(0 0 3px rgba(0,0,0,0.72)) drop-shadow(0 0 7px rgba(253,224,71,0.88)) drop-shadow(0 0 12px rgba(186,230,253,0.72));
+  animation: fellowship-ring-nye 2.2s steps(2, end) infinite;
+}
+@keyframes fellowship-ring-nye {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(0,0,0,0.72)) drop-shadow(0 0 7px rgba(253,224,71,0.88)) drop-shadow(0 0 12px rgba(186,230,253,0.72)); }
+  50%      { filter: drop-shadow(0 0 3px rgba(0,0,0,0.72)) drop-shadow(0 0 10px rgba(255,251,235,0.96)) drop-shadow(0 0 16px rgba(250,204,21,0.86)); }
+}
 .map-stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .stats-panel { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); width: 264px;
   max-width: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
@@ -406,6 +414,43 @@ html, body { margin: 0; background: #14100a; overscroll-behavior: none; -webkit-
   0%        { opacity: 1;    background: var(--bulb-hot); box-shadow: 0 0 0 1px #1f170f, 0 0 8px var(--bulb-glow); }
   14%       { opacity: 0.92; background: var(--bulb-mid); box-shadow: 0 0 0 1px #1f170f, 0 0 4px var(--bulb-glow); }
   42%, 100% { opacity: 0.48; background: var(--bulb-dim); box-shadow: 0 0 0 1px #1f170f; }
+}
+.pixel-ring--new-year span {
+  background: var(--spark-dim);
+  box-shadow: 0 0 0 1px #1f170f;
+}
+.pixel-ring--new-year span.spark-gold {
+  --spark-hot: #fef9c3;
+  --spark-mid: #facc15;
+  --spark-dim: #713f12;
+  --spark-glow: rgba(250, 204, 21, 0.95);
+  animation-name: pixel-ring-new-year;
+}
+.pixel-ring--new-year span.spark-ivory {
+  --spark-hot: #ffffff;
+  --spark-mid: #fef3c7;
+  --spark-dim: #6b5a3c;
+  --spark-glow: rgba(255, 251, 235, 0.92);
+  animation-name: pixel-ring-new-year;
+}
+.pixel-ring--new-year span.spark-ice {
+  --spark-hot: #e0f2fe;
+  --spark-mid: #38bdf8;
+  --spark-dim: #0c4a6e;
+  --spark-glow: rgba(56, 189, 248, 0.9);
+  animation-name: pixel-ring-new-year;
+}
+.pixel-ring--new-year span.spark-silver {
+  --spark-hot: #f8fafc;
+  --spark-mid: #cbd5e1;
+  --spark-dim: #334155;
+  --spark-glow: rgba(226, 232, 240, 0.9);
+  animation-name: pixel-ring-new-year;
+}
+@keyframes pixel-ring-new-year {
+  0%        { opacity: 1;    background: var(--spark-hot); box-shadow: 0 0 0 1px #1f170f, 0 0 9px var(--spark-glow); }
+  12%       { opacity: 0.94; background: var(--spark-mid); box-shadow: 0 0 0 1px #1f170f, 0 0 5px var(--spark-glow); }
+  36%, 100% { opacity: 0.42; background: var(--spark-dim); box-shadow: 0 0 0 1px #1f170f; }
 }
 .loading-event-badge {
   display: inline-block;
@@ -1660,7 +1705,8 @@ input, textarea, select {
   56%, 82% { opacity: 0.14; }
   83%, 100%{ opacity: 0.38; }
 }
-.map-christmas-canvas {
+.map-christmas-canvas,
+.map-new-year-canvas {
   pointer-events: none;
   image-rendering: pixelated;
 }
@@ -1699,6 +1745,7 @@ input, textarea, select {
 }
 @media (prefers-reduced-motion: reduce) {
   .fellowship-ring--christmas,
+  .fellowship-ring--new-year,
   .map-bulb-core,
   .map-bulb-halo {
     animation: none !important;

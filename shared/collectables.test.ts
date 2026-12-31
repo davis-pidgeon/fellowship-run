@@ -49,8 +49,11 @@ describe("collectables catalog", () => {
       expect(it.unlock.type).toBe("free");
     }
   });
-  it("makes Body, Head, and Accessory items universal across all 11 heroes while scoping Weapon to signature gear", () => {
+  it("makes Body, Head, Accessory, and Weapon Part 1 (Sting, Andúril, Elven Bow) universal across all 11 heroes while scoping Staff and Axe to signature gear", () => {
     expect(isItemWearableBy("aragorn", "anduril")).toBe(true);
+    expect(isItemWearableBy("gimli", "sting")).toBe(true);
+    expect(isItemWearableBy("gandalf", "anduril")).toBe(true);
+    expect(isItemWearableBy("merry", "legolas-bow")).toBe(true);
     expect(isItemWearableBy("aragorn", "gondor-mail")).toBe(true);
     expect(isItemWearableBy("aragorn", "elven-cloak")).toBe(true);
     expect(isItemWearableBy("aragorn", "grey-cloak")).toBe(true);
@@ -64,13 +67,19 @@ describe("collectables catalog", () => {
     expect(isItemWearableBy("eowyn", "elven-cloak")).toBe(true);
     expect(isItemWearableBy("frodo", "gondor-mail")).toBe(true);
     expect(isItemWearableBy("aragorn", "gandalf-staff")).toBe(false);
+    expect(isItemWearableBy("frodo", "gimli-axe")).toBe(false);
     expect(isItemWearableBy("sauron", "elven-cloak")).toBe(false);
     expect(isItemWearableBy(null, "anduril")).toBe(false);
+    expect(isItemWearableBy(null, "sting")).toBe(false);
+    expect(isItemWearableBy(null, "legolas-bow")).toBe(false);
     expect(isItemWearableBy(null, "elven-cloak")).toBe(false);
     expect(isItemWearableBy(null, "gandalf-hat")).toBe(false);
     expect(isItemWearableBy(null, "one-ring")).toBe(false);
     expect(itemsForCharacterInSlot("gandalf", "weapon").map((c) => c.key)).toEqual([
       "gandalf-staff",
+      "anduril",
+      "sting",
+      "legolas-bow",
       "candy-cane",
     ]);
     expect(itemsForCharacterInSlot("gandalf", "head").map((c) => c.key)).toEqual([
@@ -108,19 +117,26 @@ describe("collectables catalog", () => {
       body: "gondor-mail",
       accessory: "horn-of-gondor",
     })).toEqual({
+      weapon: "sting",
       head: "rohan-helm",
       body: "gondor-mail",
       accessory: "horn-of-gondor",
     });
+    expect(filterLoadoutForCharacter("sam", {
+      weapon: "gimli-axe",
+      head: "rohan-helm",
+    })).toEqual({
+      head: "rohan-helm",
+    });
   });
 
-  it("registers the 4 Christmas unlockable items on the 1/12/25/50 mi December ladder", () => {
+  it("registers the 4 Christmas unlockable items on the 1/12/25/50 mi December ladder as retired", () => {
     const christmas = COLLECTABLES.filter((c) => c.eventId === "christmas");
-    expect(christmas.map((c) => [c.key, c.slot, c.tier, c.unlock])).toEqual([
-      ["candy-cane", "weapon", "unlockable", { type: "month_distance", month: 12, miles: 50 }],
-      ["santa-hat", "head", "unlockable", { type: "month_distance", month: 12, miles: 12 }],
-      ["santa-coat", "body", "unlockable", { type: "month_distance", month: 12, miles: 25 }],
-      ["rudolph-nose", "accessory", "unlockable", { type: "month_distance", month: 12, miles: 1 }],
+    expect(christmas.map((c) => [c.key, c.slot, c.tier, c.retired, c.unlock])).toEqual([
+      ["candy-cane", "weapon", "unlockable", true, { type: "month_distance", month: 12, miles: 50 }],
+      ["santa-hat", "head", "unlockable", true, { type: "month_distance", month: 12, miles: 12 }],
+      ["santa-coat", "body", "unlockable", true, { type: "month_distance", month: 12, miles: 25 }],
+      ["rudolph-nose", "accessory", "unlockable", true, { type: "month_distance", month: 12, miles: 1 }],
     ]);
     for (const item of christmas) {
       expect(isFreeCollectable(item.key)).toBe(false);
