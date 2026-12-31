@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-47.md",
   "scope": "new-years-edition-event-swap",
   "status": "building",
-  "updatedAt": "2026-12-31T15:14:00Z",
+  "updatedAt": "2026-12-31T15:17:00Z",
   "createdAt": "2026-12-31T15:11:00Z",
   "tasks": [
     {
@@ -58,7 +58,8 @@
         "src/styles.css"
       ],
       "acceptance": "LoadingRing renders .pixel-ring--new-year sparklers and New Year's Edition badge; Admin hides Santa Dialog tab when Christmas is inactive; reduced-motion rules included.",
-      "status": "in_progress"
+      "status": "done",
+      "completedAt": "2026-12-31T15:17:00Z"
     },
     {
       "id": "t4",
@@ -71,7 +72,7 @@
         "pipeline/CONTEXT.md"
       ],
       "acceptance": "npm test and npm run build pass with 0 failures; Stage preview deployed and aliased to fellowship-run-stage.vercel.app; compressed mobile Stage screenshots added to What's New and uploaded to PIDG-47.",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t5",
