@@ -191,7 +191,9 @@ vi.mock("../lib/composeFigure", () => ({
   composeFigure: (char: string) => Promise.resolve(`/sprites/${char}.png`),
 }));
 
+import { MapContainer } from "react-leaflet";
 import { MapView } from "./MapView";
+import { MapChristmasSantaLayer } from "./MapChristmasOverlay";
 
 function makeMember(id: string, totalMiles: number): Member {
   return {
@@ -236,6 +238,7 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
       clearRect: vi.fn(),
       fillRect: canvasFillRect,
       fillStyle: "",
+      globalAlpha: 1,
     } as unknown as CanvasRenderingContext2D);
     nowMs = 0;
     vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
@@ -325,7 +328,7 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     expect(footY(shuffledRunners[1])).toBeCloseTo(footY(u2), 3);
   });
 
-  it("mounts map-locked building lights, terrain snow accumulation, map-locked falling snow, fixed-bounds Santa, and frosty Ring when enabled and unmounts cleanly on toggle off", () => {
+  it("mounts winter snow accumulation, falling snow, pixel fireworks, and New Year's Ring without Santa or building lights, and unmounts cleanly on toggle off", () => {
     setEventEffectsEnabled(true);
     render(
       <MapView
@@ -341,39 +344,34 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     );
 
     const snowAccumCanvas = screen.getByTestId("map-snow-accumulation-canvas");
-    const snowfallCanvas = screen.getByTestId("christmas-snow-canvas");
+    const snowfallCanvas = screen.getByTestId("map-snowfall-canvas");
+    const fireworksCanvas = screen.getByTestId("new-year-fireworks-canvas");
     expect(snowAccumCanvas).toBeInTheDocument();
     expect(snowfallCanvas).toBeInTheDocument();
+    expect(fireworksCanvas).toBeInTheDocument();
     expect(snowAccumCanvas.style.zIndex).toBe("145");
     expect(snowfallCanvas.style.zIndex).toBe("660");
+    expect(fireworksCanvas.style.zIndex).toBe("675");
     expect(canvasFillRect).toHaveBeenCalled();
-    expect(capturedIcons.some((c) => c.includes("fellowship-ring--christmas"))).toBe(true);
+    expect(capturedIcons.some((c) => c.includes("fellowship-ring--new-year"))).toBe(true);
+    expect(capturedIcons.some((c) => c.includes("fellowship-ring--christmas"))).toBe(false);
 
     const activeSvgs = capturedSvgLayers.filter((l) => !l.removed);
-    const mapLayer = activeSvgs.find((l) => l.el.querySelector('[data-layer="building-lights"]'));
-    const santaStageLayer = activeSvgs.find((l) => l.el.getAttribute("data-testid") === "christmas-santa-stage");
-
-    expect(mapLayer).toBeDefined();
-    expect(santaStageLayer).toBeDefined();
-    expect(santaStageLayer!.options?.interactive).toBe(false);
-    expect(santaStageLayer!.options?.zIndex).toBe(700);
-    // Fixed full-map bounds keep Santa locked to map coordinates and avoid setBounds freezes during zoom
-    expect(santaStageLayer!.bounds).toEqual([[0, 0], [MAP_HEIGHT, MAP_WIDTH]]);
-    expect(santaStageLayer!.el.querySelector('[data-testid="christmas-santa"]')).not.toBeNull();
+    expect(activeSvgs.find((l) => l.el.querySelector('[data-layer="building-lights"]'))).toBeUndefined();
+    expect(activeSvgs.find((l) => l.el.getAttribute("data-testid") === "christmas-santa-stage")).toBeUndefined();
 
     act(() => {
       setEventEffectsEnabled(false);
     });
 
-    expect(screen.queryByTestId("christmas-snow-canvas")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("map-snowfall-canvas")).not.toBeInTheDocument();
     expect(screen.queryByTestId("map-snow-accumulation-canvas")).not.toBeInTheDocument();
-    expect(mapLayer!.removed).toBe(true);
-    expect(santaStageLayer!.removed).toBe(true);
+    expect(screen.queryByTestId("new-year-fireworks-canvas")).not.toBeInTheDocument();
     expect(capturedIcons[capturedIcons.length - 1]).toBe("fellowship-ring");
   });
 
-  it("keeps Santa flying smoothly during zoom, stops while dialog is visible, escalates across all 4 categories with cooldown & custom dialog, resets on reopen, and resumes flying on dismiss", async () => {
-    setEventEffectsEnabled(true);
+  it("keeps MapChristmasSantaLayer reusable for future December events: flies during zoom, stops for dialog, escalates, and cools down", async () => {
+    const bounds: [[number, number], [number, number]] = [[0, 0], [MAP_HEIGHT, MAP_WIDTH]];
     const customDialog = {
       happy: ["festive greeting 1", "festive greeting 2"],
       polite: ["polite chat 1", "polite chat 2"],
@@ -381,17 +379,13 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
       done: ["done silence 1", "done silence 2"],
     };
     const { unmount } = render(
-      <MapView
-        members={[makeMember("u1", 100)]}
-        fellowshipMiles={100}
-        focus={null}
-        myMiles={100}
-        onOpenQuest={vi.fn()}
-        onNavigate={vi.fn()}
-        openedQuestIds={[]}
-        onSelectRunner={vi.fn()}
-        santaDialog={customDialog}
-      />
+      <MapContainer>
+        <MapChristmasSantaLayer
+          bounds={bounds}
+          reducedMotion={false}
+          santaDialog={customDialog}
+        />
+      </MapContainer>
     );
 
     const santaStageLayer = capturedSvgLayers.find(
@@ -466,16 +460,12 @@ describe("MapView perpendicular stagger & deterministic lanes", () => {
     resetSantaSessionDialog();
     vi.useFakeTimers();
     render(
-      <MapView
-        members={[makeMember("u1", 100)]}
-        fellowshipMiles={100}
-        focus={null}
-        myMiles={100}
-        onOpenQuest={vi.fn()}
-        onNavigate={vi.fn()}
-        openedQuestIds={[]}
-        onSelectRunner={vi.fn()}
-      />
+      <MapContainer>
+        <MapChristmasSantaLayer
+          bounds={bounds}
+          reducedMotion={false}
+        />
+      </MapContainer>
     );
     const freshStage = capturedSvgLayers.find(
       (l) => !l.removed && l.el.getAttribute("data-testid") === "christmas-santa-stage"

@@ -11,14 +11,15 @@ import { SIDE_QUESTS, ARCS, type SideQuest } from "../../shared/sidequests";
 import mapUrl from "../assets/map.png";
 import { baseSpriteFor } from "../lib/figure";
 import { composeFigure } from "../lib/composeFigure";
-import { isEventActive } from "../../shared/events.js";
+import { hasWinterSnow, isEventActive } from "../../shared/events.js";
 import type { SantaDialogMap } from "../../shared/santa-dialog.js";
 import { useEventEffectsEnabled, useReducedMotion } from "../lib/eventMode";
 import {
-  MapChristmasLayer,
+  MapChristmasLightsLayer,
   MapChristmasSantaLayer,
-  MapChristmasSnowfallLayer,
 } from "./MapChristmasOverlay";
+import { MapSnowAccumulationLayer, MapSnowfallLayer } from "./MapSnowOverlay";
+import { MapNewYearFireworksLayer } from "./MapNewYearOverlay";
 
 const HEIGHT = 1086;
 const WIDTH = 1448;
@@ -203,6 +204,13 @@ const fellowshipChristmasIcon = L.icon({
   className: "fellowship-ring fellowship-ring--christmas",
 });
 
+const fellowshipNewYearIcon = L.icon({
+  iconUrl: "/ring.png",
+  iconSize: [56, 56],
+  iconAnchor: [28, 28],
+  className: "fellowship-ring fellowship-ring--new-year",
+});
+
 // Speech bubble rendered as an HTML overlay that tracks a character's head and
 // stays clamped inside a safe viewport zone (never behind the zoom control or
 // off-screen when a runner sits at a clamped map edge).
@@ -374,7 +382,14 @@ export function MapView({
   );
   const [eventEffectsEnabled] = useEventEffectsEnabled();
   const reducedMotion = useReducedMotion();
+  const winterSnowEnabled = hasWinterSnow() && eventEffectsEnabled;
   const christmasEnabled = isEventActive("christmas") && eventEffectsEnabled;
+  const newYearEnabled = isEventActive("new-year") && eventEffectsEnabled;
+  const ringIcon = christmasEnabled
+    ? fellowshipChristmasIcon
+    : newYearEnabled
+      ? fellowshipNewYearIcon
+      : fellowshipIcon;
   const count = orderedMembers.length;
   const fPos = positionForMiles(fellowshipMiles * t, ROUTE_WAYPOINTS);
 
@@ -429,12 +444,15 @@ export function MapView({
         <CameraFollow targetMiles={myMiles * t} following={following} />
         <FocusFlyer members={members} focus={focus} />
         <ImageOverlay url={mapUrl} bounds={bounds} zIndex={0} />
-        {christmasEnabled && (
-          <MapChristmasLayer
+        {winterSnowEnabled && (
+          <MapSnowAccumulationLayer
             bounds={bounds}
             reducedMotion={reducedMotion}
             currentUserId={currentUserId}
           />
+        )}
+        {christmasEnabled && (
+          <MapChristmasLightsLayer bounds={bounds} reducedMotion={reducedMotion} />
         )}
 
         {orderedMembers.map((m, i) => {
@@ -469,10 +487,11 @@ export function MapView({
         {/* Non-interactive so it never steals a tap from the character sprites beneath it. */}
         <Marker
           position={[latFor(fPos.y), fPos.x]}
-          icon={christmasEnabled ? fellowshipChristmasIcon : fellowshipIcon}
+          icon={ringIcon}
           interactive={false}
         />
-        {christmasEnabled && <MapChristmasSnowfallLayer bounds={bounds} reducedMotion={reducedMotion} />}
+        {winterSnowEnabled && <MapSnowfallLayer bounds={bounds} reducedMotion={reducedMotion} />}
+        {newYearEnabled && <MapNewYearFireworksLayer bounds={bounds} reducedMotion={reducedMotion} />}
         {christmasEnabled && (
           <MapChristmasSantaLayer
             bounds={bounds}

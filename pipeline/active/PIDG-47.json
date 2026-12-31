@@ -7,7 +7,7 @@
   "specPath": "pipeline/specs/PIDG-47.md",
   "scope": "new-years-edition-event-swap",
   "status": "building",
-  "updatedAt": "2026-12-31T15:12:15Z",
+  "updatedAt": "2026-12-31T15:14:00Z",
   "createdAt": "2026-12-31T15:11:00Z",
   "tasks": [
     {
@@ -44,7 +44,8 @@
         "src/components/MapView.test.tsx"
       ],
       "acceptance": "Snow accumulation (zIndex 145) and falling snow (zIndex 660) mount for winterSnow events; fireworks canvas (zIndex 675) animates over all 9 cities without covering plaques; Santa and Christmas building lights do not mount.",
-      "status": "pending"
+      "status": "done",
+      "completedAt": "2026-12-31T15:14:00Z"
     },
     {
       "id": "t3",
@@ -57,7 +58,7 @@
         "src/styles.css"
       ],
       "acceptance": "LoadingRing renders .pixel-ring--new-year sparklers and New Year's Edition badge; Admin hides Santa Dialog tab when Christmas is inactive; reduced-motion rules included.",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t4",
