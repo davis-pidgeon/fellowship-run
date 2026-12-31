@@ -222,8 +222,8 @@ function sampleSingleSite(
   }
 
   const rayCount = site.tier === "grand" ? 16 : site.tier === "standard" ? 12 : 10;
-  const maxRadius = 34 * site.scale;
-  const gravity = site.style === "willow" ? 22 : 11;
+  const maxRadius = 38 * site.scale;
+  const gravity = site.style === "willow" ? 24 : 12;
 
   for (let i = 0; i < rayCount; i++) {
     const jitterAngle = (siteHash(siteIndex, i) - 0.5) * 0.14;
@@ -233,12 +233,14 @@ function sampleSingleSite(
     const px = site.x + Math.cos(angle) * r;
     const py = site.y + Math.sin(angle) * r + gravity * burstT * burstT;
 
-    const twinkle = burstT > 0.52 && ((i + Math.floor(burstT * 18)) % 3 === 0) ? 0.55 : 1;
+    const twinkle = burstT > 0.58 && ((i + Math.floor(burstT * 18)) % 3 === 0) ? 0.55 : 1;
     const alpha = Math.min(1, baseFade * twinkle);
     if (alpha <= 0.1) continue;
 
     const color = i % 3 === 0 ? site.palette[0] : i % 2 === 0 ? site.palette[1] : site.palette[2];
-    const sparkSize = site.tier === "grand" && burstT < 0.55 ? 4 : 3;
+    const sparkSize = site.tier === "grand" && burstT < 0.6 ? 4 : 3;
+
+    // Bright tip pixel
     pixels.push({
       x: clampCoord(snapPixel(px), MAP_WIDTH),
       y: clampCoord(snapPixel(py), MAP_HEIGHT),
@@ -248,29 +250,34 @@ function sampleSingleSite(
       siteId: site.id,
     });
 
-    // Willow/double-starburst add trailing tail embers or an inner contrasting ring
-    if (site.style === "willow" && burstT > 0.1) {
-      const tailR = Math.max(0, r * 0.7);
-      const tx = site.x + Math.cos(angle) * tailR;
-      const ty = site.y + Math.sin(angle) * tailR + gravity * Math.max(0, burstT - 0.08) ** 2;
+    // Radiating spoke trail pixels so every burst reads immediately as a connected firework bloom
+    const trailSteps = site.style === "willow" ? [0.78, 0.56, 0.36] : [0.74, 0.5];
+    for (let ts = 0; ts < trailSteps.length; ts++) {
+      if (burstT < 0.08 + ts * 0.06) continue;
+      const frac = trailSteps[ts];
+      const lagT = Math.max(0, burstT - (ts + 1) * 0.055);
+      const tx = site.x + Math.cos(angle) * (r * frac);
+      const ty = site.y + Math.sin(angle) * (r * frac) + gravity * lagT * lagT;
       pixels.push({
         x: clampCoord(snapPixel(tx), MAP_WIDTH),
         y: clampCoord(snapPixel(ty), MAP_HEIGHT),
-        size: 3,
-        color: site.palette[1],
-        alpha: alpha * 0.78,
+        size: ts === 0 ? 3 : 2,
+        color: ts === 0 ? site.palette[1] : site.palette[0],
+        alpha: alpha * (0.82 - ts * 0.2),
         siteId: site.id,
       });
-    } else if (site.style === "double-starburst" && i % 2 === 0) {
-      const innerR = r * 0.54;
-      const ix = site.x + Math.cos(angle + 0.18) * innerR;
-      const iy = site.y + Math.sin(angle + 0.18) * innerR + gravity * 0.6 * burstT * burstT;
+    }
+
+    if (site.style === "double-starburst" && i % 2 === 0) {
+      const innerR = r * 0.45;
+      const ix = site.x + Math.cos(angle + 0.2) * innerR;
+      const iy = site.y + Math.sin(angle + 0.2) * innerR + gravity * 0.5 * burstT * burstT;
       pixels.push({
         x: clampCoord(snapPixel(ix), MAP_WIDTH),
         y: clampCoord(snapPixel(iy), MAP_HEIGHT),
         size: 3,
         color: site.palette[2],
-        alpha: alpha * 0.94,
+        alpha: alpha * 0.95,
         siteId: site.id,
       });
     }
