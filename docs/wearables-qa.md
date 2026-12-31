@@ -9,24 +9,24 @@
 - **Universal Body Overlays (`PIDG-12` new):** `24/24` complete *(Total Body Slot: `33/33`)*
 - **Universal Head Overlays (`PIDG-13` new):** `30/30` complete *(Total Base Head Slot: `33/33`)*
 - **Universal Accessory Overlays (`PIDG-14` new):** `30/30` complete *(Total Base Accessory Slot: `33/33`)*
-- **Universal Weapon Part 1 Overlays (`PIDG-15` new):** `0/30` complete *(Total Blades & Bow: `3/33`)*
+- **Universal Weapon Part 1 Overlays (`PIDG-15` new):** `30/30` complete *(Total Blades & Bow: `33/33`)*
 - **Holiday Overlays (`PIDG-27`):** `44/44` complete
 - **Deferred Cross-Character Overlays (`PIDG-16`):** `0/20` complete
 
 ## Hero Summary
 | Character | Race | Signature Default Loadout | Signature Ready | Total Ready |
 | :--- | :--- | :--- | :---: | :---: |
-| [Frodo (Hobbit)](#frodo) | `hobbit` | `weapon: sting`, `body: elven-cloak`, `accessory: one-ring` | 3/3 | 14/18 |
-| [Sam (Hobbit)](#sam) | `hobbit` | `body: elven-cloak`, `accessory: sam-backpack` | 2/2 | 13/18 |
-| [Aragorn (Ranger)](#aragorn) | `man` | `weapon: anduril`, `body: gondor-mail` | 2/2 | 14/18 |
-| [Legolas (Elf)](#legolas) | `elf` | `weapon: legolas-bow`, `body: elven-cloak` | 2/2 | 14/18 |
-| [Gimli (Dwarf)](#gimli) | `dwarf` | `weapon: gimli-axe`, `head: dwarven-helm` | 2/2 | 14/18 |
-| [Gandalf (Wizard)](#gandalf) | `wizard` | `weapon: gandalf-staff`, `head: gandalf-hat`, `body: grey-cloak` | 3/3 | 14/18 |
-| [Boromir (Warrior)](#boromir) | `man` | `body: gondor-mail`, `accessory: horn-of-gondor` | 2/2 | 13/18 |
-| [Merry (Hobbit)](#merry) | `hobbit` | `body: elven-cloak` | 1/1 | 13/18 |
-| [Pippin (Hobbit)](#pippin) | `hobbit` | `body: elven-cloak` | 1/1 | 13/18 |
-| [Arwen (Elf)](#arwen) | `elf` | `body: elven-cloak` | 1/1 | 13/18 |
-| [Éowyn (Shieldmaiden)](#eowyn) | `man` | `head: rohan-helm` | 1/1 | 13/18 |
+| [Frodo (Hobbit)](#frodo) | `hobbit` | `weapon: sting`, `body: elven-cloak`, `accessory: one-ring` | 3/3 | 16/18 |
+| [Sam (Hobbit)](#sam) | `hobbit` | `body: elven-cloak`, `accessory: sam-backpack` | 2/2 | 16/18 |
+| [Aragorn (Ranger)](#aragorn) | `man` | `weapon: anduril`, `body: gondor-mail` | 2/2 | 16/18 |
+| [Legolas (Elf)](#legolas) | `elf` | `weapon: legolas-bow`, `body: elven-cloak` | 2/2 | 16/18 |
+| [Gimli (Dwarf)](#gimli) | `dwarf` | `weapon: gimli-axe`, `head: dwarven-helm` | 2/2 | 17/18 |
+| [Gandalf (Wizard)](#gandalf) | `wizard` | `weapon: gandalf-staff`, `head: gandalf-hat`, `body: grey-cloak` | 3/3 | 17/18 |
+| [Boromir (Warrior)](#boromir) | `man` | `body: gondor-mail`, `accessory: horn-of-gondor` | 2/2 | 16/18 |
+| [Merry (Hobbit)](#merry) | `hobbit` | `body: elven-cloak` | 1/1 | 16/18 |
+| [Pippin (Hobbit)](#pippin) | `hobbit` | `body: elven-cloak` | 1/1 | 16/18 |
+| [Arwen (Elf)](#arwen) | `elf` | `body: elven-cloak` | 1/1 | 16/18 |
+| [Éowyn (Shieldmaiden)](#eowyn) | `man` | `head: rohan-helm` | 1/1 | 16/18 |
 
 ---
 
@@ -35,7 +35,7 @@
 
 - **Race:** `hobbit`
 - **Default Loadout:** `weapon: sting`, `body: elven-cloak`, `accessory: one-ring`
-- **Signature Overlays Ready:** `3/3` *(Total: `14/18`)*
+- **Signature Overlays Ready:** `3/3` *(Total: `16/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -48,9 +48,9 @@
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | `weapon` | **Gandalf's Staff** (`gandalf-staff`) | Deferred (`PIDG-16`) | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
-| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
+| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | ![frodo + anduril](qa-previews/frodo/weapon__anduril.png) | ✅ Ready |
 | `weapon` | **Sting** (`sting`) | ⭐ **Signature** | ![sting](../public/collectables/icons/sting.png) | ![frodo + sting](qa-previews/frodo/weapon__sting.png) | ✅ Ready |
-| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
+| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | ![frodo + legolas-bow](qa-previews/frodo/weapon__legolas-bow.png) | ✅ Ready |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (`PIDG-16`) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![frodo + candy-cane](qa-previews/frodo/weapon__candy-cane.png) | ✅ Ready |
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![frodo + gandalf-hat](qa-previews/frodo/head__gandalf-hat.png) | ✅ Ready |
@@ -71,7 +71,7 @@
 
 - **Race:** `hobbit`
 - **Default Loadout:** `body: elven-cloak`, `accessory: sam-backpack`
-- **Signature Overlays Ready:** `2/2` *(Total: `13/18`)*
+- **Signature Overlays Ready:** `2/2` *(Total: `16/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -84,9 +84,9 @@
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | `weapon` | **Gandalf's Staff** (`gandalf-staff`) | Deferred (`PIDG-16`) | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
-| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
+| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | ![sam + anduril](qa-previews/sam/weapon__anduril.png) | ✅ Ready |
+| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | ![sam + sting](qa-previews/sam/weapon__sting.png) | ✅ Ready |
+| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | ![sam + legolas-bow](qa-previews/sam/weapon__legolas-bow.png) | ✅ Ready |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (`PIDG-16`) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![sam + candy-cane](qa-previews/sam/weapon__candy-cane.png) | ✅ Ready |
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![sam + gandalf-hat](qa-previews/sam/head__gandalf-hat.png) | ✅ Ready |
@@ -107,7 +107,7 @@
 
 - **Race:** `man`
 - **Default Loadout:** `weapon: anduril`, `body: gondor-mail`
-- **Signature Overlays Ready:** `2/2` *(Total: `14/18`)*
+- **Signature Overlays Ready:** `2/2` *(Total: `16/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -121,8 +121,8 @@
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | `weapon` | **Gandalf's Staff** (`gandalf-staff`) | Deferred (`PIDG-16`) | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
 | `weapon` | **Andúril** (`anduril`) | ⭐ **Signature** | ![anduril](../public/collectables/icons/anduril.png) | ![aragorn + anduril](qa-previews/aragorn/weapon__anduril.png) | ✅ Ready |
-| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
+| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | ![aragorn + sting](qa-previews/aragorn/weapon__sting.png) | ✅ Ready |
+| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | ![aragorn + legolas-bow](qa-previews/aragorn/weapon__legolas-bow.png) | ✅ Ready |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (`PIDG-16`) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![aragorn + candy-cane](qa-previews/aragorn/weapon__candy-cane.png) | ✅ Ready |
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![aragorn + gandalf-hat](qa-previews/aragorn/head__gandalf-hat.png) | ✅ Ready |
@@ -143,7 +143,7 @@
 
 - **Race:** `elf`
 - **Default Loadout:** `weapon: legolas-bow`, `body: elven-cloak`
-- **Signature Overlays Ready:** `2/2` *(Total: `14/18`)*
+- **Signature Overlays Ready:** `2/2` *(Total: `16/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -156,8 +156,8 @@
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | `weapon` | **Gandalf's Staff** (`gandalf-staff`) | Deferred (`PIDG-16`) | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
-| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
+| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | ![legolas + anduril](qa-previews/legolas/weapon__anduril.png) | ✅ Ready |
+| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | ![legolas + sting](qa-previews/legolas/weapon__sting.png) | ✅ Ready |
 | `weapon` | **Elven Bow** (`legolas-bow`) | ⭐ **Signature** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | ![legolas + legolas-bow](qa-previews/legolas/weapon__legolas-bow.png) | ✅ Ready |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (`PIDG-16`) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![legolas + candy-cane](qa-previews/legolas/weapon__candy-cane.png) | ✅ Ready |
@@ -179,7 +179,7 @@
 
 - **Race:** `dwarf`
 - **Default Loadout:** `weapon: gimli-axe`, `head: dwarven-helm`
-- **Signature Overlays Ready:** `2/2` *(Total: `14/18`)*
+- **Signature Overlays Ready:** `2/2` *(Total: `17/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -192,9 +192,9 @@
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | `weapon` | **Gandalf's Staff** (`gandalf-staff`) | Deferred (`PIDG-16`) | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
-| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
+| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | ![gimli + anduril](qa-previews/gimli/weapon__anduril.png) | ✅ Ready |
+| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | ![gimli + sting](qa-previews/gimli/weapon__sting.png) | ✅ Ready |
+| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | ![gimli + legolas-bow](qa-previews/gimli/weapon__legolas-bow.png) | ✅ Ready |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | ⭐ **Signature** | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | ![gimli + gimli-axe](qa-previews/gimli/weapon__gimli-axe.png) | ✅ Ready |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![gimli + candy-cane](qa-previews/gimli/weapon__candy-cane.png) | ✅ Ready |
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![gimli + gandalf-hat](qa-previews/gimli/head__gandalf-hat.png) | ✅ Ready |
@@ -215,7 +215,7 @@
 
 - **Race:** `wizard`
 - **Default Loadout:** `weapon: gandalf-staff`, `head: gandalf-hat`, `body: grey-cloak`
-- **Signature Overlays Ready:** `3/3` *(Total: `14/18`)*
+- **Signature Overlays Ready:** `3/3` *(Total: `17/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -228,9 +228,9 @@
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | `weapon` | **Gandalf's Staff** (`gandalf-staff`) | ⭐ **Signature** | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | ![gandalf + gandalf-staff](qa-previews/gandalf/weapon__gandalf-staff.png) | ✅ Ready |
-| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
+| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | ![gandalf + anduril](qa-previews/gandalf/weapon__anduril.png) | ✅ Ready |
+| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | ![gandalf + sting](qa-previews/gandalf/weapon__sting.png) | ✅ Ready |
+| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | ![gandalf + legolas-bow](qa-previews/gandalf/weapon__legolas-bow.png) | ✅ Ready |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (`PIDG-16`) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![gandalf + candy-cane](qa-previews/gandalf/weapon__candy-cane.png) | ✅ Ready |
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | ⭐ **Signature** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![gandalf + gandalf-hat](qa-previews/gandalf/head__gandalf-hat.png) | ✅ Ready |
@@ -251,7 +251,7 @@
 
 - **Race:** `man`
 - **Default Loadout:** `body: gondor-mail`, `accessory: horn-of-gondor`
-- **Signature Overlays Ready:** `2/2` *(Total: `13/18`)*
+- **Signature Overlays Ready:** `2/2` *(Total: `16/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -264,9 +264,9 @@
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | `weapon` | **Gandalf's Staff** (`gandalf-staff`) | Deferred (`PIDG-16`) | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
-| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
+| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | ![boromir + anduril](qa-previews/boromir/weapon__anduril.png) | ✅ Ready |
+| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | ![boromir + sting](qa-previews/boromir/weapon__sting.png) | ✅ Ready |
+| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | ![boromir + legolas-bow](qa-previews/boromir/weapon__legolas-bow.png) | ✅ Ready |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (`PIDG-16`) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![boromir + candy-cane](qa-previews/boromir/weapon__candy-cane.png) | ✅ Ready |
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![boromir + gandalf-hat](qa-previews/boromir/head__gandalf-hat.png) | ✅ Ready |
@@ -287,7 +287,7 @@
 
 - **Race:** `hobbit`
 - **Default Loadout:** `body: elven-cloak`
-- **Signature Overlays Ready:** `1/1` *(Total: `13/18`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `16/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -300,9 +300,9 @@
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | `weapon` | **Gandalf's Staff** (`gandalf-staff`) | Deferred (`PIDG-16`) | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
-| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
+| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | ![merry + anduril](qa-previews/merry/weapon__anduril.png) | ✅ Ready |
+| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | ![merry + sting](qa-previews/merry/weapon__sting.png) | ✅ Ready |
+| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | ![merry + legolas-bow](qa-previews/merry/weapon__legolas-bow.png) | ✅ Ready |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (`PIDG-16`) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![merry + candy-cane](qa-previews/merry/weapon__candy-cane.png) | ✅ Ready |
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![merry + gandalf-hat](qa-previews/merry/head__gandalf-hat.png) | ✅ Ready |
@@ -323,7 +323,7 @@
 
 - **Race:** `hobbit`
 - **Default Loadout:** `body: elven-cloak`
-- **Signature Overlays Ready:** `1/1` *(Total: `13/18`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `16/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -336,9 +336,9 @@
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | `weapon` | **Gandalf's Staff** (`gandalf-staff`) | Deferred (`PIDG-16`) | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
-| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
+| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | ![pippin + anduril](qa-previews/pippin/weapon__anduril.png) | ✅ Ready |
+| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | ![pippin + sting](qa-previews/pippin/weapon__sting.png) | ✅ Ready |
+| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | ![pippin + legolas-bow](qa-previews/pippin/weapon__legolas-bow.png) | ✅ Ready |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (`PIDG-16`) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![pippin + candy-cane](qa-previews/pippin/weapon__candy-cane.png) | ✅ Ready |
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![pippin + gandalf-hat](qa-previews/pippin/head__gandalf-hat.png) | ✅ Ready |
@@ -359,7 +359,7 @@
 
 - **Race:** `elf`
 - **Default Loadout:** `body: elven-cloak`
-- **Signature Overlays Ready:** `1/1` *(Total: `13/18`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `16/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -372,9 +372,9 @@
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | `weapon` | **Gandalf's Staff** (`gandalf-staff`) | Deferred (`PIDG-16`) | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
-| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
+| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | ![arwen + anduril](qa-previews/arwen/weapon__anduril.png) | ✅ Ready |
+| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | ![arwen + sting](qa-previews/arwen/weapon__sting.png) | ✅ Ready |
+| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | ![arwen + legolas-bow](qa-previews/arwen/weapon__legolas-bow.png) | ✅ Ready |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (`PIDG-16`) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![arwen + candy-cane](qa-previews/arwen/weapon__candy-cane.png) | ✅ Ready |
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![arwen + gandalf-hat](qa-previews/arwen/head__gandalf-hat.png) | ✅ Ready |
@@ -395,7 +395,7 @@
 
 - **Race:** `man`
 - **Default Loadout:** `head: rohan-helm`
-- **Signature Overlays Ready:** `1/1` *(Total: `13/18`)*
+- **Signature Overlays Ready:** `1/1` *(Total: `16/18`)*
 
 | Bare Base Sprite | Signature Default Loadout | Holiday Loadout (`PIDG-27`) |
 | :---: | :---: | :---: |
@@ -408,9 +408,9 @@
 | Slot | Item | Loadout Tier | Armory Icon | Equipped Preview | Status |
 | :--- | :--- | :--- | :---: | :---: | :--- |
 | `weapon` | **Gandalf's Staff** (`gandalf-staff`) | Deferred (`PIDG-16`) | ![gandalf-staff](../public/collectables/icons/gandalf-staff.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
-| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
-| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | _Pending `PIDG-15` batch_ | ⏳ Pending `PIDG-15` |
+| `weapon` | **Andúril** (`anduril`) | ⚔️ **Universal (`PIDG-15`)** | ![anduril](../public/collectables/icons/anduril.png) | ![eowyn + anduril](qa-previews/eowyn/weapon__anduril.png) | ✅ Ready |
+| `weapon` | **Sting** (`sting`) | ⚔️ **Universal (`PIDG-15`)** | ![sting](../public/collectables/icons/sting.png) | ![eowyn + sting](qa-previews/eowyn/weapon__sting.png) | ✅ Ready |
+| `weapon` | **Elven Bow** (`legolas-bow`) | ⚔️ **Universal (`PIDG-15`)** | ![legolas-bow](../public/collectables/icons/legolas-bow.png) | ![eowyn + legolas-bow](qa-previews/eowyn/weapon__legolas-bow.png) | ✅ Ready |
 | `weapon` | **Dwarven Axe** (`gimli-axe`) | Deferred (`PIDG-16`) | ![gimli-axe](../public/collectables/icons/gimli-axe.png) | _Deferred to `PIDG-16`_ | 🗓️ Weekly follow-up |
 | `weapon` | **Candy Cane** (`candy-cane`) | 🎄 **Holiday (`PIDG-27`)** | ![candy-cane](../public/collectables/icons/candy-cane.png) | ![eowyn + candy-cane](qa-previews/eowyn/weapon__candy-cane.png) | ✅ Ready |
 | `head` | **Grey Wizard Hat** (`gandalf-hat`) | 🪖 **Universal (`PIDG-13`)** | ![gandalf-hat](../public/collectables/icons/gandalf-hat.png) | ![eowyn + gandalf-hat](qa-previews/eowyn/head__gandalf-hat.png) | ✅ Ready |
