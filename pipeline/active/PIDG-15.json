@@ -6,10 +6,8 @@
   "baseBranch": "main",
   "specPath": "pipeline/specs/PIDG-15.md",
   "scope": "universal-weapon-p1-wearables",
-  "status": "paused_quota",
-  "pauseReason": "image-generator HTTP 429 RESOURCE_EXHAUSTED: quota reset after ~4h48m50s (hit at 2026-12-31T09:18:10Z after 8 more overlays succeeded: sam+anduril, sam/aragorn/gimli/gandalf/boromir/pippin/arwen+legolas-bow! 28/30 complete; only gimli+anduril and eowyn+legolas-bow remain)",
-  "resumeAfter": "2026-12-31T14:10:00Z",
-  "updatedAt": "2026-12-31T09:22:30Z",
+  "status": "in_progress",
+  "updatedAt": "2026-12-31T14:44:20Z",
   "styleAnchor": {
     "bareBase": "public/sprites/_orig/aragorn.png",
     "promptRecipeDoc": "pipeline/specs/PIDG-5-art-prompts.md",
@@ -101,15 +99,14 @@
       "completedFiles": [
         "public/collectables/overlays/boromir/weapon__anduril.png",
         "public/collectables/overlays/frodo/weapon__anduril.png",
+        "public/collectables/overlays/gimli/weapon__anduril.png",
         "public/collectables/overlays/legolas/weapon__anduril.png",
         "public/collectables/overlays/sam/weapon__anduril.png"
       ],
-      "remainingFiles": [
-        "public/collectables/overlays/gimli/weapon__anduril.png"
-      ],
-      "status": "in_progress",
-      "resumeAfter": "2026-12-31T14:10:00Z",
-      "pauseReason": "sam+anduril v2 final PASSED 4x Hand Zoom (d=(0,0), comps=1, zero bare-knuckle peek, zero white gap!). gimli+anduril v1 and v2 both showed a tiny peach bare-knuckle peek right behind the grip next to the pommel at 4x zoom — retry gimli+anduril after quota reset (~2026-12-31T14:10:00Z) with explicit cuff-row/no-bare-knuckle-peek prompt."
+      "remainingFiles": [],
+      "status": "done",
+      "completedAt": "2026-12-31T14:44:20Z",
+      "notes": "All 5/5 verified pixel-locked d=(0,0) with 4x Hand Zoom + 50/50 onion skin + cloak/helm combo check. gimli+anduril v4 (anchored to ref_gimli_axe + ref_sam_anduril) locked at d=(0,0), err=2.87, single component (11564px), zero bare-knuckle peek, zero white gap, strictly 2 hands."
     },
     {
       "id": "t6",
@@ -165,14 +162,13 @@
       "completedFiles": [
         "public/collectables/overlays/boromir/weapon__legolas-bow.png",
         "public/collectables/overlays/pippin/weapon__legolas-bow.png",
-        "public/collectables/overlays/arwen/weapon__legolas-bow.png"
-      ],
-      "remainingFiles": [
+        "public/collectables/overlays/arwen/weapon__legolas-bow.png",
         "public/collectables/overlays/eowyn/weapon__legolas-bow.png"
       ],
-      "status": "in_progress",
-      "resumeAfter": "2026-12-31T14:10:00Z",
-      "notes": "boromir, pippin, and arwen all verified pixel-locked d=(0,0) via 4x Hand Zoom + +elven-cloak combo + geometric bowstring cleanup (zero stray specks, zero white gap, strictly 2 hands). eowyn+legolas-bow hit image-generator HTTP 429 (reset after ~4h48m50s -> ~2026-12-31T14:07Z)."
+      "remainingFiles": [],
+      "status": "done",
+      "completedAt": "2026-12-31T14:44:20Z",
+      "notes": "All 4/4 verified pixel-locked d=(0,0) with 4x Hand Zoom + 50/50 onion skin + cloak/helm combo check. eowyn+legolas-bow locked at d=(0,0), err=4.13, crisp 1px dark bowstring preserved with stray specks stripped, zero white gap, strictly 2 hands."
     },
     {
       "id": "t9",
@@ -182,7 +178,7 @@
         "shared/release-notes.ts",
         "public/releases/"
       ],
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": "t10",
