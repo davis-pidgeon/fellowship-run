@@ -1,10 +1,11 @@
-export type AppEventId = "christmas";
+export type AppEventId = "christmas" | "new-year";
 
 export interface AppEvent {
   id: AppEventId;
   name: string;
   badge: string;
   description: string;
+  winterSnow?: boolean;
 }
 
 /**
@@ -12,10 +13,11 @@ export interface AppEvent {
  * special events can be swapped in or retired cleanly with zero DB changes.
  */
 export const ACTIVE_EVENT: AppEvent | null = {
-  id: "christmas",
-  name: "Christmas Edition",
-  badge: "🎄 Christmas Edition",
-  description: "Festive loading lights, Dec 1–25 daily Advent snow buildup, lit houses & castles, and Santa sleigh.",
+  id: "new-year",
+  name: "New Year's Edition",
+  badge: "🎆 New Year's Edition",
+  description: "Celebration loading sparklers, winter snow across Middle-earth, and pixel fireworks over every city.",
+  winterSnow: true,
 };
 
 export function isEventActive(
@@ -23,4 +25,8 @@ export function isEventActive(
   activeEvent: AppEvent | null = ACTIVE_EVENT
 ): boolean {
   return activeEvent?.id === eventId;
+}
+
+export function hasWinterSnow(activeEvent: AppEvent | null = ACTIVE_EVENT): boolean {
+  return Boolean(activeEvent?.winterSnow);
 }

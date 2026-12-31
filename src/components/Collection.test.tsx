@@ -4,40 +4,37 @@ import { Collection } from "./Collection";
 import { COLLECTABLES } from "../../shared/collectables.js";
 
 describe("Collection", () => {
-  it("renders a tile for every item in the catalog", () => {
-    const expected = COLLECTABLES.filter((c) => c.kind === "item").length;
+  it("renders all active items and hides unowned retired Christmas items", () => {
+    const activeItems = COLLECTABLES.filter((c) => c.kind === "item" && !c.retired);
     const { container } = render(<Collection kind="item" unlocks={[]} />);
-    expect(container.querySelectorAll(".collection-tile")).toHaveLength(expected);
-  });
-
-  it("shows every default-tier item as owned and unlockable items as locked with progress until earned", () => {
-    const expectedLocked = COLLECTABLES.filter((c) => c.kind === "item" && c.tier === "unlockable").length;
-    const { container } = render(
-      <Collection
-        kind="item"
-        unlocks={[]}
-        unlockProgress={{ "santa-coat": { current: 12.4, target: 25 } }}
-      />
-    );
-    expect(container.querySelectorAll(".collection-tile.locked")).toHaveLength(expectedLocked);
-    expect(container.querySelectorAll(".collection-lock")).toHaveLength(expectedLocked);
+    expect(container.querySelectorAll(".collection-tile")).toHaveLength(activeItems.length);
     expect(screen.getByText("Andúril")).toBeInTheDocument();
     expect(screen.getByText("The One Ring")).toBeInTheDocument();
-    expect(screen.getByText("12.4 / 25 mi")).toBeInTheDocument();
+    expect(screen.queryByText("Santa's Hat")).not.toBeInTheDocument();
+    expect(screen.queryByText("Santa's Coat")).not.toBeInTheDocument();
+    expect(screen.queryByText("Candy Cane")).not.toBeInTheDocument();
+    expect(screen.queryByText("Rudolph's Red Nose")).not.toBeInTheDocument();
+    expect(screen.queryByText("Returns next December")).not.toBeInTheDocument();
   });
 
-  it("filters Armory items by All / Unlocked / Seasonal / Challenges and shows off-season label", () => {
+  it("keeps owned retired Christmas items visible in All, Unlocked, and Seasonal while hiding unowned retired items", () => {
     const { container } = render(
-      <Collection kind="item" unlocks={["rudolph-nose"]} activeEvent={null} />
+      <Collection kind="item" unlocks={["rudolph-nose"]} />
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Seasonal" }));
-    expect(container.querySelectorAll(".collection-tile")).toHaveLength(4);
+    const activeCount = COLLECTABLES.filter((c) => c.kind === "item" && !c.retired).length;
+    expect(container.querySelectorAll(".collection-tile")).toHaveLength(activeCount + 1);
+    expect(container.querySelectorAll(".collection-tile.locked")).toHaveLength(0);
     expect(screen.getByText("Rudolph's Red Nose")).toBeInTheDocument();
-    expect(screen.getAllByText("Returns next December")).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole("button", { name: "Seasonal" }));
+    expect(container.querySelectorAll(".collection-tile")).toHaveLength(1);
+    expect(screen.getByText("Rudolph's Red Nose")).toBeInTheDocument();
+    expect(screen.queryByText("Returns next December")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Unlocked" }));
     expect(container.querySelectorAll(".collection-tile.locked")).toHaveLength(0);
+    expect(screen.getByText("Rudolph's Red Nose")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Challenges" }));
     expect(screen.getByText(/No non-event challenge gear yet/i)).toBeInTheDocument();

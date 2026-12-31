@@ -1,0 +1,82 @@
+{
+  "issueId": "PIDG-47",
+  "title": "New years edition!",
+  "projectSlug": "fellowship-run",
+  "branch": "release/next-release",
+  "baseBranch": "main",
+  "specPath": "pipeline/specs/PIDG-47.md",
+  "scope": "new-years-edition-event-swap",
+  "status": "building",
+  "updatedAt": "2026-12-31T15:12:15Z",
+  "createdAt": "2026-12-31T15:11:00Z",
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Switch ACTIVE_EVENT to new-year and hard-retire unowned Christmas gear",
+      "files": [
+        "shared/events.ts",
+        "shared/events.test.ts",
+        "shared/collectables.ts",
+        "shared/collectables.test.ts",
+        "shared/unlocks.ts",
+        "shared/unlocks.test.ts",
+        "api/me.test.ts",
+        "src/components/Collection.tsx",
+        "src/components/Collection.test.tsx",
+        "src/components/Loadout.test.tsx",
+        "src/components/Settings.test.tsx"
+      ],
+      "acceptance": "ACTIVE_EVENT is new-year with winterSnow: true; retired Christmas items never evaluate for new unlocks or appear unowned in Gear Up / Armory while owned rows stay wearable across all 11 heroes.",
+      "status": "done",
+      "completedAt": "2026-12-31T15:12:15Z"
+    },
+    {
+      "id": "t2",
+      "title": "Decouple winter snow canvas layers and add map-locked pixel fireworks over all 9 cities",
+      "files": [
+        "src/lib/mapCanvasOverlay.ts",
+        "src/components/MapSnowOverlay.tsx",
+        "src/components/MapChristmasOverlay.tsx",
+        "src/lib/newYearMapData.ts",
+        "src/lib/newYearMapData.test.ts",
+        "src/components/MapNewYearOverlay.tsx",
+        "src/components/MapView.tsx",
+        "src/components/MapView.test.tsx"
+      ],
+      "acceptance": "Snow accumulation (zIndex 145) and falling snow (zIndex 660) mount for winterSnow events; fireworks canvas (zIndex 675) animates over all 9 cities without covering plaques; Santa and Christmas building lights do not mount.",
+      "status": "pending"
+    },
+    {
+      "id": "t3",
+      "title": "Add NYE sparkler LoadingRing, hide Admin Santa Dialog tab, and add CSS animations",
+      "files": [
+        "src/components/LoadingRing.tsx",
+        "src/components/LoadingRing.test.tsx",
+        "src/pages/Admin.tsx",
+        "src/pages/Admin.test.tsx",
+        "src/styles.css"
+      ],
+      "acceptance": "LoadingRing renders .pixel-ring--new-year sparklers and New Year's Edition badge; Admin hides Santa Dialog tab when Christmas is inactive; reduced-motion rules included.",
+      "status": "pending"
+    },
+    {
+      "id": "t4",
+      "title": "Add What's New release entry + live Stage screenshots, run full test/build, deploy Stage QA & alias",
+      "files": [
+        "shared/release-notes.ts",
+        "shared/release-notes.test.ts",
+        "public/releases/2026-12-31-new-years-edition-loading.png",
+        "public/releases/2026-12-31-new-years-edition-fireworks.png",
+        "pipeline/CONTEXT.md"
+      ],
+      "acceptance": "npm test and npm run build pass with 0 failures; Stage preview deployed and aliased to fellowship-run-stage.vercel.app; compressed mobile Stage screenshots added to What's New and uploaded to PIDG-47.",
+      "status": "pending"
+    },
+    {
+      "id": "t5",
+      "title": "Production ship (gated on @davispidgeon81 SHIP RELEASE / pipeline:ship with PIDG-15)",
+      "status": "waiting_approval",
+      "gatedOn": "pipeline:ship"
+    }
+  ]
+}

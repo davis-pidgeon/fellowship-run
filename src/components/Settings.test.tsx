@@ -297,7 +297,7 @@ describe("Settings notifications toggle", () => {
 
     const eventsSection = screen.getByRole("region", { name: "Events" });
     expect(within(eventsSection).getByRole("heading", { level: 3, name: "Events" })).toBeInTheDocument();
-    expect(within(eventsSection).getByText(/Christmas Edition/i)).toBeInTheDocument();
+    expect(within(eventsSection).getByText(/New Year's Edition/i)).toBeInTheDocument();
 
     const eventToggle = screen.getByRole("switch", { name: "Event Effects" });
     expect(eventToggle).toHaveAttribute("aria-checked", "true");

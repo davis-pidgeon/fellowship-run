@@ -24,6 +24,7 @@ export interface Collectable {
   lore?: string;
   unlock: UnlockRule;
   eventId?: AppEventId;                           // seasonal event scope (e.g. "christmas")
+  retired?: boolean;                              // closed to new unlocks; existing owners keep permanently
   secret?: boolean;                               // hides name/hint in Armory until unlocked
   // characters:
   characterKey?: CharacterKey;
@@ -78,6 +79,7 @@ function seasonalItem(
   unlock: UnlockRule,
   promptDesc: string,
   promptPlacement: string,
+  retired = false,
 ): Collectable {
   return {
     key,
@@ -86,6 +88,7 @@ function seasonalItem(
     slot,
     tier: "unlockable",
     eventId,
+    ...(retired ? { retired: true } : {}),
     unlock,
     icon: `/collectables/icons/${key}.png`,
     promptDesc,
@@ -100,22 +103,22 @@ const ITEM_COLLECTABLES: Collectable[] = [
   item("sting", "Sting", "weapon", "a short elvish sword glowing faint blue", "held in the character's right hand, angled forward"),
   item("legolas-bow", "Elven Bow", "weapon", "a slender curved elven longbow", "held in the character's left hand at their side"),
   item("gimli-axe", "Dwarven Axe", "weapon", "a broad double-bladed battle axe", "held in the character's right hand, head near the ground"),
-  seasonalItem("candy-cane", "Candy Cane", "weapon", "christmas", { type: "month_distance", month: 12, miles: 50 }, "a festive red-and-white striped pixel candy cane staff", "held at a 25-degree diagonal tilt in the character's low left hand"),
+  seasonalItem("candy-cane", "Candy Cane", "weapon", "christmas", { type: "month_distance", month: 12, miles: 50 }, "a festive red-and-white striped pixel candy cane staff", "held at a 25-degree diagonal tilt in the character's low left hand", true),
   // head
   item("gandalf-hat", "Grey Wizard Hat", "head", "a wide-brimmed pointed grey wizard hat", "resting on the character's head, tilted to match"),
   item("dwarven-helm", "Dwarven Helm", "head", "an ornate iron dwarven helmet", "worn on the character's head"),
   item("rohan-helm", "Rohan Helm", "head", "a horsehair-crested helm of Rohan", "worn on the character's head"),
-  seasonalItem("santa-hat", "Santa's Hat", "head", "christmas", { type: "month_distance", month: 12, miles: 12 }, "a cozy crimson Santa hat with fluffy white fur trim and pom-pom", "worn snugly on the character's head above the eyes"),
+  seasonalItem("santa-hat", "Santa's Hat", "head", "christmas", { type: "month_distance", month: 12, miles: 12 }, "a cozy crimson Santa hat with fluffy white fur trim and pom-pom", "worn snugly on the character's head above the eyes", true),
   // body
   item("grey-cloak", "Grey Wizard Cloak", "body", "a long flowing grey cloak", "draped over the character's shoulders and body"),
   item("elven-cloak", "Lórien Elven Cloak", "body", "a grey-green elven travelling cloak with a leaf brooch", "draped over the character's shoulders and body"),
   item("gondor-mail", "Gondor Mail", "body", "a steel chainmail hauberk with a white-tree tabard", "worn over the character's torso"),
-  seasonalItem("santa-coat", "Santa's Coat", "body", "christmas", { type: "month_distance", month: 12, miles: 25 }, "a festive crimson Santa coat with white fur trim and a black belt with gold buckle", "worn over the character's torso with both arms at hip level"),
+  seasonalItem("santa-coat", "Santa's Coat", "body", "christmas", { type: "month_distance", month: 12, miles: 25 }, "a festive crimson Santa coat with white fur trim and a black belt with gold buckle", "worn over the character's torso with both arms at hip level", true),
   // accessory
   item("one-ring", "The One Ring", "accessory", "a plain gold ring on a fine chain necklace", "hanging on a chain around the character's neck"),
   item("sam-backpack", "Sam's Pack", "accessory", "a bulky travelling backpack with a bedroll", "worn on the character's back, straps over the shoulders"),
   item("horn-of-gondor", "Horn of Gondor", "accessory", "a great curved ivory war-horn banded with silver", "slung at the character's hip on a baldric"),
-  seasonalItem("rudolph-nose", "Rudolph's Red Nose", "accessory", "christmas", { type: "month_distance", month: 12, miles: 1 }, "a bright glowing crimson Rudolph red nose dot", "centered on the character's nose below the eyes"),
+  seasonalItem("rudolph-nose", "Rudolph's Red Nose", "accessory", "christmas", { type: "month_distance", month: 12, miles: 1 }, "a bright glowing crimson Rudolph red nose dot", "centered on the character's nose below the eyes", true),
 ];
 
 export const COLLECTABLES: Collectable[] = [...HERO_COLLECTABLES, ...ITEM_COLLECTABLES];

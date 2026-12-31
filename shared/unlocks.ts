@@ -34,7 +34,7 @@ export function ruleSatisfied(rule: UnlockRule, s: UnlockSnapshot): boolean {
 // need no ownership row).
 export function evaluateUnlocks(catalog: Collectable[], s: UnlockSnapshot): string[] {
   return catalog
-    .filter((c) => c.unlock.type !== "free" && ruleSatisfied(c.unlock, s))
+    .filter((c) => !c.retired && c.unlock.type !== "free" && ruleSatisfied(c.unlock, s))
     .map((c) => c.key);
 }
 
@@ -57,7 +57,7 @@ export function collectUnlockProgress(
 ): Record<string, { current: number; target: number }> {
   const out: Record<string, { current: number; target: number }> = {};
   for (const c of catalog) {
-    if (c.unlock.type === "free") continue;
+    if (c.retired || c.unlock.type === "free") continue;
     const p = unlockProgress(c.unlock, s);
     if (p) out[c.key] = p;
   }

@@ -130,13 +130,13 @@ describe("collectables catalog", () => {
     });
   });
 
-  it("registers the 4 Christmas unlockable items on the 1/12/25/50 mi December ladder", () => {
+  it("registers the 4 Christmas unlockable items on the 1/12/25/50 mi December ladder as retired", () => {
     const christmas = COLLECTABLES.filter((c) => c.eventId === "christmas");
-    expect(christmas.map((c) => [c.key, c.slot, c.tier, c.unlock])).toEqual([
-      ["candy-cane", "weapon", "unlockable", { type: "month_distance", month: 12, miles: 50 }],
-      ["santa-hat", "head", "unlockable", { type: "month_distance", month: 12, miles: 12 }],
-      ["santa-coat", "body", "unlockable", { type: "month_distance", month: 12, miles: 25 }],
-      ["rudolph-nose", "accessory", "unlockable", { type: "month_distance", month: 12, miles: 1 }],
+    expect(christmas.map((c) => [c.key, c.slot, c.tier, c.retired, c.unlock])).toEqual([
+      ["candy-cane", "weapon", "unlockable", true, { type: "month_distance", month: 12, miles: 50 }],
+      ["santa-hat", "head", "unlockable", true, { type: "month_distance", month: 12, miles: 12 }],
+      ["santa-coat", "body", "unlockable", true, { type: "month_distance", month: 12, miles: 25 }],
+      ["rudolph-nose", "accessory", "unlockable", true, { type: "month_distance", month: 12, miles: 1 }],
     ]);
     for (const item of christmas) {
       expect(isFreeCollectable(item.key)).toBe(false);

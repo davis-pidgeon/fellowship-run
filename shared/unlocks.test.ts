@@ -67,10 +67,18 @@ describe("unlockProgress", () => {
       currentMonthMiles: new Map([[12, 12.4]]),
     }))).toEqual({ current: 12.4, target: 25 });
   });
-  it("collectUnlockProgress populates progress for measurable catalog items", () => {
+  it("collectUnlockProgress skips retired items while populating progress for active measurable rules", () => {
     const progress = collectUnlockProgress(COLLECTABLES, snap({ currentMonthMiles: new Map([[12, 14]]) }));
-    expect(progress["santa-coat"]).toEqual({ current: 14, target: 25 });
-    expect(progress["candy-cane"]).toEqual({ current: 14, target: 50 });
+    expect(progress["santa-coat"]).toBeUndefined();
+    expect(progress["candy-cane"]).toBeUndefined();
+
+    const activeSample: Collectable[] = [
+      { key: "active-winter", kind: "item", name: "Active", icon: "", slot: "body", tier: "unlockable", unlock: { type: "month_distance", month: 1, miles: 25 } },
+      { key: "retired-item", kind: "item", name: "Retired", icon: "", slot: "body", tier: "unlockable", retired: true, unlock: { type: "month_distance", month: 1, miles: 50 } },
+    ];
+    expect(collectUnlockProgress(activeSample, snap({ currentMonthMiles: new Map([[1, 14]]) }))).toEqual({
+      "active-winter": { current: 14, target: 25 },
+    });
   });
   it("returns null for binary rules", () => {
     expect(unlockProgress({ type: "weekly_placement", scope: "member" }, snap())).toBeNull();
@@ -124,10 +132,13 @@ describe("buildSnapshot", () => {
     });
     expect(s.currentMonthMiles.get(12)).toBe(14);
     expect(s.bestMilesByMonth.get(12)).toBe(15);
-    expect(computeNewUnlocks(s, [])).toEqual(["santa-hat", "rudolph-nose"]);
+    expect(evaluateUnlocks(
+      COLLECTABLES.map((c) => (c.eventId === "christmas" ? { ...c, retired: false } : c)),
+      s
+    )).toEqual(["santa-hat", "rudolph-nose"]);
   });
 
-  it("unlocks all 4 Christmas items once December 2026 hits 50+ miles", () => {
+  it("skips retired Christmas items in computeNewUnlocks even with 50+ December miles", () => {
     const s = buildSnapshot({
       activities: [
         { distanceMiles: 25, sportType: "Run", runDate: "2026-12-02" },
@@ -138,12 +149,8 @@ describe("buildSnapshot", () => {
       groupRunCount: 0,
       now: new Date("2026-12-10T14:30:00Z"),
     });
-    expect(computeNewUnlocks(s, [])).toEqual([
-      "candy-cane",
-      "santa-hat",
-      "santa-coat",
-      "rudolph-nose",
-    ]);
+    expect(s.currentMonthMiles.get(12)).toBe(50);
+    expect(computeNewUnlocks(s, [])).toEqual([]);
   });
 });
 
